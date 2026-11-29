@@ -41,4 +41,4 @@
 - 包管理器：Bun；`bun.lock` 纳入版本控制，变更依赖时同步提交。
 - 质量门禁：GitHub Actions 执行 `bun install` + `bun format:check` + `bun run test`，不执行 build。
 - 生产部署：由 Vercel 负责构建；CI 不产出构建产物。
-- 提交前至少运行 `bun format:check`；行为变更需补测试。
+- AI 交付约定：代码改完后无需主动编译打包或跑测试实测（调试期如需浏览器边看边调除外），直接说明改动交由用户手动测试；提交前人工或显式要求时再运行 `bun format:check` 与测试。
