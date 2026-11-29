@@ -126,18 +126,18 @@ describe('cards_schema — 对局', () => {
 })
 
 describe('cards_schema — 认知设置', () => {
-	it('v2 合法设置原样收敛', () => {
+	it('v2 合法设置原样收敛（支持 3/4/6/8/10 组）', () => {
 		const settings = sanitize_cognition_settings({
 			version: 2,
 			globalMode: 'random_image',
 			overrides: { recognize: 'inherit', connect: 'fixed_image', memory: 'image_text' },
-			gameOptions: { connect: { pairCount: 5 }, memory: { pairCount: 10, previewEnabled: false } },
+			gameOptions: { connect: { pairCount: 8 }, memory: { pairCount: 3, previewEnabled: false } },
 		})
 		expect(settings.version).toBe(2)
 		expect(settings.globalMode).toBe('random_image')
 		expect(settings.overrides).toEqual({ recognize: 'inherit', connect: 'fixed_image', memory: 'image_text' })
-		expect(settings.gameOptions.connect.pairCount).toBe(5)
-		expect(settings.gameOptions.memory.pairCount).toBe(10)
+		expect(settings.gameOptions.connect.pairCount).toBe(8)
+		expect(settings.gameOptions.memory.pairCount).toBe(3)
 		expect(settings.gameOptions.memory.previewEnabled).toBe(false)
 	})
 
@@ -145,12 +145,13 @@ describe('cards_schema — 认知设置', () => {
 		const settings = sanitize_cognition_settings({
 			cognitionPreset: 'literacy',
 			gameCognitionModes: { recognize: 'inherit', matching: 'visual', memory: 'literacy' },
-			gameOptions: { matching: { pairCount: 5 }, memory: { pairCount: 8, previewEnabled: true } },
+			gameOptions: { matching: { pairCount: 6 }, memory: { pairCount: 10, previewEnabled: true } },
 		})
 		expect(settings.version).toBe(2)
 		expect(settings.globalMode).toBe('image_text')
 		expect(settings.overrides).toEqual({ recognize: 'inherit', connect: 'fixed_image', memory: 'image_text' })
-		expect(settings.gameOptions.connect.pairCount).toBe(5)
+		expect(settings.gameOptions.connect.pairCount).toBe(6)
+		expect(settings.gameOptions.memory.pairCount).toBe(10)
 	})
 
 	it('随机图片覆盖在旧版别名中近似为 visual，与客户端序列化一致', () => {

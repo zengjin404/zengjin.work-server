@@ -29,6 +29,7 @@
 		"express": "^4.21.2",
 		"firebase-admin": "^13.0.0",
 		"jsonwebtoken": "^9.0.3",
+		"msedge-tts": "^2.1.1",
 		"mysql2": "^3.6.5",
 		"pg": "^8.14.1",
 		"qiniu": "^7.15.1",

@@ -1,0 +1,1 @@
+import{$r as e,xi as t}from"./index-Dgp-ofu1.js";import n from"./demo_2-DZppVTqb.js";var r={__name:`demo_2_import`,setup(r){return(r,i)=>(t(),e(n,{h1:`demo_2_import`}))}};export{r as default};

@@ -230,7 +230,6 @@ export function sanitize_category_payload(body = {}, { partial = false } = {}) {
 	if (!partial || body.theme_color !== undefined) payload.theme_color = sanitize_theme_color(body.theme_color)
 	if (!partial || body.sort_order !== undefined) payload.sort_order = sanitize_int(body.sort_order, { min: 0, max: 999999, field: '排序' })
 	if (!partial || body.is_enabled !== undefined) payload.is_enabled = sanitize_bool(body.is_enabled, true)
-	if (!partial || body.publish_status !== undefined) payload.publish_status = sanitize_int(body.publish_status, { min: 0, max: 1, field: '发布状态' })
 
 	return payload
 }
@@ -262,7 +261,6 @@ export function sanitize_item_payload(body = {}, { partial = false } = {}) {
 	}
 	if (!partial || body.sort_order !== undefined) payload.sort_order = sanitize_int(body.sort_order, { min: 0, max: 999999, field: '排序' })
 	if (!partial || body.is_enabled !== undefined) payload.is_enabled = sanitize_bool(body.is_enabled, true)
-	if (!partial || body.publish_status !== undefined) payload.publish_status = sanitize_int(body.publish_status, { min: 0, max: 1, field: '发布状态' })
 
 	return payload
 }
@@ -412,10 +410,10 @@ export function sanitize_cognition_settings(value) {
 			memory: toLegacy(memoryOverride),
 		},
 		gameOptions: {
-			connect: { pairCount: [3, 4, 5].includes(connectPairs) ? connectPairs : 4 },
-			matching: { pairCount: [3, 4, 5].includes(connectPairs) ? connectPairs : 4 },
+			connect: { pairCount: [3, 4, 6, 8, 10].includes(connectPairs) ? connectPairs : 4 },
+			matching: { pairCount: [3, 4, 6, 8, 10].includes(connectPairs) ? connectPairs : 4 },
 			memory: {
-				pairCount: [4, 6, 8, 10].includes(memoryPairs) ? memoryPairs : 6,
+				pairCount: [3, 4, 6, 8, 10].includes(memoryPairs) ? memoryPairs : 6,
 				previewEnabled: typeof inputOptions.memory?.previewEnabled === 'boolean' ? inputOptions.memory.previewEnabled : true,
 			},
 		},

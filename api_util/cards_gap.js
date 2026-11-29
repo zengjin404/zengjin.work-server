@@ -162,8 +162,8 @@ export async function evaluate_cards_content_gap_async({ categoryId = '', playMo
 			`SELECT i.id, i.label, i.play_modes, i.category_id
 			 FROM cards_item i
 			 JOIN cards_category c ON c.id = i.category_id
-			 WHERE i.publish_status = 1 AND i.is_enabled = true
-			   AND c.publish_status = 1 AND c.is_enabled = true
+			 WHERE i.is_enabled = true
+			   AND c.is_enabled = true
 			   ${categoryFilter}
 			 ORDER BY c.sort_order ASC, i.sort_order ASC`,
 			binds,
@@ -173,8 +173,8 @@ export async function evaluate_cards_content_gap_async({ categoryId = '', playMo
 			 FROM cards_asset a
 			 JOIN cards_item i ON i.id = a.card_id
 			 JOIN cards_category c ON c.id = i.category_id
-			 WHERE i.publish_status = 1 AND i.is_enabled = true
-			   AND c.publish_status = 1 AND c.is_enabled = true
+			 WHERE i.is_enabled = true
+			   AND c.is_enabled = true
 			   AND (a.is_enabled IS NOT FALSE)
 			   ${categoryFilter}
 			 ORDER BY a.sort_order ASC`,
@@ -223,13 +223,13 @@ export async function evaluate_cards_content_gap_async({ categoryId = '', playMo
 	}
 }
 
-/** 读取公开可见分类（只允许已发布且启用的分类） */
+/** 读取公开可见分类（只允许已启用的分类） */
 async function read_public_category_async(categoryId) {
 	if (!categoryId) return { id: '', name: '' }
 	const { rows } = await db.query(
 		`SELECT id, name
 		 FROM cards_category
-		 WHERE id = $1 AND publish_status = 1 AND is_enabled = true
+		 WHERE id = $1 AND is_enabled = true
 		 LIMIT 1`,
 		[categoryId],
 	)

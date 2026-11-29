@@ -1,6 +1,7 @@
 import { requireAdmin, requireAuth, verifyAuth } from '#api_util/auth_middleware.js'
 import base from '#api_util/base.js'
 import { resolve_cards_content_gaps_async } from '#api_util/cards_gap.js'
+import { generate_card_narrations_async } from '#api_util/cards_narration.js'
 import {
 	CardsPayloadError,
 	sanitize_assets,
@@ -478,9 +479,9 @@ routes['get:cards_content:bootstrap'] = async ({ query }) => {
 		db.query(
 			`SELECT c.id, c.name, c.parent_id, c.description, c.icon, c.theme_color, c.sort_order,
 			        (SELECT COUNT(*) FROM ${T_ITEM} i
-			          WHERE i.category_id = c.id AND i.publish_status = 1 AND i.is_enabled = true) AS item_count
+			          WHERE i.category_id = c.id AND i.is_enabled = true) AS item_count
 			 FROM ${T_CATEGORY} c
-			 WHERE c.publish_status = 1 AND c.is_enabled = true
+			 WHERE c.is_enabled = true
 			 ORDER BY c.sort_order ASC, c.createtime ASC`,
 		),
 		db.query(
@@ -488,7 +489,7 @@ routes['get:cards_content:bootstrap'] = async ({ query }) => {
 			        i.description, i.knowledge, i.play_modes, i.sort_order
 			 FROM ${T_ITEM} i
 			 JOIN ${T_CATEGORY} c ON c.id = i.category_id
-			 WHERE i.publish_status = 1 AND i.is_enabled = true AND c.publish_status = 1 AND c.is_enabled = true
+			 WHERE i.is_enabled = true AND c.is_enabled = true
 			 ORDER BY c.sort_order ASC, i.sort_order ASC, i.createtime ASC`,
 		),
 		db.query(
@@ -500,7 +501,7 @@ routes['get:cards_content:bootstrap'] = async ({ query }) => {
 			 FROM ${T_ASSET} a
 			 JOIN ${T_ITEM} i ON i.id = a.card_id
 			 JOIN ${T_CATEGORY} c ON c.id = i.category_id
-			 WHERE i.publish_status = 1 AND i.is_enabled = true AND c.publish_status = 1 AND c.is_enabled = true
+			 WHERE i.is_enabled = true AND c.is_enabled = true
 			   AND (a.is_enabled IS NOT FALSE)
 			 ORDER BY a.sort_order ASC, a.createtime ASC`,
 		),
@@ -742,7 +743,7 @@ routes['post:cards_admin_category:insert'] = requireAdmin(async ({ body }) => {
 		await db.query(
 			`INSERT INTO ${T_CATEGORY}
 					(id, name, parent_id, description, icon, theme_color, sort_order, is_enabled, publish_status, createtime)
-				 VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, ${NOW_SQL})`,
+				 VALUES ($1, $2, $3, $4, $5, $6, $7, $8, 1, ${NOW_SQL})`,
 			[
 				id,
 				payload.name,
@@ -752,7 +753,6 @@ routes['post:cards_admin_category:insert'] = requireAdmin(async ({ body }) => {
 				payload.theme_color,
 				payload.sort_order,
 				payload.is_enabled,
-				payload.publish_status,
 			],
 		)
 	} catch (error) {
@@ -823,7 +823,6 @@ routes['get:cards_admin_item:select'] = requireAdmin(async ({ query }) => {
 	const { page, size, offset } = read_page(query)
 	const keyword = sanitize_text(query.keyword ?? query.label, 50, '关键词')
 	const categoryId = sanitize_text(query.category_id, 20, '分类')
-	const publishStatus = query.publish_status
 	const enabled = query.is_enabled
 
 	const wheres = []
@@ -835,10 +834,6 @@ routes['get:cards_admin_item:select'] = requireAdmin(async ({ query }) => {
 	if (categoryId) {
 		binds.push(categoryId)
 		wheres.push(`i.category_id = $${binds.length}`)
-	}
-	if (publishStatus !== undefined && publishStatus !== '') {
-		binds.push(Number(publishStatus))
-		wheres.push(`i.publish_status = $${binds.length}`)
 	}
 	if (enabled !== undefined && enabled !== '') {
 		binds.push(String(enabled) === 'true' || String(enabled) === '1')
@@ -874,10 +869,35 @@ routes['get:cards_admin_item:select'] = requireAdmin(async ({ query }) => {
 		db.query(`SELECT COUNT(*) AS total FROM ${T_ITEM} i ${whereStr}`, binds),
 	])
 
+	const rows = base.formatDbRows(listRes.rows || [])
+	const cardIds = rows.map(row => row.id).filter(Boolean)
+	if (cardIds.length > 0) {
+		const assetRes = await db.query(
+			`SELECT id, card_id, asset_type, asset_url, mime_type, sort_order,
+			        COALESCE(is_primary, (metadata->>'is_primary')::boolean, false) AS is_primary,
+			        COALESCE(is_enabled, (metadata->>'is_enabled')::boolean, true) AS is_enabled,
+			        COALESCE(is_random, (metadata->>'is_random')::boolean, true) AS is_random,
+			        metadata
+			 FROM ${T_ASSET}
+			 WHERE card_id = ANY($1)
+			 ORDER BY is_primary DESC, sort_order ASC, createtime ASC`,
+			[cardIds],
+		)
+		const assetsByCard = new Map()
+		for (const asset of base.formatDbRows(assetRes.rows || [])) {
+			const list = assetsByCard.get(asset.card_id) || []
+			list.push(asset)
+			assetsByCard.set(asset.card_id, list)
+		}
+		for (const row of rows) {
+			row.assets = assetsByCard.get(row.id) || []
+		}
+	}
+
 	return base.respSuccess({
 		msg: '查询成功',
 		total: Number(countRes.rows?.[0]?.total) || 0,
-		data: base.formatDbRows(listRes.rows || []),
+		data: rows,
 	})
 })
 
@@ -921,7 +941,7 @@ routes['post:cards_admin_item:insert'] = requireAdmin(async ({ body }) => {
 			`INSERT INTO ${T_ITEM}
 					(id, category_id, label, pinyin, en_label, description, knowledge,
 					 play_modes, sort_order, is_enabled, publish_status, createtime)
-				 VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, ${NOW_SQL})`,
+				 VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, 1, ${NOW_SQL})`,
 			[
 				id,
 				payload.category_id,
@@ -933,7 +953,6 @@ routes['post:cards_admin_item:insert'] = requireAdmin(async ({ body }) => {
 				payload.play_modes,
 				payload.sort_order,
 				payload.is_enabled,
-				payload.publish_status,
 			],
 		)
 	} catch (error) {
@@ -1018,7 +1037,7 @@ routes['post:cards_admin_item:duplicate'] = requireAdmin(async ({ body }) => {
 			`INSERT INTO ${T_ITEM}
 				(id, category_id, label, pinyin, en_label, description, knowledge,
 				 play_modes, sort_order, is_enabled, publish_status, createtime)
-			 VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, false, 0, ${NOW_SQL})`,
+			 VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, false, 1, ${NOW_SQL})`,
 			[
 				newId,
 				source.category_id,
@@ -1067,7 +1086,21 @@ routes['post:cards_admin_item:duplicate'] = requireAdmin(async ({ body }) => {
 
 	await bump_version_async('item')
 	await resolve_content_gaps_after_change_async([source.category_id], 'item_duplicated')
-	return base.respSuccess({ msg: '复制成功，副本为草稿状态', data: newId })
+	return base.respSuccess({ msg: '复制成功，副本为停用状态', data: newId })
+})
+
+// POST /api/cards/admin/narration/generate
+routes['post:cards_admin_narration:generate'] = requireAdmin(async ({ body }) => {
+	const result = await generate_card_narrations_async({
+		label: body?.label,
+		en_label: body?.en_label,
+		description: body?.description,
+		targets: body?.targets,
+	})
+	return base.respSuccess({
+		msg: result.tracks.length ? `已生成 ${result.tracks.length} 条语音` : '对应字段为空，未生成语音',
+		data: result,
+	})
 })
 
 async function read_category_async(categoryId) {
@@ -1116,7 +1149,7 @@ routes['get:cards_admin_stats:overview'] = requireAdmin(async () => {
 			`SELECT
 				(SELECT COUNT(*) FROM ${T_CATEGORY}) AS category_count,
 				(SELECT COUNT(*) FROM ${T_ITEM}) AS item_count,
-				(SELECT COUNT(*) FROM ${T_ITEM} WHERE publish_status = 1 AND is_enabled = true) AS published_item_count`,
+				(SELECT COUNT(*) FROM ${T_ITEM} WHERE is_enabled = true) AS published_item_count`,
 		),
 		db.query(
 			`SELECT event_type, SUM(count) AS total

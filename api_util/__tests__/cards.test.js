@@ -115,9 +115,9 @@ describe('cards 公开内容接口', () => {
 		expect(res.json.data.assets).toHaveLength(1)
 
 		const contentSql = mockQuery.mock.calls.map(sqlOf).find(text => text.includes('FROM cards_item i') && text.includes('ORDER BY c.sort_order'))
-		expect(contentSql).toContain('i.publish_status = 1')
-		expect(contentSql).toContain('c.publish_status = 1')
 		expect(contentSql).toContain('i.is_enabled = true')
+		expect(contentSql).toContain('c.is_enabled = true')
+		expect(contentSql).not.toContain('publish_status')
 	})
 
 	it('seed_version 为 0 时执行一次种子，并用 ON CONFLICT 保证可重入', async () => {
@@ -133,7 +133,7 @@ describe('cards 公开内容接口', () => {
 		const categoryInserts = mockQuery.mock.calls.filter(call => sqlOf(call).includes('INSERT INTO cards_category'))
 		const itemInserts = mockQuery.mock.calls.filter(call => sqlOf(call).includes('INSERT INTO cards_item'))
 		expect(categoryInserts.length).toBe(9)
-		expect(itemInserts.length).toBe(174)
+		expect(itemInserts.length).toBe(353)
 		expect(sqlOf(categoryInserts[0])).toContain('ON CONFLICT DO NOTHING')
 		expect(sqlOf(itemInserts[0])).toContain('ON CONFLICT DO NOTHING')
 		expect(itemInserts[0][1][1]).toBe(seed_categories[0].id)
@@ -299,6 +299,14 @@ describe('cards 管理端', () => {
 				}
 			}
 			if (text.includes('SELECT COUNT(*) AS total FROM cards_item')) return { rows: [{ total: '1' }] }
+			if (text.includes('FROM cards_asset') && text.includes('card_id = ANY')) {
+				return {
+					rows: [
+						{ id: 'a1', card_id: 'ci0001', asset_type: 'image', asset_url: 'https://drive.zengjin.work/cat.webp', is_primary: true },
+						{ id: 'a2', card_id: 'ci0001', asset_type: 'narration', asset_url: 'https://drive.zengjin.work/cat-zh.mp3', metadata: { lang: 'zh', role: 'detail' } },
+					],
+				}
+			}
 			return undefined
 		})
 
@@ -310,6 +318,7 @@ describe('cards 管理端', () => {
 		expect(res.json.code).toBe(0)
 		expect(res.json.data[0].primary_asset_url).toBe('https://drive.zengjin.work/cat.webp')
 		expect(res.json.data[0].sort_order).toBe(10)
+		expect(res.json.data[0].assets).toHaveLength(2)
 		const selectCall = mockQuery.mock.calls.find(call => sqlOf(call).includes('SELECT i.*, c.name AS category_name'))
 		expect(sqlOf(selectCall)).toContain('primary_asset_url')
 		expect(sqlOf(selectCall)).toContain('ORDER BY c.sort_order ASC NULLS LAST, i.sort_order ASC')
@@ -460,14 +469,14 @@ describe('cards 用户认知设置', () => {
 				settings: {
 					cognitionPreset: 'literacy',
 					gameCognitionModes: { recognize: 'inherit', matching: 'visual', memory: 'inherit' },
-					gameOptions: { matching: { pairCount: 5 }, memory: { pairCount: 8, previewEnabled: false } },
+					gameOptions: { matching: { pairCount: 6 }, memory: { pairCount: 8, previewEnabled: false } },
 				},
 			},
 		})
 
 		expect(res.json.code).toBe(0)
 		expect(res.json.data.settings.cognitionPreset).toBe('literacy')
-		expect(res.json.data.settings.gameOptions.matching.pairCount).toBe(5)
+		expect(res.json.data.settings.gameOptions.matching.pairCount).toBe(6)
 
 		const insert = mockQuery.mock.calls.find(call => sqlOf(call).includes('INSERT INTO cards_user_setting'))
 		expect(sqlOf(insert)).toContain('ON CONFLICT (user_id) DO UPDATE')
