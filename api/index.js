@@ -126,6 +126,9 @@ export default async function masterHandler(req, res) {
 				case 'file':
 					return await call(() => import('./_file.js'))
 
+				case 'issue':
+					return await call(() => import('./_issue.js'))
+
 				case 'doc':
 					// 文档模块会读取包内静态文件，按需加载
 					return await call(() => import('./_doc.js'))

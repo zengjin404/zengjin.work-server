@@ -14,11 +14,11 @@ export class NotificationPayloadError extends Error {
 	}
 }
 
-export const NOTIFICATION_APP_CODES = ['cards', 'system']
-export const NOTIFICATION_CATEGORIES = ['missing_resource', 'system_notice']
+export const NOTIFICATION_APP_CODES = ['cards', 'system', 'issue']
+export const NOTIFICATION_CATEGORIES = ['missing_resource', 'system_notice', 'user_issue']
 export const NOTIFICATION_SEVERITIES = ['info', 'warning', 'error']
 export const NOTIFICATION_STATUSES = ['pending', 'processing', 'resolved']
-export const NOTIFICATION_SOURCES = ['cards_play', 'admin_manual', 'system']
+export const NOTIFICATION_SOURCES = ['cards_play', 'admin_manual', 'system', 'user_issue']
 
 export const CARDS_PLAY_MODES = ['recognize', 'connect', 'memory']
 export const CARDS_IMAGE_MODES = ['fixed_image', 'random_image', 'image_text']

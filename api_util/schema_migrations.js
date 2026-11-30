@@ -121,6 +121,14 @@ export const MIGRATIONS = [
 			await ensure_notification_db_async()
 		},
 	},
+	{
+		version: '2026-11-30-01-user-issue',
+		description: '用户问题主表、沟通、附件、上传会话、事件表、RLS 与通知关联',
+		async run() {
+			const { ensure_issue_db_async } = await import('./issue_store.js')
+			await ensure_issue_db_async()
+		},
+	},
 ]
 
 /** 创建版本表（仅 --apply 路径调用；--check 必须保持只读） */

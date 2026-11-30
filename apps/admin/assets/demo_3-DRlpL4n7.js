@@ -1,0 +1,1 @@
+import{E as e,Qr as t,Yr as n,vi as r}from"./index-6pb4O3XL.js";var i={};function a(e,i){return r(),t(`section`,null,[...i[0]||=[n(`h1`,null,`demo_3`,-1),n(`input`,null,null,-1)]])}var o=e(i,[[`render`,a]]);export{o as default};

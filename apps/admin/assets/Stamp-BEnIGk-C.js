@@ -1,0 +1,1 @@
+import{Ii as e,Mi as t,Qr as n,hi as r,k as i,vi as a,xi as o,zi as s}from"./index-6pb4O3XL.js";var c=[`theme`],l={__name:`Stamp`,props:{theme:{type:String,default:`default`}},setup(l){let u=i(),d=l;return t(),r(()=>{}),(t,r)=>(a(),n(`div`,{class:`Stamp`,theme:e(u).theme,style:s(`color: var(--${d.theme})`)},[o(t.$slots,`default`)],12,c))}};export{l as t};

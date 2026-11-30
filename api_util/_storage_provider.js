@@ -28,6 +28,9 @@ const domainMap = {
 	'zengjin-file': 'https://file.zengjin.work',
 	'zengjin-cdn': 'https://cdn.zengjin.work',
 	'zengjin-drive': 'https://drive.zengjin.work',
+	// 问题附件专用私有空间；绑定自定义域名后优先使用 QINIU_ISSUE_DOMAIN
+	// 测试域名仅支持 HTTP；生产请绑定自定义 HTTPS 域名并设置 QINIU_ISSUE_DOMAIN
+	'zengjin-issue': process.env.QINIU_ISSUE_DOMAIN || 'http://tpb1c373o.hd-bkt.clouddn.com',
 }
 
 const getBucketName = key => bucketMap[key] || key
@@ -90,6 +93,16 @@ const statFile = (bucketKey, key) => {
 			reject(new Error(`Qiniu Error: ${respInfo.statusCode}`))
 		})
 	})
+}
+
+/**
+ * 生成私有下载地址（bucket 为私有空间时有效；公开空间会忽略 token）
+ */
+const getPrivateDownloadUrl = (bucketKey, key, expires = 300) => {
+	const bucketName = getBucketName(bucketKey)
+	const domain = domainMap[bucketKey] || domainMap[bucketName] || `https://${bucketKey}.zengjin.work`
+	const deadline = Math.floor(Date.now() / 1000) + Math.max(30, Number(expires) || 300)
+	return getBucketManager().privateDownloadUrl(domain, key, deadline)
 }
 
 /**
@@ -201,6 +214,7 @@ export default {
 	getUploadToken,
 	listFiles,
 	statFile,
+	getPrivateDownloadUrl,
 	deleteFile,
 	moveFile,
 	copyFile,

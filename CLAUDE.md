@@ -38,6 +38,7 @@
 
 ## 仓库协约
 
+- 七牛桶边界：平台公共静态资源 → `cdn`；用户网盘 → `drive`；用户动态文件 → `file`；问题附件 → `issue`。新功能不得把平台素材写入 `drive`。CDN 内共享资源放根目录，子应用资源只放 `cdn/apps/<appId>/`，`apps/` 下禁止散文件或公共目录。详见 `../zengjin.work-source/docs/_storage.md` §0。
 - 包管理器：Bun；`bun.lock` 纳入版本控制，变更依赖时同步提交。
 - 质量门禁：GitHub Actions 执行 `bun install` + `bun format:check` + `bun run test`，不执行 build。
 - 生产部署：由 Vercel 负责构建；CI 不产出构建产物。

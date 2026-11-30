@@ -36,6 +36,7 @@ export async function ensure_notification_db_async() {
 			content          TEXT NOT NULL DEFAULT '',
 			source           VARCHAR(64) DEFAULT '',
 			dedupe_key       VARCHAR(255) NOT NULL,
+			issue_id      VARCHAR(24),
 			metadata         JSONB NOT NULL DEFAULT '{}'::jsonb,
 			status           VARCHAR(16) NOT NULL DEFAULT 'pending',
 			read_at          TIMESTAMP,
@@ -53,6 +54,8 @@ export async function ensure_notification_db_async() {
 	await db.query(`CREATE INDEX IF NOT EXISTS idx_admin_notification_status ON ${T_NOTIFICATION} (status, last_occurred_at DESC)`)
 	await db.query(`CREATE INDEX IF NOT EXISTS idx_admin_notification_read ON ${T_NOTIFICATION} (read_at)`)
 	await db.query(`CREATE INDEX IF NOT EXISTS idx_admin_notification_time ON ${T_NOTIFICATION} (last_occurred_at DESC)`)
+	await db.query(`ALTER TABLE ${T_NOTIFICATION} ADD COLUMN IF NOT EXISTS issue_id VARCHAR(24)`)
+	await db.query(`CREATE INDEX IF NOT EXISTS idx_admin_notification_issue ON ${T_NOTIFICATION} (issue_id)`)
 
 	await db.query(`
 		CREATE TABLE IF NOT EXISTS ${T_SETTING} (
@@ -95,17 +98,30 @@ export async function ensure_notification_db_async() {
  *   - 待处理 / 处理中：次数 +1，更新时间，保留原处理状态
  *   - 已解决：重新激活为待处理，清零解决时间，阅读状态重置为未读，保留首次发生时间
  */
-export async function upsert_notification_async({ appCode, category, severity = 'warning', title = '', content = '', source = '', dedupeKey, metadata = {} }) {
-	const { rows } = await db.query(
+export async function upsert_notification_async({
+	appCode,
+	category,
+	severity = 'warning',
+	title = '',
+	content = '',
+	source = '',
+	dedupeKey,
+	issueId = '',
+	metadata = {},
+	client = db,
+	push = true,
+}) {
+	const { rows } = await client.query(
 		`INSERT INTO ${T_NOTIFICATION}
-			(id, app_code, category, severity, title, content, source, dedupe_key, metadata,
+			(id, app_code, category, severity, title, content, source, dedupe_key, issue_id, metadata,
 			 status, read_at, first_occurred_at, last_occurred_at, occurrence_count, resolved_at, createtime, updatetime)
-		 VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9::jsonb, 'pending', NULL, ${NOW_SQL}, ${NOW_SQL}, 1, NULL, ${NOW_SQL}, ${NOW_SQL})
+		 VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10::jsonb, 'pending', NULL, ${NOW_SQL}, ${NOW_SQL}, 1, NULL, ${NOW_SQL}, ${NOW_SQL})
 		 ON CONFLICT (dedupe_key) DO UPDATE SET
 			severity = EXCLUDED.severity,
 			title = EXCLUDED.title,
 			content = EXCLUDED.content,
 			source = EXCLUDED.source,
+			issue_id = COALESCE(EXCLUDED.issue_id, ${T_NOTIFICATION}.issue_id),
 			metadata = EXCLUDED.metadata,
 			occurrence_count = ${T_NOTIFICATION}.occurrence_count + 1,
 			last_occurred_at = ${NOW_SQL},
@@ -114,7 +130,7 @@ export async function upsert_notification_async({ appCode, category, severity = 
 			resolved_at = CASE WHEN ${T_NOTIFICATION}.status = 'resolved' THEN NULL ELSE ${T_NOTIFICATION}.resolved_at END,
 			updatetime = ${NOW_SQL}
 		 RETURNING id, status, occurrence_count, read_at, first_occurred_at, last_occurred_at, resolved_at, (xmax = 0) AS created`,
-		[base.getId(), appCode, category, severity, title.slice(0, 128), content, source, dedupeKey, JSON.stringify(metadata || {})],
+		[base.getId(), appCode, category, severity, title.slice(0, 128), content, source, dedupeKey, issueId || null, JSON.stringify(metadata || {})],
 	)
 
 	const row = rows?.[0] || {}
@@ -125,18 +141,34 @@ export async function upsert_notification_async({ appCode, category, severity = 
 		created: Boolean(row.created),
 	}
 
-	push_notification_ws_async({
-		id: result.id,
-		appCode,
-		category,
-		severity,
-		title: title.slice(0, 128),
-		content,
-		occurrenceCount: result.occurrenceCount,
-		created: result.created,
-	}).catch(() => {})
+	if (push) {
+		push_notification_ws_async({
+			id: result.id,
+			appCode,
+			category,
+			severity,
+			title: title.slice(0, 128),
+			content,
+			occurrenceCount: result.occurrenceCount,
+			created: result.created,
+		}).catch(() => {})
+	}
 
 	return result
+}
+
+/** 问题状态同步到关联通知；不改变管理员阅读状态 */
+export async function set_issue_notification_status_async(issueId, status, client = db) {
+	if (!issueId) return 0
+	const { rowCount } = await client.query(
+		`UPDATE ${T_NOTIFICATION}
+		 SET status = $2::varchar,
+		     resolved_at = CASE WHEN $2::varchar = 'resolved' THEN ${NOW_SQL} ELSE resolved_at END,
+		     updatetime = ${NOW_SQL}
+		 WHERE issue_id = $1 AND status <> $2::varchar`,
+		[issueId, status],
+	)
+	return Number(rowCount) || 0
 }
 
 /** WebSocket 实时推送给管理员 */
@@ -163,8 +195,8 @@ export async function push_notification_ws_async(notice) {
 			console.warn('[WS Push] 广播到 admin_notification 失败:', err?.message || err)
 		})
 
-		// 2. 推送到管理员个人专属频道 (user_${adminId})：覆盖内置 admin 以及站长 zengjin
-		const { rows } = await db.query("SELECT id FROM base_user WHERE username = 'admin' OR username = 'zengjin'")
+		// 2. 推送到唯一管理员个人专属频道 (user_${adminId})
+		const { rows } = await db.query("SELECT id FROM base_user WHERE username = 'admin'")
 		for (const u of rows || []) {
 			if (u.id) {
 				await publish_message_ws(`user_${u.id}`, payload).catch(err => {
@@ -186,7 +218,7 @@ export async function push_notification_resolved_ws_async(id) {
 			data: { id, timestamp: Date.now() },
 		}
 		await publish_message_ws('admin_notification', payload).catch(() => {})
-		const { rows } = await db.query("SELECT id FROM base_user WHERE username = 'admin' OR username = 'zengjin'")
+		const { rows } = await db.query("SELECT id FROM base_user WHERE username = 'admin'")
 		for (const u of rows || []) {
 			if (u.id) {
 				await publish_message_ws(`user_${u.id}`, payload).catch(() => {})
