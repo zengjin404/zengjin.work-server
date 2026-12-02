@@ -1,1 +1,0 @@
-import{Bi as e,E as t,Ii as n,Qr as r,Yr as i,g as a,h as o,vi as s}from"./index-6pb4O3XL.js";var c={class:`_panel`},l=t({__name:`index`,setup(t){let l=$config.title;return a(),o(),(t,a)=>(s(),r(`section`,c,[i(`h1`,null,e(n(l)),1)]))}},[[`__scopeId`,`data-v-01b76bb3`]]);export{l as default};

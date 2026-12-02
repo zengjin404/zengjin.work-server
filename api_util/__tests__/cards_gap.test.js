@@ -68,7 +68,7 @@ describe('cards_gap — 单卡资格', () => {
 		expect(evaluate_card_qualification({ label: '猫' }, [], 'fixed_image', 'recognize').reason).toBe('no_valid_visual')
 	})
 
-	it('随机图片下连一连 / 翻一翻要求至少两个视觉不同的可随机素材', async () => {
+	it('随机图片下连一连 / 翻翻乐要求至少两个视觉不同的可随机素材', async () => {
 		const { evaluate_card_qualification } = await load_gap()
 		const one = evaluate_card_qualification(
 			{ label: '猫' },

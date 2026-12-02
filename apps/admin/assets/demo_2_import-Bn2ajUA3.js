@@ -1,1 +1,0 @@
-import{Xr as e,vi as t}from"./index-6pb4O3XL.js";import n from"./demo_2-DhZuJhBN.js";var r={__name:`demo_2_import`,setup(r){return(r,i)=>(t(),e(n,{h1:`demo_2_import`}))}};export{r as default};

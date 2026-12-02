@@ -1,0 +1,1 @@
+import{Zr as e,yi as t}from"./index-CW3L0Y2_.js";import n from"./demo_2-DtIZuTKL.js";var r={__name:`demo_2_import`,setup(r){return(r,i)=>(t(),e(n,{h1:`demo_2_import`}))}};export{r as default};

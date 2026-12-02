@@ -1,1 +1,0 @@
-import{E as e,Qr as t,Yr as n,vi as r}from"./index-6pb4O3XL.js";var i=e(Object.assign({name:Math.random().toString(36).slice(2)},{__name:`index`,setup(e){return(e,i)=>(r(),t(`section`,null,[...i[0]||=[n(`h1`,null,`系统状态`,-1)]]))}}),[[`__scopeId`,`data-v-b6874561`]]);export{i as default};

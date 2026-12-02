@@ -22,7 +22,7 @@ import {
  *
  * 与前端 apps/cards/utils/asset-selector.js 保持同一套业务语义：
  *   - 固定图片：需要至少一条有效视觉素材
- *   - 随机图片：认一认需要有效视觉；连一连 / 翻一翻需要同一概念至少 2 个视觉不同的可随机素材
+ *   - 随机图片：认一认需要有效视觉；连一连 / 翻翻乐需要同一概念至少 2 个视觉不同的可随机素材
  *   - 图文关联：需要有效视觉 + 中文名称
  *   - 视觉身份：图片忽略 query / hash，Emoji 按字符本身去重
  *
@@ -35,7 +35,7 @@ export const GAP_CATEGORY = 'missing_resource'
 export const GAP_REPORT_MAX_PER_MINUTE = 8
 
 const VISUAL_ASSET_TYPES = new Set(['image', 'thumbnail', 'emoji'])
-const PLAY_LABELS = { recognize: '认一认', connect: '连一连', memory: '翻一翻' }
+const PLAY_LABELS = { recognize: '认一认', connect: '连一连', memory: '翻翻乐' }
 const MODE_LABELS = { fixed_image: '固定图片', random_image: '随机图片', image_text: '图文关联' }
 // 玩法最低档位仅用于后台展示「推荐数量」，是否可开局以游戏引擎真实行为为准（≥1 张即可发牌）
 const PREFERRED_COUNTS = { recognize: 1, connect: 3, memory: 4 }
@@ -112,7 +112,7 @@ export function evaluate_card_qualification({ label = '', play_modes = '' } = {}
 		if (playMode === 'recognize') {
 			return hasVisual ? { eligible: true, reason: '' } : { eligible: false, reason: 'no_valid_visual' }
 		}
-		// 连一连 / 翻一翻：同一概念至少两个视觉不同的可随机素材，不能复制记录凑数
+		// 连一连 / 翻翻乐：同一概念至少两个视觉不同的可随机素材，不能复制记录凑数
 		const randomKeys = new Set(
 			effective
 				.filter(asset => asset.is_random !== false)

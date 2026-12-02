@@ -1,1 +1,0 @@
-import{Kr as e,Qr as t,Yr as n,vi as r}from"./index-6pb4O3XL.js";var i=Object.assign({name:Math.random().toString(36).slice(2)},{__name:`level2page2`,setup(i){return(i,a)=>(r(),t(e,null,[a[0]||=n(`h1`,null,`level2page2.vue`,-1),a[1]||=n(`input`,null,null,-1)],64))}});export{i as default};

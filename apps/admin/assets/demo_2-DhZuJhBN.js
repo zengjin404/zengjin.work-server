@@ -1,1 +1,0 @@
-import{Bi as e,Qr as t,Yr as n,vi as r}from"./index-6pb4O3XL.js";var i={__name:`demo_2`,props:[`h1`],setup(i){let a=i;return(i,o)=>(r(),t(`section`,null,[n(`h1`,null,e(a.h1||`demo_2`),1),o[0]||=n(`input`,null,null,-1)]))}};export{i as default};
