@@ -1,9 +1,13 @@
+import qiniu from 'qiniu'
+
+import storageProvider from '#api_util/_storage_provider.js'
 import { requireAdmin, requireAuth, verifyAuth } from '#api_util/auth_middleware.js'
 import base from '#api_util/base.js'
 import { resolve_cards_content_gaps_async } from '#api_util/cards_gap.js'
-import { generate_card_narrations_async } from '#api_util/cards_narration.js'
+import { generate_card_narrations_async, synthesize_zh_prompt_buffer_async } from '#api_util/cards_narration.js'
 import {
 	CardsPayloadError,
+	PLAY_MODES,
 	sanitize_assets,
 	sanitize_category_payload,
 	sanitize_cognition_settings,
@@ -13,9 +17,11 @@ import {
 	sanitize_item_payload,
 	sanitize_play_payload,
 	sanitize_progress_payload,
+	sanitize_subgroup_payload,
 	sanitize_text,
 } from '#api_util/cards_schema.js'
 import { seed_animal_assets, seed_categories, seed_items } from '#api_util/cards_seed.js'
+import { ODD_CATEGORY_SEED_CONFIG, ODD_EXCLUDED_CARD_SEED_IDS, ODD_SUBGROUP_SEED } from '#api_util/cards_subgroup_seed.js'
 import db from '#api_util/db.js'
 
 /**
@@ -32,6 +38,7 @@ import db from '#api_util/db.js'
  */
 
 const T_CATEGORY = 'cards_category'
+const T_SUBGROUP = 'cards_subgroup'
 const T_ITEM = 'cards_item'
 const T_ASSET = 'cards_asset'
 const T_PROGRESS = 'cards_user_progress'
@@ -98,6 +105,25 @@ export async function ensure_dbInitialized_async() {
 		);
 	`)
 	await db.query(`CREATE INDEX IF NOT EXISTS idx_cards_category_sort ON ${T_CATEGORY} (publish_status, is_enabled, sort_order)`)
+	await db.query(`ALTER TABLE ${T_CATEGORY} ADD COLUMN IF NOT EXISTS odd_participating BOOLEAN NOT NULL DEFAULT false`)
+	await db.query(`ALTER TABLE ${T_CATEGORY} ADD COLUMN IF NOT EXISTS odd_allow_ungrouped BOOLEAN NOT NULL DEFAULT true`)
+	await db.query(`ALTER TABLE ${T_CATEGORY} ADD COLUMN IF NOT EXISTS odd_default_question VARCHAR(100) DEFAULT ''`)
+	await db.query(`ALTER TABLE ${T_CATEGORY} ADD COLUMN IF NOT EXISTS prompt_audio_url VARCHAR(500) DEFAULT ''`)
+
+	await db.query(`
+		CREATE TABLE IF NOT EXISTS ${T_SUBGROUP} (
+			id               VARCHAR(30) PRIMARY KEY,
+			category_id      VARCHAR(20) NOT NULL,
+			name             VARCHAR(40) NOT NULL,
+			question         VARCHAR(100) NOT NULL DEFAULT '',
+			prompt_audio_url VARCHAR(500) DEFAULT '',
+			sort_order       INT DEFAULT 0,
+			is_enabled       BOOLEAN NOT NULL DEFAULT true,
+			createtime       TIMESTAMP NOT NULL DEFAULT ${NOW_SQL},
+			updatetime       TIMESTAMP
+		);
+	`)
+	await db.query(`CREATE INDEX IF NOT EXISTS idx_cards_subgroup_cat ON ${T_SUBGROUP} (category_id, sort_order)`)
 
 	await db.query(`
 		CREATE TABLE IF NOT EXISTS ${T_ITEM} (
@@ -108,7 +134,8 @@ export async function ensure_dbInitialized_async() {
 			en_label       VARCHAR(100) DEFAULT '',
 			description    VARCHAR(255) DEFAULT '',
 			knowledge      VARCHAR(500) DEFAULT '',
-			play_modes     VARCHAR(50) NOT NULL DEFAULT 'recognize,connect,memory',
+			play_modes     VARCHAR(120) NOT NULL DEFAULT 'recognize,connect,memory',
+			excluded_games VARCHAR(120) DEFAULT '',
 			sort_order     INT DEFAULT 0,
 			is_enabled     BOOLEAN NOT NULL DEFAULT true,
 			publish_status SMALLINT NOT NULL DEFAULT 0,
@@ -116,6 +143,10 @@ export async function ensure_dbInitialized_async() {
 			updatetime     TIMESTAMP
 		);
 	`)
+	await db.query(`ALTER TABLE ${T_ITEM} ADD COLUMN IF NOT EXISTS excluded_games VARCHAR(120) DEFAULT ''`)
+	await db.query(`ALTER TABLE ${T_ITEM} ADD COLUMN IF NOT EXISTS subgroup_id VARCHAR(30) DEFAULT ''`)
+	await db.query(`ALTER TABLE ${T_ITEM} ALTER COLUMN play_modes TYPE VARCHAR(120)`)
+	await db.query(`CREATE INDEX IF NOT EXISTS idx_cards_item_subgroup ON ${T_ITEM} (category_id, subgroup_id)`)
 	await db.query(`CREATE INDEX IF NOT EXISTS idx_cards_item_category ON ${T_ITEM} (category_id, sort_order)`)
 	await db.query(`CREATE INDEX IF NOT EXISTS idx_cards_item_publish ON ${T_ITEM} (publish_status, is_enabled)`)
 
@@ -387,6 +418,50 @@ export async function ensure_dbInitialized_async() {
 		)
 	}
 
+	const afterV3 = await db.query(`SELECT seed_version FROM ${T_VERSION} WHERE id = 'cards'`)
+	const currentSeedVersion = Number(afterV3.rows?.[0]?.seed_version) || 0
+	if (currentSeedVersion < 4) {
+		// 初始化阶段 4：迁移「挑一挑」语义子组、分类参与配置与卡片归属（幂等）
+		for (const cfg of ODD_CATEGORY_SEED_CONFIG) {
+			await db.query(
+				`UPDATE ${T_CATEGORY}
+				 SET odd_participating = $2,
+				     odd_allow_ungrouped = $3,
+				     odd_default_question = CASE WHEN COALESCE(odd_default_question, '') = '' THEN $4 ELSE odd_default_question END,
+				     prompt_audio_url = CASE WHEN COALESCE(prompt_audio_url, '') = '' THEN $5 ELSE prompt_audio_url END
+				 WHERE id = $1`,
+				[cfg.id, cfg.odd_participating, cfg.odd_allow_ungrouped, cfg.odd_default_question, cfg.prompt_audio_url],
+			)
+		}
+		for (const sg of ODD_SUBGROUP_SEED) {
+			await db.query(
+				`INSERT INTO ${T_SUBGROUP} (id, category_id, name, question, prompt_audio_url, sort_order, is_enabled, createtime)
+				 VALUES ($1, $2, $3, $4, $5, $6, true, ${NOW_SQL})
+				 ON CONFLICT (id) DO NOTHING`,
+				[sg.id, sg.category_id, sg.name, sg.question, sg.prompt_audio_url, sg.sort_order],
+			)
+			if (sg.cardIds?.length) {
+				await db.query(
+					`UPDATE ${T_ITEM} SET subgroup_id = $1
+					 WHERE id = ANY($2) AND category_id = $3 AND COALESCE(subgroup_id, '') = ''`,
+					[sg.id, sg.cardIds, sg.category_id],
+				)
+			}
+		}
+		if (ODD_EXCLUDED_CARD_SEED_IDS.length) {
+			await db.query(
+				`UPDATE ${T_ITEM} SET excluded_games = 'odd_one_out'
+				 WHERE id = ANY($1) AND COALESCE(excluded_games, '') = ''`,
+				[ODD_EXCLUDED_CARD_SEED_IDS],
+			)
+		}
+		await db.query(
+			`UPDATE ${T_VERSION}
+			 SET seed_version = 4, version = version + 1, category_version = category_version + 1, item_version = item_version + 1, updatetime = ${NOW_SQL}
+			 WHERE id = 'cards'`,
+		)
+	}
+
 	dbInitialized = true
 }
 
@@ -475,9 +550,13 @@ routes['get:cards_content:bootstrap'] = async ({ query }) => {
 		return base.respSuccess({ msg: '内容已是最新', data: { version, unchanged: true } })
 	}
 
-	const [categoryRes, itemRes, assetRes] = await Promise.all([
+	const [categoryRes, subgroupRes, itemRes, assetRes] = await Promise.all([
 		db.query(
 			`SELECT c.id, c.name, c.parent_id, c.description, c.icon, c.theme_color, c.sort_order,
+			        COALESCE(c.odd_participating, false) AS odd_participating,
+			        COALESCE(c.odd_allow_ungrouped, true) AS odd_allow_ungrouped,
+			        COALESCE(c.odd_default_question, '') AS odd_default_question,
+			        COALESCE(c.prompt_audio_url, '') AS prompt_audio_url,
 			        (SELECT COUNT(*) FROM ${T_ITEM} i
 			          WHERE i.category_id = c.id AND i.is_enabled = true) AS item_count
 			 FROM ${T_CATEGORY} c
@@ -485,8 +564,17 @@ routes['get:cards_content:bootstrap'] = async ({ query }) => {
 			 ORDER BY c.sort_order ASC, c.createtime ASC`,
 		),
 		db.query(
-			`SELECT i.id, i.category_id, i.label, i.pinyin, i.en_label,
-			        i.description, i.knowledge, i.play_modes, i.sort_order
+			`SELECT sg.id, sg.category_id, sg.name, sg.question,
+			        COALESCE(sg.prompt_audio_url, '') AS prompt_audio_url, sg.sort_order
+			 FROM ${T_SUBGROUP} sg
+			 JOIN ${T_CATEGORY} c ON c.id = sg.category_id
+			 WHERE sg.is_enabled = true AND c.is_enabled = true
+			 ORDER BY sg.sort_order ASC, sg.createtime ASC`,
+		),
+		db.query(
+			`SELECT i.id, i.category_id, COALESCE(i.subgroup_id, '') AS subgroup_id, i.label, i.pinyin, i.en_label,
+			        i.description, i.knowledge, i.play_modes,
+			        COALESCE(i.excluded_games, '') AS excluded_games, i.sort_order
 			 FROM ${T_ITEM} i
 			 JOIN ${T_CATEGORY} c ON c.id = i.category_id
 			 WHERE i.is_enabled = true AND c.is_enabled = true
@@ -513,6 +601,7 @@ routes['get:cards_content:bootstrap'] = async ({ query }) => {
 			version,
 			unchanged: false,
 			categories: base.formatDbRows(categoryRes.rows || []),
+			subgroups: base.formatDbRows(subgroupRes.rows || []),
 			items: base.formatDbRows(itemRes.rows || []),
 			assets: base.formatDbRows(assetRes.rows || []),
 			serverTime: base.getTime(),
@@ -701,7 +790,8 @@ routes['get:cards_admin_category:select'] = requireAdmin(async ({ query }) => {
 	const [listRes, countRes] = await Promise.all([
 		db.query(
 			`SELECT c.*,
-			        (SELECT COUNT(*) FROM ${T_ITEM} i WHERE i.category_id = c.id) AS item_count
+			        (SELECT COUNT(*) FROM ${T_ITEM} i WHERE i.category_id = c.id) AS item_count,
+			        (SELECT COUNT(*) FROM ${T_SUBGROUP} sg WHERE sg.category_id = c.id) AS subgroup_count
 			 FROM ${T_CATEGORY} c ${whereStr}
 			 ORDER BY c.sort_order ASC, c.createtime ASC
 			 LIMIT ${size} OFFSET ${offset}`,
@@ -742,8 +832,9 @@ routes['post:cards_admin_category:insert'] = requireAdmin(async ({ body }) => {
 	try {
 		await db.query(
 			`INSERT INTO ${T_CATEGORY}
-					(id, name, parent_id, description, icon, theme_color, sort_order, is_enabled, publish_status, createtime)
-				 VALUES ($1, $2, $3, $4, $5, $6, $7, $8, 1, ${NOW_SQL})`,
+					(id, name, parent_id, description, icon, theme_color, sort_order, is_enabled,
+					 odd_participating, odd_allow_ungrouped, odd_default_question, prompt_audio_url, publish_status, createtime)
+				 VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, 1, ${NOW_SQL})`,
 			[
 				id,
 				payload.name,
@@ -753,6 +844,10 @@ routes['post:cards_admin_category:insert'] = requireAdmin(async ({ body }) => {
 				payload.theme_color,
 				payload.sort_order,
 				payload.is_enabled,
+				Boolean(payload.odd_participating),
+				payload.odd_allow_ungrouped !== false,
+				payload.odd_default_question || '',
+				payload.prompt_audio_url || '',
 			],
 		)
 	} catch (error) {
@@ -823,27 +918,63 @@ routes['get:cards_admin_item:select'] = requireAdmin(async ({ query }) => {
 	const { page, size, offset } = read_page(query)
 	const keyword = sanitize_text(query.keyword ?? query.label, 50, '关键词')
 	const categoryId = sanitize_text(query.category_id, 20, '分类')
+	const subgroupId = sanitize_text(query.subgroup_id, 30, '语义子组')
 	const enabled = query.is_enabled
+	const assetFilter = sanitize_text(query.asset_filter, 30, '素材筛选')
 
 	const wheres = []
 	const binds = []
 	if (keyword) {
 		binds.push(`%${keyword}%`)
-		wheres.push(`(i.label ILIKE $${binds.length} OR i.pinyin ILIKE $${binds.length})`)
+		wheres.push(`(i.label ILIKE $${binds.length} OR i.pinyin ILIKE $${binds.length} OR i.id = $${binds.length})`)
 	}
 	if (categoryId) {
 		binds.push(categoryId)
 		wheres.push(`i.category_id = $${binds.length}`)
 	}
+	if (subgroupId === '__ungrouped__') {
+		wheres.push(`COALESCE(i.subgroup_id, '') = ''`)
+	} else if (subgroupId) {
+		binds.push(subgroupId)
+		wheres.push(`i.subgroup_id = $${binds.length}`)
+	}
 	if (enabled !== undefined && enabled !== '') {
 		binds.push(String(enabled) === 'true' || String(enabled) === '1')
 		wheres.push(`i.is_enabled = $${binds.length}`)
+	}
+	if (assetFilter === 'no_visual') {
+		wheres.push(
+			`NOT EXISTS (SELECT 1 FROM ${T_ASSET} a WHERE a.card_id = i.id AND a.is_enabled = true AND a.asset_type IN ('image', 'thumbnail', 'emoji') AND COALESCE(a.asset_url, '') <> '')`,
+		)
+	} else if (assetFilter === 'single_visual') {
+		wheres.push(
+			`(SELECT COUNT(DISTINCT CASE WHEN a.asset_type = 'emoji' THEN COALESCE(NULLIF(a.metadata->>'emoji', ''), REPLACE(a.asset_url, 'emoji:', '')) ELSE split_part(split_part(a.asset_url, '?', 1), '#', 1) END) FROM ${T_ASSET} a WHERE a.card_id = i.id AND a.is_enabled = true AND a.is_random = true AND a.asset_type IN ('image', 'thumbnail', 'emoji') AND COALESCE(a.asset_url, '') <> '') < 2`,
+		)
+	} else if (assetFilter === 'missing_zh_name') {
+		wheres.push(
+			`(COALESCE(TRIM(i.label), '') <> '' AND NOT EXISTS (SELECT 1 FROM ${T_ASSET} a WHERE a.card_id = i.id AND a.asset_type = 'narration' AND a.is_enabled = true AND COALESCE(a.asset_url, '') <> '' AND COALESCE(a.metadata->>'lang', '') = 'zh' AND COALESCE(a.metadata->>'role', 'detail') = 'name'))`,
+		)
+	} else if (assetFilter === 'missing_en_name') {
+		wheres.push(
+			`(COALESCE(TRIM(i.en_label), '') <> '' AND NOT EXISTS (SELECT 1 FROM ${T_ASSET} a WHERE a.card_id = i.id AND a.asset_type = 'narration' AND a.is_enabled = true AND COALESCE(a.asset_url, '') <> '' AND COALESCE(a.metadata->>'lang', '') = 'en'))`,
+		)
+	} else if (assetFilter === 'missing_zh_detail') {
+		wheres.push(
+			`(COALESCE(TRIM(i.description), '') <> '' AND NOT EXISTS (SELECT 1 FROM ${T_ASSET} a WHERE a.card_id = i.id AND a.asset_type = 'narration' AND a.is_enabled = true AND COALESCE(a.asset_url, '') <> '' AND COALESCE(a.metadata->>'lang', 'zh') = 'zh' AND COALESCE(a.metadata->>'role', 'detail') = 'detail'))`,
+		)
+	} else if (assetFilter === 'missing_narration') {
+		wheres.push(
+			`((COALESCE(TRIM(i.label), '') <> '' AND NOT EXISTS (SELECT 1 FROM ${T_ASSET} a WHERE a.card_id = i.id AND a.asset_type = 'narration' AND a.is_enabled = true AND COALESCE(a.asset_url, '') <> '' AND COALESCE(a.metadata->>'lang', '') = 'zh' AND COALESCE(a.metadata->>'role', 'detail') = 'name')) OR (COALESCE(TRIM(i.en_label), '') <> '' AND NOT EXISTS (SELECT 1 FROM ${T_ASSET} a WHERE a.card_id = i.id AND a.asset_type = 'narration' AND a.is_enabled = true AND COALESCE(a.asset_url, '') <> '' AND COALESCE(a.metadata->>'lang', '') = 'en')) OR (COALESCE(TRIM(i.description), '') <> '' AND NOT EXISTS (SELECT 1 FROM ${T_ASSET} a WHERE a.card_id = i.id AND a.asset_type = 'narration' AND a.is_enabled = true AND COALESCE(a.asset_url, '') <> '' AND COALESCE(a.metadata->>'lang', 'zh') = 'zh' AND COALESCE(a.metadata->>'role', 'detail') = 'detail')))`,
+		)
+	} else if (assetFilter === 'excluded_any') {
+		wheres.push(`COALESCE(i.excluded_games, '') <> ''`)
 	}
 	const whereStr = wheres.length ? `WHERE ${wheres.join(' AND ')}` : ''
 
 	const [listRes, countRes] = await Promise.all([
 		db.query(
 			`SELECT i.*, c.name AS category_name, c.sort_order AS category_sort,
+			        COALESCE(sg.name, '') AS subgroup_name,
 			        (SELECT a.asset_type
 			         FROM ${T_ASSET} a
 			         WHERE a.card_id = i.id AND a.is_enabled = true AND a.asset_type IN ('image', 'thumbnail', 'emoji')
@@ -861,6 +992,7 @@ routes['get:cards_admin_item:select'] = requireAdmin(async ({ query }) => {
 			         LIMIT 1) AS primary_emoji
 			 FROM ${T_ITEM} i
 			 LEFT JOIN ${T_CATEGORY} c ON c.id = i.category_id
+			 LEFT JOIN ${T_SUBGROUP} sg ON sg.id = i.subgroup_id
 			 ${whereStr}
 			 ORDER BY c.sort_order ASC NULLS LAST, i.sort_order ASC, i.createtime ASC
 			 LIMIT ${size} OFFSET ${offset}`,
@@ -939,18 +1071,20 @@ routes['post:cards_admin_item:insert'] = requireAdmin(async ({ body }) => {
 	try {
 		await db.query(
 			`INSERT INTO ${T_ITEM}
-					(id, category_id, label, pinyin, en_label, description, knowledge,
-					 play_modes, sort_order, is_enabled, publish_status, createtime)
-				 VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, 1, ${NOW_SQL})`,
+					(id, category_id, subgroup_id, label, pinyin, en_label, description, knowledge,
+					 play_modes, excluded_games, sort_order, is_enabled, publish_status, createtime)
+				 VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, 1, ${NOW_SQL})`,
 			[
 				id,
 				payload.category_id,
+				payload.subgroup_id || '',
 				payload.label,
 				payload.pinyin,
 				payload.en_label,
 				payload.description,
 				payload.knowledge,
 				payload.play_modes,
+				payload.excluded_games || '',
 				payload.sort_order,
 				payload.is_enabled,
 			],
@@ -1035,18 +1169,20 @@ routes['post:cards_admin_item:duplicate'] = requireAdmin(async ({ body }) => {
 	try {
 		await db.query(
 			`INSERT INTO ${T_ITEM}
-				(id, category_id, label, pinyin, en_label, description, knowledge,
-				 play_modes, sort_order, is_enabled, publish_status, createtime)
-			 VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, false, 1, ${NOW_SQL})`,
+				(id, category_id, subgroup_id, label, pinyin, en_label, description, knowledge,
+				 play_modes, excluded_games, sort_order, is_enabled, publish_status, createtime)
+			 VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, false, 1, ${NOW_SQL})`,
 			[
 				newId,
 				source.category_id,
+				source.subgroup_id || '',
 				`${source.label}（副本）`.slice(0, 50),
 				source.pinyin,
 				source.en_label,
 				source.description,
 				source.knowledge,
 				source.play_modes,
+				source.excluded_games || '',
 				(source.sort_order || 0) + 1,
 			],
 		)
@@ -1089,6 +1225,214 @@ routes['post:cards_admin_item:duplicate'] = requireAdmin(async ({ body }) => {
 	return base.respSuccess({ msg: '复制成功，副本为停用状态', data: newId })
 })
 
+// POST /api/cards/admin/item/batch
+routes['post:cards_admin_item:batch'] = requireAdmin(async ({ body }) => {
+	const rawIds = Array.isArray(body?.ids) ? body.ids : []
+	const ids = [...new Set(rawIds.map(id => sanitize_text(id, 20, '卡片 id')).filter(Boolean))]
+	if (!ids.length) return base.respFailure({ msg: '请至少选择一张卡片' })
+	if (ids.length > 100) return base.respFailure({ msg: '单次批量操作最多支持 100 张卡片' })
+
+	const action = sanitize_text(body?.action, 30, '批量动作')
+	const beforeRes = await db.query(`SELECT DISTINCT category_id FROM ${T_ITEM} WHERE id = ANY($1)`, [ids])
+	const affectedCategories = (beforeRes.rows || []).map(row => row.category_id).filter(Boolean)
+
+	if (action === 'enable' || action === 'disable') {
+		const nextEnabled = action === 'enable'
+		await db.query(`UPDATE ${T_ITEM} SET is_enabled = $1, updatetime = ${NOW_SQL} WHERE id = ANY($2)`, [nextEnabled, ids])
+		await bump_version_async('item')
+		await resolve_content_gaps_after_change_async(affectedCategories, `item_batch_${action}`)
+		return base.respSuccess({ msg: `已批量${nextEnabled ? '启用' : '停用'} ${ids.length} 张卡片`, data: { count: ids.length } })
+	}
+
+	if (action === 'set_category') {
+		const categoryId = sanitize_text(body?.category_id, 20, '目标分类')
+		await assert_category_exists(categoryId)
+		await db.query(`UPDATE ${T_ITEM} SET category_id = $1, updatetime = ${NOW_SQL} WHERE id = ANY($2)`, [categoryId, ids])
+		await bump_version_async('item')
+		await resolve_content_gaps_after_change_async([...affectedCategories, categoryId], 'item_batch_category')
+		return base.respSuccess({ msg: `已批量移动 ${ids.length} 张卡片`, data: { count: ids.length } })
+	}
+
+	if (action === 'set_excluded_games') {
+		const excluded = Array.isArray(body?.excluded_games) ? body.excluded_games : String(body?.excluded_games || '').split(',')
+		const cleanExcluded = [...new Set(excluded.map(mode => sanitize_text(mode, 20, '排除玩法').toLowerCase()).filter(Boolean))]
+		if (cleanExcluded.some(mode => !PLAY_MODES.includes(mode))) throw new CardsPayloadError('存在不支持的排除玩法')
+		await db.query(`UPDATE ${T_ITEM} SET excluded_games = $1, updatetime = ${NOW_SQL} WHERE id = ANY($2)`, [cleanExcluded.join(','), ids])
+		await bump_version_async('item')
+		await resolve_content_gaps_after_change_async(affectedCategories, 'item_batch_excluded_games')
+		return base.respSuccess({ msg: `已更新 ${ids.length} 张卡片的排除玩法`, data: { count: ids.length } })
+	}
+
+	if (action === 'set_subgroup') {
+		const subgroupId = sanitize_text(body?.subgroup_id, 30, '语义子组')
+		if (subgroupId) {
+			const sgRes = await db.query(`SELECT id, category_id FROM ${T_SUBGROUP} WHERE id = $1`, [subgroupId])
+			const sg = sgRes.rows?.[0]
+			if (!sg) return base.respFailure({ msg: '语义子组不存在' })
+			await db.query(
+				`UPDATE ${T_ITEM} SET subgroup_id = $1, updatetime = ${NOW_SQL} WHERE id = ANY($2) AND category_id = $3`,
+				[subgroupId, ids, sg.category_id],
+			)
+		} else {
+			await db.query(`UPDATE ${T_ITEM} SET subgroup_id = '', updatetime = ${NOW_SQL} WHERE id = ANY($1)`, [ids])
+		}
+		await bump_version_async('item')
+		return base.respSuccess({ msg: `已更新所选卡片的语义子组`, data: { count: ids.length } })
+	}
+
+	return base.respFailure({ msg: '不支持的批量操作类型' })
+})
+
+/* ==========================================================================
+ * 管理端：语义子组与挑一挑提问语音
+ * ========================================================================== */
+
+// GET /api/cards/admin/subgroup/select
+routes['get:cards_admin_subgroup:select'] = requireAdmin(async ({ query }) => {
+	const categoryId = sanitize_text(query.category_id, 20, '所属分类')
+	const binds = []
+	const whereStr = categoryId ? `WHERE sg.category_id = $1` : ''
+	if (categoryId) binds.push(categoryId)
+
+	const { rows } = await db.query(
+		`SELECT sg.*, c.name AS category_name,
+		        (SELECT COUNT(*) FROM ${T_ITEM} i WHERE i.subgroup_id = sg.id) AS item_count
+		 FROM ${T_SUBGROUP} sg
+		 LEFT JOIN ${T_CATEGORY} c ON c.id = sg.category_id
+		 ${whereStr}
+		 ORDER BY sg.sort_order ASC, sg.createtime ASC`,
+		binds,
+	)
+	return base.respSuccess({ msg: '查询成功', data: base.formatDbRows(rows || []) })
+})
+
+// POST /api/cards/admin/subgroup/insert
+routes['post:cards_admin_subgroup:insert'] = requireAdmin(async ({ body }) => {
+	const payload = sanitize_subgroup_payload(body)
+	await assert_category_exists(payload.category_id)
+	const id = base.getId()
+	await db.query(
+		`INSERT INTO ${T_SUBGROUP} (id, category_id, name, question, prompt_audio_url, sort_order, is_enabled, createtime)
+		 VALUES ($1, $2, $3, $4, $5, $6, $7, ${NOW_SQL})`,
+		[id, payload.category_id, payload.name, payload.question || `哪一个是${payload.name}？`, payload.prompt_audio_url || '', payload.sort_order, payload.is_enabled],
+	)
+	await bump_version_async('category')
+	return base.respSuccess({ msg: '新增子组成功', data: id })
+})
+
+// POST /api/cards/admin/subgroup/update
+routes['post:cards_admin_subgroup:update'] = requireAdmin(async ({ body }) => {
+	const id = sanitize_text(body.id, 30, '子组 id')
+	if (!id) return base.respFailure({ msg: 'id 参数缺失' })
+	const payload = sanitize_subgroup_payload(body, { partial: true })
+	if (payload.category_id) await assert_category_exists(payload.category_id)
+
+	const fields = Object.keys(payload)
+	if (!fields.length) return base.respFailure({ msg: '没有可更新的字段' })
+	const updates = fields.map((field, idx) => `${field} = $${idx + 1}`)
+	const binds = fields.map(field => payload[field])
+	binds.push(base.getTime())
+	updates.push(`updatetime = $${binds.length}`)
+	binds.push(id)
+
+	await db.query(`UPDATE ${T_SUBGROUP} SET ${updates.join(', ')} WHERE id = $${binds.length}`, binds)
+	await bump_version_async('category')
+	return base.respSuccess({ msg: '更新子组成功', data: id })
+})
+
+// POST /api/cards/admin/subgroup/delete
+routes['post:cards_admin_subgroup:delete'] = requireAdmin(async ({ body }) => {
+	const id = sanitize_text(body.id, 30, '子组 id')
+	if (!id) return base.respFailure({ msg: 'id 参数缺失' })
+	await db.query(`UPDATE ${T_ITEM} SET subgroup_id = '' WHERE subgroup_id = $1`, [id])
+	await db.query(`DELETE FROM ${T_SUBGROUP} WHERE id = $1`, [id])
+	await bump_version_async(['category', 'item'])
+	return base.respSuccess({ msg: '删除子组成功', data: id })
+})
+
+// POST /api/cards/admin/prompt_audio/generate
+// 支持单条合成（targetType: 'category' | 'subgroup', id）或按分类一键补齐（category_id, onlyMissing）
+routes['post:cards_admin_prompt_audio:generate'] = requireAdmin(async ({ body }) => {
+	const targetType = sanitize_text(body?.targetType, 20, '目标类型')
+	const id = sanitize_text(body?.id, 30, '目标 id')
+	const categoryId = sanitize_text(body?.category_id, 20, '分类 id')
+	const onlyMissing = body?.onlyMissing !== false
+
+	const stamp = Date.now()
+	const jobs = []
+	if (targetType === 'category' && id) {
+		const { rows } = await db.query(`SELECT id, name, odd_default_question, prompt_audio_url FROM ${T_CATEGORY} WHERE id = $1`, [id])
+		const cat = rows?.[0]
+		if (!cat) return base.respFailure({ msg: '分类不存在' })
+		const text = sanitize_text(body?.question, 100, '提问句式') || cat.odd_default_question || `哪一个是${cat.name}？`
+		jobs.push({ table: T_CATEGORY, id: cat.id, text, key: `apps/cards/prompts/odd_pos_${cat.id}_${stamp}.mp3`, oldUrl: cat.prompt_audio_url || '' })
+	} else if (targetType === 'subgroup' && id) {
+		const { rows } = await db.query(`SELECT id, name, question, prompt_audio_url FROM ${T_SUBGROUP} WHERE id = $1`, [id])
+		const sg = rows?.[0]
+		if (!sg) return base.respFailure({ msg: '子组不存在' })
+		const text = sanitize_text(body?.question, 100, '提问句式') || sg.question || `哪一个是${sg.name}？`
+		jobs.push({ table: T_SUBGROUP, id: sg.id, text, key: `apps/cards/prompts/odd_pos_${sg.id}_${stamp}.mp3`, oldUrl: sg.prompt_audio_url || '' })
+	} else if (categoryId) {
+		const [catRes, sgRes] = await Promise.all([
+			db.query(`SELECT id, name, odd_participating, odd_allow_ungrouped, odd_default_question, prompt_audio_url FROM ${T_CATEGORY} WHERE id = $1`, [categoryId]),
+			db.query(`SELECT id, name, question, prompt_audio_url FROM ${T_SUBGROUP} WHERE category_id = $1 AND is_enabled = true ORDER BY sort_order ASC`, [categoryId]),
+		])
+		const cat = catRes.rows?.[0]
+		if (cat && cat.odd_participating && cat.odd_allow_ungrouped && (!onlyMissing || !cat.prompt_audio_url)) {
+			const text = cat.odd_default_question || `哪一个是${cat.name}？`
+			jobs.push({ table: T_CATEGORY, id: cat.id, text, key: `apps/cards/prompts/odd_pos_${cat.id}_${stamp}.mp3`, oldUrl: cat.prompt_audio_url || '' })
+		}
+		for (const sg of sgRes.rows || []) {
+			if (onlyMissing && sg.prompt_audio_url) continue
+			jobs.push({ table: T_SUBGROUP, id: sg.id, text: sg.question || `哪一个是${sg.name}？`, key: `apps/cards/prompts/odd_pos_${sg.id}_${stamp}.mp3`, oldUrl: sg.prompt_audio_url || '' })
+		}
+	} else {
+		return base.respFailure({ msg: '缺少目标参数' })
+	}
+
+	if (!jobs.length) return base.respSuccess({ msg: '所有提问语音已就绪', data: { generated: 0, urls: [] } })
+
+	const urls = []
+	for (const job of jobs) {
+		const buf = await synthesize_zh_prompt_buffer_async(job.text)
+		const url = await upload_narration_buffer_async(job.key, buf)
+		await db.query(`UPDATE ${job.table} SET prompt_audio_url = $1, updatetime = ${NOW_SQL} WHERE id = $2`, [url, job.id])
+		// 清理旧的提示音文件（避免冗余与覆盖缓存问题）
+		if (job.oldUrl && job.oldUrl.includes('/apps/cards/prompts/')) {
+			try {
+				const oldKey = new URL(job.oldUrl).pathname.replace(/^\//, '')
+				if (oldKey && oldKey !== job.key) await storageProvider.deleteFile('cdn', oldKey)
+			} catch {
+				// ignore
+			}
+		}
+		urls.push({ id: job.id, url, text: job.text })
+	}
+	await bump_version_async('category')
+	return base.respSuccess({ msg: `已生成 ${urls.length} 条提问语音`, data: { generated: urls.length, urls } })
+})
+
+/** 将内存中的音频 Buffer 直接上传至七牛云 cdn 桶（覆盖同 key） */
+function upload_narration_buffer_async(key, buffer) {
+	const bucketName = storageProvider.getBucketName('cdn')
+	const { token, domain } = storageProvider.getUploadToken('cdn', { scope: `${bucketName}:${key}` })
+	const config = new qiniu.conf.Config()
+	config.zone = qiniu.zone.Zone_z0
+	const formUploader = new qiniu.form_up.FormUploader(config)
+	const putExtra = new qiniu.form_up.PutExtra()
+	putExtra.mimeType = 'audio/mpeg'
+	return new Promise((resolve, reject) => {
+		formUploader.put(token, key, buffer, putExtra, (err, respBody, respInfo) => {
+			if (err) return reject(err)
+			if (respInfo?.statusCode === 200) {
+				const origin = String(domain || 'https://cdn.zengjin.work').replace(/\/$/, '')
+				return resolve(`${origin}/${key}`)
+			}
+			reject(new Error(`七牛上传失败 (${respInfo?.statusCode || 'unknown'})`))
+		})
+	})
+}
+
 // POST /api/cards/admin/narration/generate
 routes['post:cards_admin_narration:generate'] = requireAdmin(async ({ body }) => {
 	const result = await generate_card_narrations_async({
@@ -1100,6 +1444,86 @@ routes['post:cards_admin_narration:generate'] = requireAdmin(async ({ body }) =>
 	return base.respSuccess({
 		msg: result.tracks.length ? `已生成 ${result.tracks.length} 条语音` : '对应字段为空，未生成语音',
 		data: result,
+	})
+})
+
+// POST /api/cards/admin/narration/batch_generate
+routes['post:cards_admin_narration:batch_generate'] = requireAdmin(async ({ body }) => {
+	const rawIds = Array.isArray(body?.ids) ? body.ids : []
+	const ids = [...new Set(rawIds.map(id => sanitize_text(id, 20, '卡片 id')).filter(Boolean))]
+	if (!ids.length) return base.respFailure({ msg: '请至少选择一张卡片' })
+	if (ids.length > 15) return base.respFailure({ msg: '单次批量生成语音最多支持 15 张卡片' })
+
+	const overwrite = body?.overwrite === true
+	const [itemRes, assetRes] = await Promise.all([
+		db.query(`SELECT id, label, en_label, description FROM ${T_ITEM} WHERE id = ANY($1)`, [ids]),
+		db.query(`SELECT id, card_id, asset_url, is_enabled, metadata FROM ${T_ASSET} WHERE card_id = ANY($1) AND asset_type = 'narration'`, [ids]),
+	])
+	const assetsByCard = new Map()
+	for (const asset of assetRes.rows || []) {
+		const list = assetsByCard.get(asset.card_id) || []
+		list.push(asset)
+		assetsByCard.set(asset.card_id, list)
+	}
+
+	let generatedTracks = 0
+	let updatedCards = 0
+	const errors = []
+
+	for (const item of itemRes.rows || []) {
+		const existing = assetsByCard.get(item.id) || []
+		const hasSlot = (lang, role) =>
+			existing.some(a => {
+				if (a.is_enabled === false || !a.asset_url) return false
+				const metaLang = a.metadata?.lang || (/^en/i.test(a.metadata?.voice || '') ? 'en' : 'zh')
+				const metaRole = a.metadata?.role || (metaLang === 'en' ? 'name' : 'detail')
+				return metaLang === lang && metaRole === role
+			})
+
+		const targets = []
+		if (String(item.label || '').trim() && (overwrite || !hasSlot('zh', 'name'))) targets.push('zh_name')
+		if (String(item.en_label || '').trim() && (overwrite || !hasSlot('en', 'name'))) targets.push('en_name')
+		if (String(item.description || '').trim() && (overwrite || !hasSlot('zh', 'detail'))) targets.push('zh_detail')
+		if (!targets.length) continue
+
+		try {
+			const { tracks } = await generate_card_narrations_async({
+				label: item.label,
+				en_label: item.en_label,
+				description: item.description,
+				targets,
+			})
+			for (const track of tracks) {
+				const buffer = Buffer.from(track.base64, 'base64')
+				const key = `apps/cards/narration/${item.id}_${track.lang}_${track.role}.mp3`
+				const url = await upload_narration_buffer_async(key, buffer)
+
+				const oldIds = existing
+					.filter(a => {
+						const metaLang = a.metadata?.lang || (/^en/i.test(a.metadata?.voice || '') ? 'en' : 'zh')
+						const metaRole = a.metadata?.role || (metaLang === 'en' ? 'name' : 'detail')
+						return metaLang === track.lang && metaRole === track.role
+					})
+					.map(a => a.id)
+				if (oldIds.length) await db.query(`DELETE FROM ${T_ASSET} WHERE id = ANY($1)`, [oldIds])
+
+				await db.query(
+					`INSERT INTO ${T_ASSET} (id, card_id, asset_type, asset_url, mime_type, sort_order, is_primary, is_enabled, is_random, metadata, createtime)
+					 VALUES ($1, $2, 'narration', $3, 'audio/mpeg', 100, false, true, false, $4::jsonb, ${NOW_SQL})`,
+					[base.getId(), item.id, url, JSON.stringify(track.metadata || {})],
+				)
+				generatedTracks++
+			}
+			if (tracks.length) updatedCards++
+		} catch (error) {
+			errors.push({ id: item.id, label: item.label, message: error.message })
+		}
+	}
+
+	if (generatedTracks > 0) await bump_version_async('asset')
+	return base.respSuccess({
+		msg: generatedTracks ? `已为 ${updatedCards} 张卡片补齐 ${generatedTracks} 条语音` : '所选卡片暂无需要补齐的语音',
+		data: { updatedCards, generatedTracks, errors },
 	})
 })
 
@@ -1184,6 +1608,20 @@ routes['get:cards_admin_stats:overview'] = requireAdmin(async () => {
 	const totals = {}
 	for (const row of statsRes.rows || []) totals[row.event_type] = Number(row.total) || 0
 
+	const rawObjectStats = base.formatDbRows(objectRes.rows || [])
+	const catIds = rawObjectStats.filter(r => r.event_type === 'category_view').map(r => r.object_id)
+	const cardIds = rawObjectStats.filter(r => r.event_type === 'card_view').map(r => r.object_id)
+	const [catNamesRes, cardNamesRes] = await Promise.all([
+		catIds.length ? db.query(`SELECT id, name FROM ${T_CATEGORY} WHERE id = ANY($1)`, [catIds]) : Promise.resolve({ rows: [] }),
+		cardIds.length ? db.query(`SELECT id, label FROM ${T_ITEM} WHERE id = ANY($1)`, [cardIds]) : Promise.resolve({ rows: [] }),
+	])
+	const catNameMap = new Map((catNamesRes.rows || []).map(r => [r.id, r.name]))
+	const cardNameMap = new Map((cardNamesRes.rows || []).map(r => [r.id, r.label]))
+	const objectStats = rawObjectStats.map(row => ({
+		...row,
+		object_name: row.event_type === 'category_view' ? catNameMap.get(row.object_id) || '' : cardNameMap.get(row.object_id) || '',
+	}))
+
 	return base.respSuccess({
 		msg: '查询成功',
 		data: {
@@ -1191,7 +1629,7 @@ routes['get:cards_admin_stats:overview'] = requireAdmin(async () => {
 			totals,
 			daily: base.formatDbRows(dailyRes.rows || []),
 			playModes: base.formatDbRows(playRes.rows || []),
-			objectStats: base.formatDbRows(objectRes.rows || []),
+			objectStats,
 		},
 	})
 })

@@ -20,7 +20,7 @@ export const NOTIFICATION_SEVERITIES = ['info', 'warning', 'error']
 export const NOTIFICATION_STATUSES = ['pending', 'processing', 'resolved']
 export const NOTIFICATION_SOURCES = ['cards_play', 'admin_manual', 'system', 'user_issue']
 
-export const CARDS_PLAY_MODES = ['recognize', 'connect', 'memory']
+export const CARDS_PLAY_MODES = ['recognize', 'connect', 'memory', 'listen', 'odd_one_out', 'missing']
 export const CARDS_IMAGE_MODES = ['fixed_image', 'random_image', 'image_text']
 
 export const NOTIFICATION_SETTING_KEYS = ['content_gap_alert_enabled']

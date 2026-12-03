@@ -181,3 +181,19 @@ export async function generate_card_narrations_async(input = {}, { synthesizeBuf
 
 	return { tracks, skipped }
 }
+
+/** 合成单句中文提问语音 MP3 Buffer（复用晓晓音色与 MP3 格式校验） */
+export async function synthesize_zh_prompt_buffer_async(text = '') {
+	const clean = String(text || '').trim()
+	if (!clean) throw new CardsPayloadError('提问句式不能为空')
+	const buffer = await default_synthesize_buffer_async({
+		label: '提问语音',
+		voice: ZH_VOICE,
+		rate: '+0%',
+		pitch: '+0st',
+		volume: '+0%',
+		text: clean,
+	})
+	if (!is_valid_mp3_buffer(buffer)) throw new CardsPayloadError('提问语音格式校验失败')
+	return buffer
+}

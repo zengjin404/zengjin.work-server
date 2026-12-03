@@ -129,6 +129,14 @@ export const MIGRATIONS = [
 			await ensure_issue_db_async()
 		},
 	},
+	{
+		version: '2026-12-03-01-cards-subgroups-and-excluded-games',
+		description: 'cards 语义子组表、排除玩法列、分类提问语音配置及子组数据迁移',
+		async run() {
+			const { ensure_dbInitialized_async } = await import('../api/_cards.js')
+			await ensure_dbInitialized_async()
+		},
+	},
 ]
 
 /** 创建版本表（仅 --apply 路径调用；--check 必须保持只读） */

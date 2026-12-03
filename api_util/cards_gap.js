@@ -35,10 +35,18 @@ export const GAP_CATEGORY = 'missing_resource'
 export const GAP_REPORT_MAX_PER_MINUTE = 8
 
 const VISUAL_ASSET_TYPES = new Set(['image', 'thumbnail', 'emoji'])
-const PLAY_LABELS = { recognize: '认一认', connect: '连一连', memory: '翻翻乐' }
-const MODE_LABELS = { fixed_image: '固定图片', random_image: '随机图片', image_text: '图文关联' }
-// 玩法最低档位仅用于后台展示「推荐数量」，是否可开局以游戏引擎真实行为为准（≥1 张即可发牌）
-const PREFERRED_COUNTS = { recognize: 1, connect: 3, memory: 4 }
+const PLAY_LABELS = {
+	recognize: '认一认',
+	connect: '连一连',
+	memory: '翻翻乐',
+	listen: '听一听',
+	odd_one_out: '挑一挑',
+	missing: '少哪个',
+}
+const MODE_LABELS = { fixed_image: '固定图片', random_image: '随机图片', image_text: '文字感知' }
+// 玩法最低档位仅用于后台展示「推荐数量」，是否可开局以游戏引擎真实行为为准
+const PREFERRED_COUNTS = { recognize: 1, connect: 3, memory: 4, listen: 3, odd_one_out: 3, missing: 3 }
+const REQUIRED_COUNTS = { recognize: 1, connect: 1, memory: 1, listen: 3, odd_one_out: 1, missing: 3 }
 
 /** 从素材记录中提取 Emoji 字符（与前端 extract_emoji_char 保持一致） */
 export function extract_emoji_char(asset) {
@@ -92,12 +100,21 @@ export function is_visual_asset(asset) {
  * 单张卡片在指定模式与玩法下的资格
  * @returns {{eligible: boolean, reason: string}}
  */
-export function evaluate_card_qualification({ label = '', play_modes = '' } = {}, assets = [], imageMode = 'fixed_image', playMode = 'recognize') {
-	const modes = String(play_modes || '')
+export function evaluate_card_qualification({ label = '', play_modes = '', excluded_games = '' } = {}, assets = [], imageMode = 'fixed_image', playMode = 'recognize') {
+	const excluded = String(excluded_games || '')
 		.split(',')
 		.map(mode => mode.trim())
 		.filter(Boolean)
-	if (modes.length && !modes.includes(playMode)) return { eligible: false, reason: 'play_mode_unsupported' }
+	if (excluded.includes(playMode)) return { eligible: false, reason: 'play_mode_unsupported' }
+
+	const isNewGame = playMode === 'listen' || playMode === 'odd_one_out' || playMode === 'missing'
+	if (!isNewGame) {
+		const modes = String(play_modes || '')
+			.split(',')
+			.map(mode => mode.trim())
+			.filter(Boolean)
+		if (modes.length && !modes.includes(playMode)) return { eligible: false, reason: 'play_mode_unsupported' }
+	}
 
 	const effective = (assets || []).filter(is_visual_asset)
 	const visualKeys = new Set(effective.map(get_asset_visual_key).filter(Boolean))
@@ -109,7 +126,7 @@ export function evaluate_card_qualification({ label = '', play_modes = '' } = {}
 	}
 
 	if (imageMode === 'random_image') {
-		if (playMode === 'recognize') {
+		if (playMode === 'recognize' || isNewGame) {
 			return hasVisual ? { eligible: true, reason: '' } : { eligible: false, reason: 'no_valid_visual' }
 		}
 		// 连一连 / 翻翻乐：同一概念至少两个视觉不同的可随机素材，不能复制记录凑数
@@ -124,6 +141,7 @@ export function evaluate_card_qualification({ label = '', play_modes = '' } = {}
 
 	if (imageMode === 'image_text') {
 		if (!hasChineseLabel) return { eligible: false, reason: 'missing_chinese_name' }
+		if (isNewGame) return { eligible: true, reason: '' }
 		return hasVisual ? { eligible: true, reason: '' } : { eligible: false, reason: 'no_valid_visual' }
 	}
 
@@ -159,7 +177,7 @@ export async function evaluate_cards_content_gap_async({ categoryId = '', playMo
 
 	const [itemRes, assetRes] = await Promise.all([
 		db.query(
-			`SELECT i.id, i.label, i.play_modes, i.category_id
+			`SELECT i.id, i.label, i.play_modes, COALESCE(i.excluded_games, '') AS excluded_games, i.category_id
 			 FROM cards_item i
 			 JOIN cards_category c ON c.id = i.category_id
 			 WHERE i.is_enabled = true
@@ -188,7 +206,14 @@ export async function evaluate_cards_content_gap_async({ categoryId = '', playMo
 		assetsByCard.get(asset.card_id).push(asset)
 	}
 
+	const isNewGame = playMode === 'listen' || playMode === 'odd_one_out' || playMode === 'missing'
 	const itemsInMode = (itemRes.rows || []).filter(item => {
+		const excluded = String(item.excluded_games || '')
+			.split(',')
+			.map(mode => mode.trim())
+			.filter(Boolean)
+		if (excluded.includes(playMode)) return false
+		if (isNewGame) return true
 		const modes = String(item.play_modes || '')
 			.split(',')
 			.map(mode => mode.trim())
@@ -209,10 +234,11 @@ export async function evaluate_cards_content_gap_async({ categoryId = '', playMo
 		.map(([key, count]) => ({ reason: key, count }))
 		.sort((a, b) => b.count - a.count)
 
+	const requiredCount = REQUIRED_COUNTS[playMode] || 1
 	return {
-		available: availableCount > 0,
+		available: availableCount >= requiredCount,
 		availableCount,
-		requiredCount: 1,
+		requiredCount,
 		preferredCount: PREFERRED_COUNTS[playMode] || 1,
 		totalCards,
 		reason,

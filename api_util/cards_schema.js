@@ -22,7 +22,9 @@ export class CardsPayloadError extends Error {
 export const CARD_ID_RE = /^[a-zA-Z0-9_-]{1,40}$/
 export const CATEGORY_ID_RE = /^[a-zA-Z0-9_-]{1,30}$/
 export const OBJECT_ID_RE = /^[a-z0-9_-]{0,60}$/
-export const PLAY_MODES = ['recognize', 'connect', 'memory']
+export const PLAY_MODES = ['recognize', 'connect', 'memory', 'listen', 'odd_one_out', 'missing']
+export const NEW_GAME_DIFFICULTIES = ['easy', 'normal', 'hard']
+export const NEW_GAME_QUESTION_COUNTS = [3, 4, 6, 8, 10]
 export const ASSET_TYPES = ['image', 'thumbnail', 'narration', 'sound', 'emoji']
 export const EVENT_TYPES = ['hall_view', 'category_view', 'card_view', 'game_start', 'game_finish']
 
@@ -230,6 +232,35 @@ export function sanitize_category_payload(body = {}, { partial = false } = {}) {
 	if (!partial || body.theme_color !== undefined) payload.theme_color = sanitize_theme_color(body.theme_color)
 	if (!partial || body.sort_order !== undefined) payload.sort_order = sanitize_int(body.sort_order, { min: 0, max: 999999, field: '排序' })
 	if (!partial || body.is_enabled !== undefined) payload.is_enabled = sanitize_bool(body.is_enabled, true)
+	if (!partial || body.odd_participating !== undefined) payload.odd_participating = sanitize_bool(body.odd_participating, false)
+	if (!partial || body.odd_allow_ungrouped !== undefined) payload.odd_allow_ungrouped = sanitize_bool(body.odd_allow_ungrouped, true)
+	if (!partial || body.odd_default_question !== undefined) payload.odd_default_question = sanitize_text(body.odd_default_question, 100, '默认提问')
+	if (!partial || body.prompt_audio_url !== undefined) payload.prompt_audio_url = sanitize_text(body.prompt_audio_url, 500, '提问语音地址')
+
+	return payload
+}
+
+/** 语义子组写入载荷 */
+export function sanitize_subgroup_payload(body = {}, { partial = false } = {}) {
+	const payload = {}
+
+	if (!partial || body.category_id !== undefined) {
+		const categoryId = sanitize_text(body.category_id, 20, '所属分类')
+		if (!categoryId) throw new CardsPayloadError('所属分类不能为空')
+		payload.category_id = categoryId
+	}
+	if (!partial || body.name !== undefined) {
+		const name = sanitize_text(body.name, 40, '子组名称')
+		if (!name) throw new CardsPayloadError('子组名称不能为空')
+		payload.name = name
+	}
+	if (!partial || body.question !== undefined) {
+		const q = sanitize_text(body.question, 100, '提问句式')
+		payload.question = q || (payload.name ? `哪一个是${payload.name}？` : '')
+	}
+	if (!partial || body.prompt_audio_url !== undefined) payload.prompt_audio_url = sanitize_text(body.prompt_audio_url, 500, '提问语音地址')
+	if (!partial || body.sort_order !== undefined) payload.sort_order = sanitize_int(body.sort_order, { min: 0, max: 999999, field: '排序' })
+	if (!partial || body.is_enabled !== undefined) payload.is_enabled = sanitize_bool(body.is_enabled, true)
 
 	return payload
 }
@@ -258,6 +289,17 @@ export function sanitize_item_payload(body = {}, { partial = false } = {}) {
 		if (!clean.length) throw new CardsPayloadError('至少选择一个适用玩法')
 		if (clean.some(mode => !PLAY_MODES.includes(mode))) throw new CardsPayloadError('存在不支持的玩法')
 		payload.play_modes = clean.join(',')
+	}
+	if (!partial || body.excluded_games !== undefined) {
+		const excluded = Array.isArray(body.excluded_games) ? body.excluded_games : String(body.excluded_games || '').split(',')
+		const cleanExcluded = [...new Set(excluded.map(mode => sanitize_text(mode, 20, '排除玩法').toLowerCase()).filter(Boolean))]
+		if (cleanExcluded.some(mode => !PLAY_MODES.includes(mode))) throw new CardsPayloadError('存在不支持的排除玩法')
+		payload.excluded_games = cleanExcluded.join(',')
+	}
+	if (!partial || body.subgroup_id !== undefined) {
+		const subgroupId = sanitize_text(body.subgroup_id, 30, '语义子组')
+		if (subgroupId && !CATEGORY_ID_RE.test(subgroupId)) throw new CardsPayloadError('语义子组标识不合法')
+		payload.subgroup_id = subgroupId
 	}
 	if (!partial || body.sort_order !== undefined) payload.sort_order = sanitize_int(body.sort_order, { min: 0, max: 999999, field: '排序' })
 	if (!partial || body.is_enabled !== undefined) payload.is_enabled = sanitize_bool(body.is_enabled, true)
@@ -387,6 +429,16 @@ export function sanitize_cognition_settings(value) {
 	const connectPairs = Number(inputOptions.connect?.pairCount ?? inputOptions.matching?.pairCount)
 	const memoryPairs = Number(inputOptions.memory?.pairCount)
 
+	function resolve_new_game_option(key, defaultDifficulty = 'normal') {
+		const opt = inputOptions[key] && typeof inputOptions[key] === 'object' ? inputOptions[key] : {}
+		const difficulty = NEW_GAME_DIFFICULTIES.includes(opt.difficulty) ? opt.difficulty : defaultDifficulty
+		const qCount = Number(opt.questionCount)
+		return {
+			difficulty,
+			questionCount: NEW_GAME_QUESTION_COUNTS.includes(qCount) ? qCount : 6,
+		}
+	}
+
 	const recognizeOverride = resolve_override('recognize')
 	const connectOverride = resolve_override('connect')
 	const memoryOverride = resolve_override('memory')
@@ -416,6 +468,9 @@ export function sanitize_cognition_settings(value) {
 				pairCount: [3, 4, 6, 8, 10].includes(memoryPairs) ? memoryPairs : 6,
 				previewEnabled: typeof inputOptions.memory?.previewEnabled === 'boolean' ? inputOptions.memory.previewEnabled : true,
 			},
+			listen: resolve_new_game_option('listen', 'normal'),
+			odd_one_out: resolve_new_game_option('odd_one_out', 'easy'),
+			missing: resolve_new_game_option('missing', 'normal'),
 		},
 	}
 }
