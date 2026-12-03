@@ -1,1 +1,0 @@
-import{$r as e,E as t,Hi as n,Ri as r,Xr as i,g as a,h as o,yi as s}from"./index-CdIA36ab.js";var c={class:`_panel`},l=t({__name:`index`,setup(t){let l=$config.title;return a(),o(),(t,a)=>(s(),e(`section`,c,[i(`h1`,null,n(r(l)),1)]))}},[[`__scopeId`,`data-v-01b76bb3`]]);export{l as default};

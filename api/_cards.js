@@ -512,7 +512,8 @@ async function read_progress_async(userId) {
 
 /** 读取某用户的玩法通关统计（用于成长与成就） */
 async function read_play_stats_async(userId) {
-	if (!userId) return { connect: 0, memory: 0 }
+	const stats = { connect: 0, memory: 0, listen: 0, odd_one_out: 0, missing: 0 }
+	if (!userId) return stats
 	const { rows } = await db.query(
 		`SELECT play_mode, COUNT(*)::int AS count
 		 FROM ${T_PLAY}
@@ -520,9 +521,8 @@ async function read_play_stats_async(userId) {
 		 GROUP BY play_mode`,
 		[userId],
 	)
-	const stats = { connect: 0, memory: 0 }
 	for (const row of rows || []) {
-		if (row.play_mode === 'connect' || row.play_mode === 'memory') {
+		if (row.play_mode in stats) {
 			stats[row.play_mode] = Number(row.count) || 0
 		}
 	}

@@ -1,0 +1,1 @@
+import{$r as e,Pi as t,Qr as n,gi as r,yi as i}from"./index-N52oqQ-H.js";var a={class:`Monitor`},o=[`src`],s={__name:`Monitor`,props:{url:{type:String,default:``}},setup(s){let c=s;return t(``),r(()=>{}),(t,r)=>(i(),e(`div`,a,[c.url?(i(),e(`iframe`,{key:0,src:`plugin/JnWebPlayer/play_url.html?url=${c.url}`},null,8,o)):n(`v-if`,!0)]))}};export{s as default};

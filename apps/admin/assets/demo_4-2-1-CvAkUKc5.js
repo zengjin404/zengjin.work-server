@@ -1,1 +1,0 @@
-import{$r as e,E as t,Xr as n,yi as r}from"./index-CdIA36ab.js";var i={};function a(t,i){return r(),e(`section`,null,[...i[0]||=[n(`h1`,null,`demo_4-2-1`,-1),n(`input`,null,null,-1)]])}var o=t(i,[[`render`,a]]);export{o as default};

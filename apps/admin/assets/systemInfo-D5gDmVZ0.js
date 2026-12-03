@@ -1,1 +1,0 @@
-import{$r as e,E as t,Xr as n,yi as r}from"./index-CdIA36ab.js";var i=t(Object.assign({name:Math.random().toString(36).slice(2)},{__name:`index`,setup(t){return(t,i)=>(r(),e(`section`,null,[...i[0]||=[n(`h1`,null,`系统状态`,-1)]]))}}),[[`__scopeId`,`data-v-b6874561`]]);export{i as default};
