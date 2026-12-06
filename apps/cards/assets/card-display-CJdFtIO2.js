@@ -1,0 +1,1 @@
+function e(e){return e?.label||``}export{e as t};

@@ -1,0 +1,1 @@
+var e=Object.freeze([{key:`easy`,label:`简单`,count:3},{key:`normal`,label:`普通`,count:4},{key:`hard`,label:`进阶`,count:5}]),t=`normal`,n=Object.freeze([3,4,6,8,10]);function r(n=t){return e.find(e=>e.key===n)?.count||4}function i(e){let t=Number(e);return n.includes(t)?t:6}export{r as n,i as r,e as t};
