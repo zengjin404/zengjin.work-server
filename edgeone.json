@@ -333,6 +333,10 @@
 		{
 			"source": "/time/",
 			"destination": "/time/index.html"
+		},
+		{
+			"source": "/kejian/*",
+			"destination": "/$apps/kejian/:splat"
 		}
 	],
 	"headers": [
