@@ -997,7 +997,7 @@ var e=`<!DOCTYPE html>
       </div>
       <div class="legend-bar">
         <div class="legend-item" id="legendMain">
-          <span class="legend-dot" style="background:#38bdf8;"></span>主区域（3/4 大圆）
+          <span class="legend-dot" style="background:#38bdf8;"></span>主区域（3/4 圆）
         </div>
         <div class="legend-item" id="legendWide">
           <span class="legend-dot" style="background:#fb923c;"></span>绕过宽边（1/4 小圆）
@@ -1077,9 +1077,9 @@ var e=`<!DOCTYPE html>
           </button>
           <div class="rule-content">
             <ul>
-              <li>• 绳长 ≤ 6m（宽）：<span class="hl-blue">1 块</span>（3/4 大圆）</li>
-              <li>• 6m &lt; 绳长 ≤ 12m（长）：<span class="hl-orange">2 块</span>（3/4 大圆 + 1 个 1/4 小圆）</li>
-              <li>• 12m &lt; 绳长 ≤ 18m（长+宽）：<span class="hl-purple">3 块</span>（3/4 大圆 + 2 个 1/4 小圆）</li>
+              <li>• 绳长 ≤ 6m（宽）：<span class="hl-blue">1 块</span>（3/4 圆）</li>
+              <li>• 6m &lt; 绳长 ≤ 12m（长）：<span class="hl-orange">2 块</span>（3/4 圆 + 1 个 1/4 小圆）</li>
+              <li>• 12m &lt; 绳长 ≤ 18m（长+宽）：<span class="hl-purple">3 块</span>（3/4 圆 + 2 个 1/4 小圆）</li>
             </ul>
             <div class="rule-tip">
               拓展提示：绳长 = 18m 时，两侧小扇形正好在建筑物对角顶点相遇；超过 18m 会产生重叠区域。
@@ -1364,7 +1364,7 @@ var e=`<!DOCTYPE html>
           statusPill.textContent = \`绳长 \${ropeR}m：点击「开始」观察小狗活动区域\`;
           statusPill.style.borderColor = "#38bdf8";
         } else if (phase === "s1") {
-          statusPill.textContent = \`第 1 步：从正左侧向上奔跑，扫出上方 1/4 大圆（r = \${ropeR}m）\`;
+          statusPill.textContent = \`第 1 步：从正左侧向上奔跑，扫出上方 1/4 圆（r = \${ropeR}m）\`;
           statusPill.style.borderColor = "#38bdf8";
         } else if (phase === "s2") {
           statusPill.textContent = \`第 2 步：绕过 6m 宽边，墙角变新圆心，扫出 1/4 小圆（r₁ = \${ropeR - BLDG_W}m）\`;
@@ -1373,15 +1373,15 @@ var e=`<!DOCTYPE html>
           statusPill.textContent = \`回到起点，向下方继续奔跑\`;
           statusPill.style.borderColor = "#38bdf8";
         } else if (phase === "s3") {
-          statusPill.textContent = \`第 3 步：向下方和右侧奔跑，与上方合为 3/4 大圆（r = \${ropeR}m）\`;
+          statusPill.textContent = \`第 3 步：向下方和右侧奔跑，与上方合为 3/4 圆（r = \${ropeR}m）\`;
           statusPill.style.borderColor = "#38bdf8";
         } else if (phase === "s4") {
           statusPill.textContent = \`第 4 步：绕过 12m 长边，墙角变新圆心，扫出 1/4 小圆（r₂ = \${ropeR - BLDG_L}m）\`;
           statusPill.style.borderColor = "#a855f7";
         } else if (phase === "done") {
-          let parts = "1 块区域（3/4 大圆）";
-          if (ropeR > BLDG_L) parts = "3 块区域（3/4 大圆 + 2 个 1/4 小圆）";
-          else if (ropeR > BLDG_W) parts = "2 块区域（3/4 大圆 + 1 个 1/4 小圆）";
+          let parts = "1 块区域（3/4 圆）";
+          if (ropeR > BLDG_L) parts = "3 块区域（3/4 圆 + 2 个 1/4 小圆）";
+          else if (ropeR > BLDG_W) parts = "2 块区域（3/4 圆 + 1 个 1/4 小圆）";
           statusPill.textContent = \`演示完成：绳长 \${ropeR}m，共形成 \${parts}\`;
           statusPill.style.borderColor = "#22c55e";
         }
@@ -1734,14 +1734,10 @@ var e=`<!DOCTYPE html>
         drawCapsuleLabel(labelX, labelY, text, borderColor, textColor);
       }
 
-      // 固定在绳子下方稍远位置常驻显示 r = X m（不随动画闪烁或跳动）
+      // 固定在圆点（木桩）正下方常驻显示 r = X m（不随绳长跳动，短绳长也不干扰主圆）
       function drawRadiusAnnotation() {
         const R = ropeR;
-        if (R <= 3) {
-          drawCapsuleLabel(-Math.max(2.6, R / 2 + 1.5), -3.5, \`r = \${R} m\`, COLORS.blueStroke, "#0369a1");
-        } else {
-          drawCapsuleLabel(-R / 2, -2.65, \`r = \${R} m\`, COLORS.blueStroke, "#0369a1");
-        }
+        drawCapsuleLabel(0, -1.85, \`r = \${R} m\`, COLORS.blueStroke, "#0369a1");
       }
 
       function drawSectorsAndLabels() {
@@ -1764,7 +1760,7 @@ var e=`<!DOCTYPE html>
           drawSector(0, BLDG_W, r1, startAng, endAng, false, COLORS.orangeFill, COLORS.orangeStroke);
 
           if (p2 >= 0.65) {
-            if (r1 < 4) {
+            if (r1 < 7) {
               drawLeaderLabel(
                 r1 * 0.55,
                 BLDG_W + r1 * 0.55,
@@ -1775,7 +1771,10 @@ var e=`<!DOCTYPE html>
                 "#c2410c"
               );
             } else {
-              drawCapsuleLabel(r1 * 0.54, BLDG_W + r1 * 0.54, \`r₁ = \${r1} m\`, COLORS.orangeStroke, "#c2410c");
+              // 放在小圆内部时贴近圆心 (0, BLDG_W)，避免胶囊右端露出弧线外
+              const dx = Math.max(3.6, r1 * 0.45);
+              const dy = Math.max(1.55, r1 * 0.27);
+              drawCapsuleLabel(dx, BLDG_W + dy, \`r₁ = \${r1} m\`, COLORS.orangeStroke, "#c2410c");
             }
           }
         }
@@ -1788,7 +1787,7 @@ var e=`<!DOCTYPE html>
           drawSector(BLDG_L, 0, r2, startAng, endAng, true, COLORS.purpleFill, COLORS.purpleStroke);
 
           if (p4 >= 0.65) {
-            if (r2 < 4) {
+            if (r2 < 7) {
               drawLeaderLabel(
                 BLDG_L + r2 * 0.55,
                 r2 * 0.55,
@@ -1799,7 +1798,9 @@ var e=`<!DOCTYPE html>
                 "#6b21a8"
               );
             } else {
-              drawCapsuleLabel(BLDG_L + r2 * 0.54, r2 * 0.54, \`r₂ = \${r2} m\`, COLORS.purpleStroke, "#6b21a8");
+              const dx = Math.max(3.15, r2 * 0.40);
+              const dy = Math.max(1.85, r2 * 0.34);
+              drawCapsuleLabel(BLDG_L + dx, dy, \`r₂ = \${r2} m\`, COLORS.purpleStroke, "#6b21a8");
             }
           }
         }
