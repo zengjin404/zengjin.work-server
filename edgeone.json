@@ -311,12 +311,20 @@
 			"destination": "/sub/index.html"
 		},
 		{
-			"source": "/tileset",
-			"destination": "/tileset/index.html"
+			"source": "/map/assets/*",
+			"destination": "/map/assets/:splat"
 		},
 		{
-			"source": "/tileset/",
-			"destination": "/tileset/index.html"
+			"source": "/map",
+			"destination": "/map/index.html"
+		},
+		{
+			"source": "/map/",
+			"destination": "/map/index.html"
+		},
+		{
+			"source": "/map/*",
+			"destination": "/map/index.html"
 		},
 		{
 			"source": "/time",
