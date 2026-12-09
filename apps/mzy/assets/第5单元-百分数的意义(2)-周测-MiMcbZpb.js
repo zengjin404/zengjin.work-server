@@ -771,7 +771,7 @@ var e=`<!DOCTYPE html>
           <!-- 3(1) -->
           <div class="question-item">
             <div class="question-text">
-              <span class="indent-line">（1）把 20 g 盐放入 80 g 水中，所得盐水的含盐率是（<span class="blank-line" data-fill="B"></span>）。</span>
+              <span class="indent-line">（1）把 20 g 盐放入 80 g 水中，所得盐水的含盐率是（<span class="blank-line" data-fill="A"></span>）。</span>
             </div>
             <div class="options-grid-4">
               <div>A. 20%</div>
