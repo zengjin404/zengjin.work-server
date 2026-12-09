@@ -1,6 +1,13 @@
 import crypto from 'crypto'
 
 import base from '#api_util/base.js'
+import {
+	TranslateError,
+	check_rateLimit,
+	run_translation_async,
+	select_translateServices_async,
+	validate_translateParams,
+} from '#api_util/translate_adapters.js'
 
 const actions = {
 	get: {},
@@ -229,6 +236,90 @@ actions.get.hs = async options => {
 actions.get.translate = async options => {
 	return await actions.get.tx(options)
 }
+
+/**
+ * 获取可用翻译引擎列表及真实可用状态 (不包含任何密钥)
+ */
+actions.get.services = async () => {
+	try {
+		const services = await select_translateServices_async()
+		return base.respSuccess({
+			msg: '获取翻译引擎列表成功',
+			data: { services },
+		})
+	} catch (error) {
+		console.error('获取翻译引擎列表失败:', error)
+		return base.respFailure({
+			msg: '获取翻译引擎列表失败',
+		})
+	}
+}
+
+/**
+ * 提取客户端 IP (用于滑动窗口限流)
+ */
+function get_clientIp(req) {
+	const forwarded = req?.headers?.['x-forwarded-for']
+	if (typeof forwarded === 'string' && forwarded.trim()) {
+		return forwarded.split(',')[0].trim()
+	}
+	return req?.headers?.['x-real-ip'] || req?.socket?.remoteAddress || 'anonymous'
+}
+
+/**
+ * 统一单引擎翻译入口 (POST /api/base/translate/run)
+ */
+actions.post.run = async ({ body }) => {
+	const clientIp = get_clientIp(base.req)
+	if (!check_rateLimit(clientIp)) {
+		return base.respFailure({
+			msg: '请求过于频繁，请稍后再试',
+			data: {
+				service: body?.service || '',
+				errorCode: 'RATE_LIMITED',
+			},
+		})
+	}
+
+	const check = validate_translateParams(body)
+	if (!check.ok) {
+		return base.respFailure({
+			msg: check.message,
+			data: {
+				service: body?.service || '',
+				errorCode: check.code,
+			},
+		})
+	}
+
+	try {
+		const result = await run_translation_async(check.data)
+		return base.respSuccess({
+			msg: '翻译成功',
+			data: result,
+		})
+	} catch (error) {
+		if (error instanceof TranslateError) {
+			return base.respFailure({
+				msg: error.message,
+				data: {
+					service: check.data.service,
+					errorCode: error.code,
+				},
+			})
+		}
+		console.error('[Translate Run Error]', error)
+		return base.respFailure({
+			msg: '翻译服务暂时不可用，请稍后重试',
+			data: {
+				service: check.data.service,
+				errorCode: 'UPSTREAM_ERROR',
+			},
+		})
+	}
+}
+
+actions.post.translate = actions.post.run
 
 export default async (req, resp) => {
 	base.req = req

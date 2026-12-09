@@ -247,6 +247,14 @@
 			"destination": "/fa6/index.html"
 		},
 		{
+			"source": "/fanyi",
+			"destination": "/fanyi/index.html"
+		},
+		{
+			"source": "/fanyi/",
+			"destination": "/fanyi/index.html"
+		},
+		{
 			"source": "/key",
 			"destination": "/key/index.html"
 		},

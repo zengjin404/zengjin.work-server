@@ -27,6 +27,7 @@ export const APP_STANDARD_SORT_MAP = {
 	on: 900,
 	share: 890,
 	sub: 880,
+	fanyi: 875,
 	jq: 870,
 	lucky: 860,
 	qjt: 850,
@@ -79,6 +80,7 @@ export const APP_CATALOG_OVERRIDES = {
 	on: { category: 'efficiency', reason: '保持屏幕常亮的日常辅助' },
 	share: { category: 'efficiency', reason: '文件分享工作流' },
 	sub: { category: 'efficiency', reason: '订阅周期与续费管理' },
+	fanyi: { category: 'efficiency', reason: '多引擎文本翻译与结果对比工作台' },
 	qrcode: { category: 'efficiency', reason: '通用二维码生成与识别' },
 
 	// 系统硬件
@@ -174,6 +176,20 @@ export const EXTRA_APPS = [
 		visibility: 'public',
 		show: true,
 		sort: 880,
+	},
+	{
+		name: 'fanyi',
+		title: '文本翻译',
+		alias: '文本翻译, 翻译, 多引擎翻译, Text Translator, 腾讯翻译, 火山翻译, AI翻译',
+		desc: '支持多种翻译引擎的在线文本翻译工具，可并行对比不同译文，快速完成文本翻译',
+		icon: 'fa-regular fa-language',
+		icon_color: '#3d5afe',
+		category: 'efficiency',
+		featured: 0,
+		tag: 'NEW',
+		visibility: 'public',
+		show: true,
+		sort: 875,
 	},
 	{
 		name: 'dphxb',
