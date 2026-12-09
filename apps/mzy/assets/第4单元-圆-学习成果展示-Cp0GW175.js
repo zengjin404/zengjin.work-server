@@ -909,7 +909,7 @@ var e=`<!DOCTYPE html>
   <header class="sticky-header no-print">
     <div class="header-inner">
       <div class="brand-group">
-        <span class="brand-badge">圆</span>
+        <span class="brand-badge">⭕</span>
         <div>
           <h1 class="header-title">第四单元学习成果展示</h1>
           <p class="header-sub">六年级数学上册 · 第四单元</p>
