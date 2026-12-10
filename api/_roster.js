@@ -101,7 +101,7 @@ actions.get.list = requireAuth(async ({ req }) => {
 actions.post.create = requireAuth(async ({ req, body }) => {
 	const userId = String(req.user.userId)
 	const name = normalize_text(body?.name, 60)
-	if (!name) return base.respFailure({ msg: '名册名称不能为空' })
+	if (!name) return base.respFailure({ msg: '名单名称不能为空' })
 
 	const isDefault = Boolean(body?.isDefault)
 	const id = base.getId()
@@ -124,7 +124,7 @@ actions.post.create = requireAuth(async ({ req, body }) => {
 		return base.respSuccess({ data: { ...rows[0], studentCount: 0, enabledCount: 0 } })
 	} catch {
 		await client.query('ROLLBACK').catch(() => {})
-		return base.respFailure({ msg: '创建名册失败' })
+		return base.respFailure({ msg: '创建名单失败' })
 	} finally {
 		client.release()
 	}
@@ -134,7 +134,7 @@ actions.post.create = requireAuth(async ({ req, body }) => {
 actions.post.update = requireAuth(async ({ req, body }) => {
 	const userId = String(req.user.userId)
 	const id = typeof body?.id === 'string' ? body.id.trim() : ''
-	if (!id) return base.respFailure({ msg: '缺少名册 ID' })
+	if (!id) return base.respFailure({ msg: '缺少名单 ID' })
 
 	const client = await db.connect()
 	try {
@@ -142,7 +142,7 @@ actions.post.update = requireAuth(async ({ req, body }) => {
 		const owned = await find_owned_roster_async(id, userId, client)
 		if (!owned) {
 			await client.query('ROLLBACK')
-			return base.respFailure({ msg: '名册不存在或无权操作' })
+			return base.respFailure({ msg: '名单不存在或无权操作' })
 		}
 
 		const nextName = body?.name !== undefined ? normalize_text(body.name, 60) : owned.name
@@ -168,7 +168,7 @@ actions.post.update = requireAuth(async ({ req, body }) => {
 		return base.respSuccess({ data: rows[0] })
 	} catch {
 		await client.query('ROLLBACK').catch(() => {})
-		return base.respFailure({ msg: '更新名册失败' })
+		return base.respFailure({ msg: '更新名单失败' })
 	} finally {
 		client.release()
 	}
@@ -178,10 +178,10 @@ actions.post.update = requireAuth(async ({ req, body }) => {
 actions.post.delete = requireAuth(async ({ req, body }) => {
 	const userId = String(req.user.userId)
 	const id = typeof body?.id === 'string' ? body.id.trim() : ''
-	if (!id) return base.respFailure({ msg: '缺少名册 ID' })
+	if (!id) return base.respFailure({ msg: '缺少名单 ID' })
 
 	const { rowCount } = await db.query(`DELETE FROM ${ROSTER_TABLE} WHERE id = $1 AND user_id = $2`, [id, userId])
-	if (!rowCount) return base.respFailure({ msg: '名册不存在或无权删除' })
+	if (!rowCount) return base.respFailure({ msg: '名单不存在或无权删除' })
 	return base.respSuccess({ data: { id } })
 })
 
@@ -189,10 +189,10 @@ actions.post.delete = requireAuth(async ({ req, body }) => {
 actions.get.students = requireAuth(async ({ req, query }) => {
 	const userId = String(req.user.userId)
 	const rosterId = typeof query?.rosterId === 'string' ? query.rosterId.trim() : ''
-	if (!rosterId) return base.respFailure({ msg: '缺少名册 ID' })
+	if (!rosterId) return base.respFailure({ msg: '缺少名单 ID' })
 
 	const owned = await find_owned_roster_async(rosterId, userId)
-	if (!owned) return base.respFailure({ msg: '名册不存在或无权访问' })
+	if (!owned) return base.respFailure({ msg: '名单不存在或无权访问' })
 
 	const { rows } = await db.query(
 		`SELECT
@@ -226,10 +226,10 @@ actions.post.studentCreate = requireAuth(async ({ req, body }) => {
 	const rosterId = typeof body?.rosterId === 'string' ? body.rosterId.trim() : ''
 	const name = normalize_text(body?.name, 50)
 	if (!rosterId) return base.respFailure({ msg: '缺少名册 ID' })
-	if (!name) return base.respFailure({ msg: '学生姓名不能为空' })
+	if (!name) return base.respFailure({ msg: '姓名不能为空' })
 
 	const owned = await find_owned_roster_async(rosterId, userId)
-	if (!owned) return base.respFailure({ msg: '名册不存在或无权操作' })
+	if (!owned) return base.respFailure({ msg: '名单不存在或无权操作' })
 
 	const { rows: maxRows } = await db.query(`SELECT COALESCE(MAX(sort_order), -1)::int AS max_sort FROM ${STUDENT_TABLE} WHERE roster_id = $1 AND user_id = $2`, [
 		rosterId,
@@ -254,17 +254,17 @@ actions.post.studentUpdate = requireAuth(async ({ req, body }) => {
 	const userId = String(req.user.userId)
 	const id = typeof body?.id === 'string' ? body.id.trim() : ''
 	const rosterId = typeof body?.rosterId === 'string' ? body.rosterId.trim() : ''
-	if (!id || !rosterId) return base.respFailure({ msg: '缺少学生或名册 ID' })
+	if (!id || !rosterId) return base.respFailure({ msg: '缺少姓名或名单 ID' })
 
 	const { rows: existing } = await db.query(`SELECT id, name, enabled FROM ${STUDENT_TABLE} WHERE id = $1 AND roster_id = $2 AND user_id = $3`, [
 		id,
 		rosterId,
 		userId,
 	])
-	if (!existing.length) return base.respFailure({ msg: '学生不存在或无权操作' })
+	if (!existing.length) return base.respFailure({ msg: '姓名记录不存在或无权操作' })
 
 	const nextName = body?.name !== undefined ? normalize_text(body.name, 50) : existing[0].name
-	if (!nextName) return base.respFailure({ msg: '学生姓名不能为空' })
+	if (!nextName) return base.respFailure({ msg: '姓名不能为空' })
 	const nextEnabled = body?.enabled !== undefined ? Boolean(body.enabled) : existing[0].enabled
 
 	const { rows } = await db.query(
@@ -283,10 +283,10 @@ actions.post.studentDelete = requireAuth(async ({ req, body }) => {
 	const userId = String(req.user.userId)
 	const id = typeof body?.id === 'string' ? body.id.trim() : ''
 	const rosterId = typeof body?.rosterId === 'string' ? body.rosterId.trim() : ''
-	if (!id || !rosterId) return base.respFailure({ msg: '缺少学生或名册 ID' })
+	if (!id || !rosterId) return base.respFailure({ msg: '缺少姓名或名单 ID' })
 
 	const { rowCount } = await db.query(`DELETE FROM ${STUDENT_TABLE} WHERE id = $1 AND roster_id = $2 AND user_id = $3`, [id, rosterId, userId])
-	if (!rowCount) return base.respFailure({ msg: '学生不存在或无权删除' })
+	if (!rowCount) return base.respFailure({ msg: '姓名记录不存在或无权删除' })
 	await touch_roster_async(rosterId, userId)
 	return base.respSuccess({ data: { id } })
 })
@@ -299,8 +299,8 @@ actions.post.studentBatchImport = requireAuth(async ({ req, body }) => {
 	if (!rosterId) return base.respFailure({ msg: '缺少名册 ID' })
 
 	const names = rawNames.map(item => normalize_text(String(item ?? ''), 50)).filter(Boolean)
-	if (!names.length) return base.respFailure({ msg: '没有可导入的有效学生姓名' })
-	if (names.length > MAX_BATCH_IMPORT) return base.respFailure({ msg: `单次最多导入 ${MAX_BATCH_IMPORT} 名学生` })
+	if (!names.length) return base.respFailure({ msg: '没有可导入的有效姓名' })
+	if (names.length > MAX_BATCH_IMPORT) return base.respFailure({ msg: `单次最多导入 ${MAX_BATCH_IMPORT} 人` })
 
 	const client = await db.connect()
 	try {
@@ -308,7 +308,7 @@ actions.post.studentBatchImport = requireAuth(async ({ req, body }) => {
 		const owned = await find_owned_roster_async(rosterId, userId, client)
 		if (!owned) {
 			await client.query('ROLLBACK')
-			return base.respFailure({ msg: '名册不存在或无权操作' })
+			return base.respFailure({ msg: '名单不存在或无权操作' })
 		}
 
 		const { rows: maxRows } = await client.query(`SELECT COALESCE(MAX(sort_order), -1)::int AS max_sort FROM ${STUDENT_TABLE} WHERE roster_id = $1 AND user_id = $2`, [
@@ -345,7 +345,7 @@ actions.post.studentBatchDelete = requireAuth(async ({ req, body }) => {
 	const userId = String(req.user.userId)
 	const rosterId = typeof body?.rosterId === 'string' ? body.rosterId.trim() : ''
 	const ids = Array.isArray(body?.ids) ? body.ids.filter(id => typeof id === 'string' && id.trim()) : []
-	if (!rosterId || !ids.length) return base.respFailure({ msg: '缺少名册或学生 ID 列表' })
+	if (!rosterId || !ids.length) return base.respFailure({ msg: '缺少名单或人员 ID 列表' })
 
 	const client = await db.connect()
 	try {
@@ -353,7 +353,7 @@ actions.post.studentBatchDelete = requireAuth(async ({ req, body }) => {
 		const owned = await find_owned_roster_async(rosterId, userId, client)
 		if (!owned) {
 			await client.query('ROLLBACK')
-			return base.respFailure({ msg: '名册不存在或无权操作' })
+			return base.respFailure({ msg: '名单不存在或无权操作' })
 		}
 
 		const { rowCount } = await client.query(`DELETE FROM ${STUDENT_TABLE} WHERE user_id = $1 AND roster_id = $2 AND id = ANY($3::varchar[])`, [
@@ -399,7 +399,7 @@ actions.post.studentReorder = requireAuth(async ({ req, body }) => {
 	const userId = String(req.user.userId)
 	const rosterId = typeof body?.rosterId === 'string' ? body.rosterId.trim() : ''
 	const orderedIds = Array.isArray(body?.orderedIds) ? body.orderedIds.filter(id => typeof id === 'string' && id.trim()) : []
-	if (!rosterId || !orderedIds.length) return base.respFailure({ msg: '缺少名册或排序列表' })
+	if (!rosterId || !orderedIds.length) return base.respFailure({ msg: '缺少名单或排序列表' })
 
 	const client = await db.connect()
 	try {
@@ -407,7 +407,7 @@ actions.post.studentReorder = requireAuth(async ({ req, body }) => {
 		const owned = await find_owned_roster_async(rosterId, userId, client)
 		if (!owned) {
 			await client.query('ROLLBACK')
-			return base.respFailure({ msg: '名册不存在或无权操作' })
+			return base.respFailure({ msg: '名单不存在或无权操作' })
 		}
 
 		for (let i = 0; i < orderedIds.length; i++) {
