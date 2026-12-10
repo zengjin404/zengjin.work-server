@@ -91,6 +91,9 @@ export default async function masterHandler(req, res) {
 				case 'demo':
 					return await call(() => import('./_demo.js'))
 
+				case 'roster':
+					return await call(() => import('./_roster.js'))
+
 				case 'firebase':
 					// Firebase 已封版且 firebase-admin 体积大，按需加载
 					return await call(() => import('./_firebase.js'))

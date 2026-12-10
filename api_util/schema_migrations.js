@@ -122,6 +122,14 @@ export const MIGRATIONS = [
 		},
 	},
 	{
+		version: '2026-12-10-01-class-rosters',
+		description: '公共名册 class_rosters 与 roster_students 表及索引',
+		async run() {
+			const { ensure_dbInitialized_async } = await import('../api/_roster.js')
+			await ensure_dbInitialized_async()
+		},
+	},
+	{
 		version: '2026-11-30-01-user-issue',
 		description: '用户问题主表、沟通、附件、上传会话、事件表、RLS 与通知关联',
 		async run() {
