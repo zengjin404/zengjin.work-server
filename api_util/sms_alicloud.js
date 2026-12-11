@@ -53,7 +53,7 @@ export async function send_smsVerifyCode(phoneNumber) {
 		return { success: false, msg: '请输入有效的11位手机号码' }
 	}
 
-	const signName = process.env.ALICLOUD_SMS_SIGN_NAME || '速通互联验证服务'
+	const signName = process.env.ALICLOUD_SMS_SIGN_NAME || '恒创联众'
 	const templateCode = process.env.ALICLOUD_SMS_TEMPLATE_CODE || '100001'
 	let templateParam = process.env.ALICLOUD_SMS_TEMPLATE_PARAM || '{"code":"##code##","min":"10"}'
 
