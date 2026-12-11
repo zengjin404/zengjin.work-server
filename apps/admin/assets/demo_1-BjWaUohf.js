@@ -1,1 +1,0 @@
-import{$r as e,Xr as t,yi as n}from"./index-N52oqQ-H.js";var r=Object.assign({name:`demo1`},{__name:`demo_1`,setup(r){return(r,i)=>(n(),e(`section`,null,[...i[0]||=[t(`h1`,null,`demo_1`,-1),t(`input`,null,null,-1)]]))}});export{r as default};

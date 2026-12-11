@@ -90,6 +90,7 @@ export async function send_smsVerifyCode(phoneNumber) {
 				msg: '验证码已发送，10分钟内有效',
 				data: {
 					bizId: body.model?.bizId,
+					signName,
 				},
 			}
 		}

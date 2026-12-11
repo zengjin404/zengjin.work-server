@@ -1,0 +1,1 @@
+import{Di as e,ii as t,si as n,ti as r}from"./index-DG-gxcl6.js";var i=Object.assign({name:Math.random().toString(36).slice(2)},{__name:`level2page2`,setup(i){return(i,a)=>(e(),n(r,null,[a[0]||=t(`h1`,null,`level2page2.vue`,-1),a[1]||=t(`input`,null,null,-1)],64))}});export{i as default};

@@ -1,0 +1,1 @@
+import{$t as e,Ft as t,Xt as n,h as r,un as i}from"./index-BHOIom7Z.js";var a=r({__name:`Table`,props:{width:{type:String,default:`max-content`}},setup(r){let a=r;return(r,o)=>(n(),t(`div`,{class:`Table`,style:i({"--width":a.width})},[e(r.$slots,`default`,{},void 0,!0)],4))}},[[`__scopeId`,`data-v-9307a21c`]]);export{a as t};

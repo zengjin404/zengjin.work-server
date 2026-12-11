@@ -1,0 +1,1 @@
+import{Ai as e,Di as t,Gi as n,Ji as r,Vi as i,k as a,si as o,wi as s}from"./index-DG-gxcl6.js";var c=[`theme`],l={__name:`Stamp`,props:{theme:{type:String,default:`default`}},setup(l){let u=a(),d=l;return i(),s(()=>{}),(i,a)=>(t(),o(`div`,{class:`Stamp`,theme:n(u).theme,style:r(`color: var(--${d.theme})`)},[e(i.$slots,`default`)],12,c))}};export{l as t};

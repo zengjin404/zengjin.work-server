@@ -1,0 +1,1 @@
+import{Di as e,ai as t}from"./index-DG-gxcl6.js";import n from"./demo_2-BtYx6D5B.js";var r={__name:`demo_2_import`,setup(r){return(r,i)=>(e(),t(n,{h1:`demo_2_import`}))}};export{r as default};

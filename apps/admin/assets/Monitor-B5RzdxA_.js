@@ -1,0 +1,1 @@
+import{Di as e,Vi as t,oi as n,si as r,wi as i}from"./index-DG-gxcl6.js";var a={class:`Monitor`},o=[`src`],s={__name:`Monitor`,props:{url:{type:String,default:``}},setup(s){let c=s;return t(``),i(()=>{}),(t,i)=>(e(),r(`div`,a,[c.url?(e(),r(`iframe`,{key:0,src:`plugin/JnWebPlayer/play_url.html?url=${c.url}`},null,8,o)):n(`v-if`,!0)]))}};export{s as default};

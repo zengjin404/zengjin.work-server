@@ -1,0 +1,1 @@
+import{Di as e,ii as t,si as n}from"./index-DG-gxcl6.js";var r=Object.assign({name:`demo1`},{__name:`demo_1`,setup(r){return(r,i)=>(e(),n(`section`,null,[...i[0]||=[t(`h1`,null,`demo_1`,-1),t(`input`,null,null,-1)]]))}});export{r as default};
