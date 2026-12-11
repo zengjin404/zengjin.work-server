@@ -28,6 +28,7 @@ export const APP_STANDARD_SORT_MAP = {
 	share: 890,
 	sub: 880,
 	fanyi: 875,
+	dianming: 872,
 	jq: 870,
 	lucky: 860,
 	qjt: 850,
@@ -81,6 +82,7 @@ export const APP_CATALOG_OVERRIDES = {
 	share: { category: 'efficiency', reason: '文件分享工作流' },
 	sub: { category: 'efficiency', reason: '订阅周期与续费管理' },
 	fanyi: { category: 'efficiency', reason: '多引擎文本翻译与结果对比工作台' },
+	dianming: { category: 'efficiency', reason: '多名单管理与随机抽人工具，服务课堂、会议与团队事务' },
 	qrcode: { category: 'efficiency', reason: '通用二维码生成与识别' },
 
 	// 系统硬件
@@ -190,6 +192,20 @@ export const EXTRA_APPS = [
 		visibility: 'public',
 		show: true,
 		sort: 875,
+	},
+	{
+		name: 'dianming',
+		title: '随机点名',
+		alias: '点名, 随机点名, 抽签, 课堂点名, 名单抽取, 选人',
+		desc: '管理多份名单，支持不重复与完全随机抽取一人或多人，适用于课堂、会议与团队活动',
+		icon: 'fa-solid fa-dice',
+		icon_color: '#2563eb',
+		category: 'efficiency',
+		featured: 0,
+		tag: 'NEW',
+		visibility: 'public',
+		show: true,
+		sort: 872,
 	},
 	{
 		name: 'dphxb',
