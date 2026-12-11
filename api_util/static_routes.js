@@ -22,7 +22,7 @@ export const NOT_FOUND_APP = '404'
 
 export const HISTORY_APPS = ['404', 'admin', 'ai', 'cards', 'case', 'color', 'gis', 'jndv', 'qjt', 'share']
 
-export const BARE_APPS = ['camera', 'char', 'cursor', 'demo', 'fa', 'fa6', 'key', 'llq', 'mic', 'on', 'qrcode', 'seal', 'storage', 'sub', 'tileset', 'time']
+export const BARE_APPS = ['camera', 'char', 'cursor', 'demo', 'dianjiu', 'fa', 'fa6', 'key', 'llq', 'mic', 'on', 'qrcode', 'seal', 'storage', 'sub', 'tileset', 'time']
 
 export const MIME_EXTENSIONS = {
 	glb: 'model/gltf-binary',

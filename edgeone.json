@@ -231,6 +231,14 @@
 			"destination": "/demo/index.html"
 		},
 		{
+			"source": "/dianjiu",
+			"destination": "/dianjiu/index.html"
+		},
+		{
+			"source": "/dianjiu/",
+			"destination": "/dianjiu/index.html"
+		},
+		{
 			"source": "/fa",
 			"destination": "/fa/index.html"
 		},

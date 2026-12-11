@@ -88,9 +88,9 @@ describe('static_routes', () => {
 		expect(resolve_static_path('/unknown/nested', APPS)).toEqual({ type: 'not_found' })
 	})
 
-	it('5. 规则生成结果精简后为 75 条且远低于 EdgeOne 100 条上限', () => {
+	it('5. 规则生成结果精简后为 77 条且远低于 EdgeOne 100 条上限', () => {
 		const rules = build_rewrite_table(APPS)
-		expect(rules.length).toBe(75)
+		expect(rules.length).toBe(77)
 		expect(rules.length).toBeLessThanOrEqual(100)
 		for (const rule of rules) {
 			expect(rule.source.startsWith('/')).toBe(true)
