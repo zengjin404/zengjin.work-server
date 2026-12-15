@@ -231,6 +231,14 @@
 			"destination": "/demo/index.html"
 		},
 		{
+			"source": "/datetime",
+			"destination": "/datetime/index.html"
+		},
+		{
+			"source": "/datetime/",
+			"destination": "/datetime/index.html"
+		},
+		{
 			"source": "/dianjiu",
 			"destination": "/dianjiu/index.html"
 		},
