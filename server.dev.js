@@ -9,6 +9,7 @@ const PORT = process.env.PORT || 10001
 // 中间件：解析 JSON body 和 URL 编码 body
 app.use(express.json())
 app.use(express.urlencoded({ extended: true }))
+app.use(express.text({ type: ['text/plain', 'text/*'], limit: '64kb' }))
 
 // Vercel 会在收到请求时处理 CORS，因此本地需要自己加一下，
 // 特别是 Vite preview 环境下访问 :10001
@@ -17,7 +18,7 @@ app.use((req, res, next) => {
 	res.header('Access-Control-Allow-Methods', 'GET,POST,PUT,DELETE,OPTIONS')
 	res.header(
 		'Access-Control-Allow-Headers',
-		'X-CSRF-Token, X-Requested-With, Accept, Accept-Version, Content-Length, Content-MD5, Content-Type, Date, X-Api-Version, Authorization',
+		'X-CSRF-Token, X-Requested-With, X-Pulse-Site, Accept, Accept-Version, Content-Length, Content-MD5, Content-Type, Date, X-Api-Version, Authorization',
 	)
 
 	if (req.method === 'OPTIONS') {

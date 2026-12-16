@@ -157,6 +157,9 @@ export default async function masterHandler(req, res) {
 				case 'jndv':
 					return await call(() => import('./_jndv.js'))
 
+				case 'pulse':
+					return await call(() => import('./_pulse.js'))
+
 				case 'zone': {
 					const zoneName = fullAction[1] // 'mzl'
 					const entity = fullAction[2] // 'class' 或 'student'

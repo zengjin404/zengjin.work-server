@@ -145,6 +145,22 @@ export const MIGRATIONS = [
 			await ensure_dbInitialized_async()
 		},
 	},
+	{
+		version: '2026-12-16-01-pulse',
+		description: '访客中心（Pulse）核心表、索引、RLS 与主站默认配置',
+		async run() {
+			const { ensure_pulse_db_async } = await import('./pulse/schema.js')
+			await ensure_pulse_db_async()
+		},
+	},
+	{
+		version: '2026-12-16-02-pulse-indexes',
+		description: '访客中心（Pulse）V2 索引与日汇总扩展列',
+		async run() {
+			const { ensure_pulse_v2_db_async } = await import('./pulse/schema_v2.js')
+			await ensure_pulse_v2_db_async()
+		},
+	},
 ]
 
 /** 创建版本表（仅 --apply 路径调用；--check 必须保持只读） */

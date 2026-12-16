@@ -19,7 +19,7 @@ const CORS_HEADERS = {
 	'Access-Control-Allow-Origin': '*',
 	'Access-Control-Allow-Methods': 'GET,POST,PUT,DELETE,OPTIONS',
 	'Access-Control-Allow-Headers':
-		'X-CSRF-Token, X-Requested-With, X-Issue-Token, Accept, Accept-Version, Content-Length, Content-MD5, Content-Type, Date, X-Api-Version, Authorization',
+		'X-CSRF-Token, X-Requested-With, X-Issue-Token, X-Pulse-Site, Accept, Accept-Version, Content-Length, Content-MD5, Content-Type, Date, X-Api-Version, Authorization',
 }
 
 function normalize_public_url(req) {
@@ -54,6 +54,7 @@ export function create_edgeone_app({ handler } = {}) {
 
 	app.use(express.json({ limit: '6mb' }))
 	app.use(express.urlencoded({ extended: true, limit: '6mb' }))
+	app.use(express.text({ type: ['text/plain', 'text/*'], limit: '64kb' }))
 
 	app.use((req, res, next) => {
 		for (const [key, value] of Object.entries(CORS_HEADERS)) res.setHeader(key, value)

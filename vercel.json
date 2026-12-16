@@ -12,10 +12,10 @@
 			"source": "/(.*)",
 			"headers": [
 				{ "key": "Access-Control-Allow-Origin", "value": "*" },
-				{ "key": "Access-Control-Allow-Methods", "value": "GET,POST" },
+				{ "key": "Access-Control-Allow-Methods", "value": "GET,POST,PUT,DELETE,OPTIONS" },
 				{
 					"key": "Access-Control-Allow-Headers",
-					"value": "X-CSRF-Token, X-Requested-With, Accept, Accept-Version, Content-Length, Content-MD5, Content-Type, Date, X-Api-Version, Authorization"
+					"value": "X-CSRF-Token, X-Requested-With, X-Issue-Token, X-Pulse-Site, Accept, Accept-Version, Content-Length, Content-MD5, Content-Type, Date, X-Api-Version, Authorization"
 				}
 			]
 		},
@@ -59,6 +59,10 @@
 		{
 			"path": "/api/base/backup",
 			"schedule": "0 19 * * *"
+		},
+		{
+			"path": "/api/pulse/cron/rollup",
+			"schedule": "30 18 * * *"
 		}
 	]
 }

@@ -6,6 +6,8 @@ import base from '#api_util/base.js'
 import { is_cron_authorized } from '#api_util/cron_auth.js'
 import { getPool } from '#api_util/db.js'
 
+export const BACKUP_EXCLUDED_TABLES = ['base_backup', 'base_keepalive', 'pulse_visit']
+
 const CLOUD_ENV_KEYS = [
 	'VERCEL',
 	'VERCEL_ENV',
@@ -500,7 +502,7 @@ async function fetch_catalog_metadata_async(pool, sourceName) {
 	}
 
 	// 3. 读取待同步的普通业务数据表
-	// 排除规则：base_backup 永不参与镜像；base_keepalive 属于 Supabase 独有保活对象，不参与镜像同步
+	// 排除规则：base_backup 永不参与镜像；base_keepalive 属于 Supabase 独有保活对象；pulse_visit 为高频流水表，不参与每日全量镜像
 	const tablesRes = await pool.query(`
     SELECT
       c.relname AS table_name,
@@ -511,8 +513,7 @@ async function fetch_catalog_metadata_async(pool, sourceName) {
     JOIN pg_namespace n ON n.oid = c.relnamespace
     WHERE n.nspname = 'public'
       AND c.relkind = 'r'
-      AND c.relname != 'base_backup'
-      AND c.relname != 'base_keepalive'
+      AND c.relname NOT IN ('base_backup', 'base_keepalive', 'pulse_visit')
     ORDER BY c.relname;
   `)
 	const tables = tablesRes.rows.map(r => r.table_name)
@@ -741,7 +742,7 @@ async function clean_target_objects_async(client, sourceTables, targetName) {
 	const existingTables = tTablesRes.rows.map(r => r.relname)
 
 	// 过滤出业务表（排除保护表）
-	const businessTables = existingTables.filter(t => t !== 'base_backup' && t !== 'base_keepalive')
+	const businessTables = existingTables.filter(t => !BACKUP_EXCLUDED_TABLES.includes(t))
 
 	// 2. 目标库异常变空保护（安全熔断机制）
 	// 首次初始化备库允许 target 为空；若 target 存在业务数据而源库异常归零/剧烈减少，坚决熔断
@@ -799,13 +800,13 @@ async function clean_target_objects_async(client, sourceTables, targetName) {
 	}
 
 	// 4. 清理目标库中的业务表（含孤儿表清理）
-	// 保护逻辑：base_backup 与 base_keepalive 两端永久保护，严禁删除
+	// 保护逻辑：base_backup、base_keepalive 与 pulse_visit 两端永久保护，严禁删除
 	for (const table of existingTables) {
-		if (table === 'base_backup' || table === 'base_keepalive') continue
+		if (BACKUP_EXCLUDED_TABLES.includes(table)) continue
 		await client.query(`DROP TABLE IF EXISTS "${table}" CASCADE;`)
 	}
 
-	// 5. 清理孤儿独立序列（严格保护 base_backup 与 base_keepalive 关联序列）
+	// 5. 清理孤儿独立序列（严格保护排除表关联序列）
 	const tSeqRes = await client.query(`
     SELECT c.relname
     FROM pg_class c
@@ -813,13 +814,14 @@ async function clean_target_objects_async(client, sourceTables, targetName) {
     WHERE n.nspname = 'public' AND c.relkind = 'S'
       AND c.relname NOT LIKE 'base_backup%'
       AND c.relname NOT LIKE 'base_keepalive%'
+      AND c.relname NOT LIKE 'pulse_visit%'
       AND NOT EXISTS (
         SELECT 1
         FROM pg_depend d
         JOIN pg_class t ON t.oid = d.refobjid
         WHERE d.objid = c.oid
           AND d.deptype IN ('i', 'a')
-          AND t.relname IN ('base_backup', 'base_keepalive')
+          AND t.relname IN ('base_backup', 'base_keepalive', 'pulse_visit')
       );
   `)
 	for (const s of tSeqRes.rows) {
@@ -1559,7 +1561,8 @@ async function validate_target_async(sourcePool, client, tables, metadata, targe
                 AND c.relkind = 'r'
                 AND c.relname NOT IN (
                     'base_backup',
-                    'base_keepalive'
+                    'base_keepalive',
+                    'pulse_visit'
                 );
             `,
 		)

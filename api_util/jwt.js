@@ -38,7 +38,7 @@ export function generateAccessToken(payload) {
 export function verifyAccessToken(token) {
 	const secret = getSecret()
 	try {
-		return jwt.verify(token, secret)
+		return jwt.verify(token, secret, { algorithms: ['HS256'] })
 	} catch (error) {
 		if (error.name === 'TokenExpiredError') {
 			throw new Error('Token已过期')
