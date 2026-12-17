@@ -3,7 +3,7 @@ import { hit_rate_limit_async, upsert_notification_async } from '#api_util/notif
 
 import { T_DEVICE, T_SESSION, T_SITE, T_TAG, T_VISIT, T_VISITOR } from './constants.js'
 import { upsert_authenticated_identities_async, verify_auth_user_async } from './identity.js'
-import { extract_client_ip, parse_user_agent, resolve_ip_region } from './parser.js'
+import { extract_client_ip, parse_user_agent, resolve_ip_region_async } from './parser.js'
 import { compute_risk_score } from './risk.js'
 import { resolve_or_discover_site_async } from './site.js'
 import { PulsePayloadError, new_pulse_id, parse_and_validate_collect_payload } from './validation.js'
@@ -16,7 +16,7 @@ export async function collect_events_async(req, rawBody) {
 	const rateKey = `ip:${ip || 'unknown'}`
 	const allowed = await hit_rate_limit_async('pulse-collect-min', rateKey, 180, 60000).catch(() => true)
 	if (!allowed) {
-		throw new PulsePayloadError('采集请求过于频繁', 429)
+		throw new PulsePayloadError('请求过于频繁', 429)
 	}
 
 	const { siteKey, sdkVersion, events } = parse_and_validate_collect_payload(rawBody)
@@ -49,7 +49,7 @@ export async function collect_events_async(req, rawBody) {
 
 	const ua = String(req?.headers?.['user-agent'] || '').slice(0, 1024)
 	const uaInfo = parse_user_agent(ua)
-	const ipRegion = resolve_ip_region(ip, req?.headers || {}, '', req?.eo?.geo)
+	const ipRegion = await resolve_ip_region_async(ip, req?.headers || {}, '', req?.eo?.geo)
 	const riskScore = compute_risk_score({ ...uaInfo, ua, headers: req?.headers || {} })
 	let authUser = await verify_auth_user_async(req, '', { allowRefreshFallback: false })
 

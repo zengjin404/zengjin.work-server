@@ -141,7 +141,7 @@ export async function identify_visitor_async(req, body = {}) {
 	const { ip } = extract_client_ip(req)
 	const allowed = await hit_rate_limit_async('pulse-identify-min', `ip:${ip || 'unknown'}`, 60, 60000).catch(() => true)
 	if (!allowed) {
-		throw new PulsePayloadError('身份关联请求过于频繁', 429)
+		throw new PulsePayloadError('请求过于频繁', 429)
 	}
 
 	if (!body || typeof body !== 'object' || Array.isArray(body)) {

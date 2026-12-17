@@ -138,16 +138,16 @@ export default async function (req, resp) {
 		// 公开采集与身份关联
 		'post:c': async () => {
 			const data = await collect_events_async(req, body)
-			return base.respSuccess({ msg: '采集成功', data })
+			return base.respSuccess({ msg: 'ok', data })
 		},
 		'get:config': async () => {
 			const data = await get_public_site_config_async(query.site_key || query.siteKey || '')
-			return base.respSuccess({ msg: '查询成功', data })
+			return base.respSuccess({ msg: 'ok', data })
 		},
 		'post:identify': async () => {
-			const payload = parse_json_body_object(body, '身份关联载荷 JSON 格式无效')
+			const payload = parse_json_body_object(body, '请求参数格式无效')
 			const data = await identify_visitor_async(req, payload)
-			return base.respSuccess({ msg: '关联完成', data })
+			return base.respSuccess({ msg: 'ok', data })
 		},
 		'get:cron/rollup': async () => {
 			if (!is_cron_authorized(req).ok) {
@@ -371,7 +371,7 @@ export default async function (req, resp) {
 		if (routes[routeKey]) {
 			return await routes[routeKey]()
 		}
-		return base.respFailure({ msg: `未匹配的 Pulse 路由: ${routeKey}` })
+		return base.respFailure({ msg: '接口不存在' })
 	} catch (error) {
 		if (error instanceof PulsePayloadError) {
 			const status = error.statusCode >= 400 && error.statusCode < 600 ? error.statusCode : 400
@@ -381,6 +381,6 @@ export default async function (req, resp) {
 			})
 		}
 		console.error('[Pulse API Error]', routeKey, error?.code || '', error?.message || error)
-		return base.respFailure({ msg: '访客中心服务异常' })
+		return base.respFailure({ msg: '服务暂不可用' })
 	}
 }

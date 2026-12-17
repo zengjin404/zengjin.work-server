@@ -1,6 +1,6 @@
 import net from 'node:net'
 
-import { lookup_ip_region_offline } from './ip_geo.js'
+import { lookup_ip_region_offline, lookup_ip_region_online_async } from './ip_geo.js'
 
 /**
  * 真实客户端 IP 与 UA 解析器
@@ -183,6 +183,16 @@ export function resolve_ip_region(ip = '', headers = {}, trustedProxyOverride = 
 
 	const offline = lookup_ip_region_offline(normalized)
 	return offline || '未知'
+}
+
+/** 异步 IP 归属地解析：优先平台地理头与离线库，仅在均为未知时走内存缓存的在线中文兜底 */
+export async function resolve_ip_region_async(ip = '', headers = {}, trustedProxyOverride = '', eoGeo = null) {
+	const syncRegion = resolve_ip_region(ip, headers, trustedProxyOverride, eoGeo)
+	if (syncRegion && syncRegion !== '未知') return syncRegion
+	const normalized = normalize_ip(ip)
+	if (!normalized) return '未知'
+	const online = await lookup_ip_region_online_async(normalized)
+	return online || '未知'
 }
 
 /** 轻量 UA 解析（含爬虫与自动化工具分级） */

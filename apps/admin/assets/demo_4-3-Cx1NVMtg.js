@@ -1,0 +1,1 @@
+import{Ai as e,E as t,si as n,ui as r}from"./index-CpzGZEC1.js";var i={};function a(t,i){return e(),r(`section`,null,[...i[0]||=[n(`h1`,null,`demo_4-3`,-1),n(`input`,null,null,-1)]])}var o=t(i,[[`render`,a]]);export{o as default};
