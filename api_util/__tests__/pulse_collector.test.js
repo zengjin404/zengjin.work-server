@@ -555,5 +555,18 @@ describe('pulse/collector、identity、stats 与备份/鉴权契约', () => {
 				{ site_key: 'zengjin', events: [{ type: 'enter', id: 'pv_lan12345', vid: 'v_12345678', domain: '192.168.13.88' }] },
 			),
 		).rejects.toThrow(/本地或桌面内部域名/)
+
+		// 5. EdgeOne / Vercel 临时预览域名静默忽略，不入库
+		const eoPreview = await collect_events_async(
+			{ headers: {} },
+			{ site_key: 'zengjin', events: [{ type: 'enter', id: 'pv_eoprev1', vid: 'v_12345678', domain: 'zengjin-work-dpzkf5gl7vst.screenshot.edgeone.site' }] },
+		)
+		expect(eoPreview).toEqual({ accepted: 0, inserted: 0, ignored: true, site_id: null })
+
+		const vercelPreview = await collect_events_async(
+			{ headers: {} },
+			{ site_key: 'zengjin', events: [{ type: 'enter', id: 'pv_vcprev1', vid: 'v_12345678', domain: 'zengjinwork-dul31yzer-zengjin.vercel.app' }] },
+		)
+		expect(vercelPreview).toEqual({ accepted: 0, inserted: 0, ignored: true, site_id: null })
 	})
 })

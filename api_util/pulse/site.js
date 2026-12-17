@@ -29,6 +29,18 @@ export function is_local_or_internal_domain(domain = '') {
 	)
 }
 
+export function is_preview_or_ephemeral_domain(domain = '') {
+	const d = normalize_domain(domain)
+	if (!d) return false
+	if (d.endsWith('.screenshot.edgeone.site')) return true
+	if (/^zengjin(?:work)?-[a-z0-9-]+-zengjin\.vercel\.app$/i.test(d)) return true
+	const extraSuffixes = String(process.env.PULSE_IGNORED_DOMAIN_SUFFIXES || '')
+		.split(',')
+		.map(s => s.trim().toLowerCase())
+		.filter(Boolean)
+	return extraSuffixes.some(suffix => d.endsWith(suffix))
+}
+
 /**
  * 校验站点与来源白名单：
  * - 已拉黑/停用站点（blocked/disabled）直接静默忽略（返回 null）
@@ -42,6 +54,9 @@ export async function resolve_or_discover_site_async({ siteKey, domain, origin, 
 	}
 	if (is_local_or_internal_domain(cleanDomain) && process.env.PULSE_ALLOW_LOCAL_DOMAIN !== '1') {
 		throw new PulsePayloadError('本地或桌面内部域名禁止写入生产采集', 403)
+	}
+	if (is_preview_or_ephemeral_domain(cleanDomain)) {
+		return null
 	}
 
 	const { rows: byDomain } = await db.query(`SELECT * FROM ${T_SITE} WHERE domain = $1 LIMIT 1`, [cleanDomain])
