@@ -66,10 +66,10 @@ describe('pulse/parser — 真实 IP、IPv6 网段、代理可信与 UA 解析',
 		expect(resolve_ip_region('::ffff:192.168.1.20')).toBe('局域网')
 		expect(resolve_ip_region('8.8.8.8', { 'eo-ip-country': 'CN', 'eo-ip-city': '100%ZZ' }, 'edgeone')).toBe('CN 100%ZZ')
 
-		// EdgeOne 模式：只接受 eo-ip-*，忽略伪造 x-vercel-ip-* 与 cf-ipcountry
+		// EdgeOne 模式：只接受 eo-ip-*，忽略伪造 x-vercel-ip-* 与 cf-ipcountry（用 RFC 5737 保留段测离线兜底）
 		expect(
 			resolve_ip_region(
-				'8.8.8.8',
+				'198.51.100.1',
 				{
 					'x-vercel-ip-country': 'US',
 					'x-vercel-ip-city': 'LA',
@@ -77,7 +77,7 @@ describe('pulse/parser — 真实 IP、IPv6 网段、代理可信与 UA 解析',
 				},
 				'edgeone',
 			),
-		).toBe('未知')
+		).toBe('内网IP')
 
 		// Vercel 模式：只接受 x-vercel-ip-*，伪造 eo-ip-* 不能覆盖
 		expect(
@@ -92,12 +92,12 @@ describe('pulse/parser — 真实 IP、IPv6 网段、代理可信与 UA 解析',
 				'vercel',
 			),
 		).toBe('US CA San Jose')
-		expect(resolve_ip_region('8.8.8.8', { 'eo-ip-country': 'CN' }, 'vercel')).toBe('未知')
+		expect(resolve_ip_region('198.51.100.1', { 'eo-ip-country': 'CN' }, 'vercel')).toBe('内网IP')
 
 		// none 模式：忽略所有代理地理头
 		expect(
 			resolve_ip_region(
-				'8.8.8.8',
+				'198.51.100.1',
 				{
 					'eo-ip-country': 'CN',
 					'x-vercel-ip-country': 'US',
@@ -105,7 +105,11 @@ describe('pulse/parser — 真实 IP、IPv6 网段、代理可信与 UA 解析',
 				},
 				'none',
 			),
-		).toBe('未知')
+		).toBe('内网IP')
+
+		// 无平台地理头时通过离线 ip2region 解析真实公网 IP 中文归属地
+		expect(resolve_ip_region('112.234.152.69', {}, 'edgeone')).toContain('中国')
+		expect(resolve_ip_region('223.5.5.5', {}, 'edgeone')).toContain('中国')
 	})
 
 	it('UA 解析准确区分常规浏览器、搜索引擎爬虫与自动化工具', () => {

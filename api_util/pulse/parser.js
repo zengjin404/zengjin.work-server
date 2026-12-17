@@ -1,5 +1,7 @@
 import net from 'node:net'
 
+import { lookup_ip_region_offline } from './ip_geo.js'
+
 /**
  * 真实客户端 IP 与 UA 解析器
  */
@@ -174,12 +176,13 @@ export function resolve_ip_region(ip = '', headers = {}, trustedProxyOverride = 
 		city = read_header(headers, 'x-vercel-ip-city')
 	} else if (mode === 'cloudflare') {
 		country = read_header(headers, 'cf-ipcountry')
-	} else {
-		return '未知'
 	}
 
 	const parts = [country, region, city].map(s => safe_decode_uri(String(s || '').trim())).filter(Boolean)
-	return parts.length ? parts.join(' ') : '未知'
+	if (parts.length) return parts.join(' ')
+
+	const offline = lookup_ip_region_offline(normalized)
+	return offline || '未知'
 }
 
 /** 轻量 UA 解析（含爬虫与自动化工具分级） */
