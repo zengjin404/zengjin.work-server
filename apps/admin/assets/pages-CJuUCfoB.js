@@ -1,1 +1,0 @@
-import{Ai as e,E as t,Ji as n,Qi as r,g as i,h as a,si as o,ui as s}from"./index-CGAWoUk1.js";var c={class:`_panel`},l=t({__name:`index`,setup(t){let l=$config.title;return i(),a(),(t,i)=>(e(),s(`section`,c,[o(`h1`,null,r(n(l)),1)]))}},[[`__scopeId`,`data-v-b9e8eadc`]]);export{l as default};
