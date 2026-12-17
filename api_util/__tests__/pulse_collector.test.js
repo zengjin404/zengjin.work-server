@@ -547,5 +547,13 @@ describe('pulse/collector、identity、stats 与备份/鉴权契约', () => {
 			{ site_key: 'spam', events: [{ type: 'enter', id: 'pv_blocked1', vid: 'v_12345678', domain: 'spam.com' }] },
 		)
 		expect(blockedRes).toEqual({ accepted: 0, inserted: 0, ignored: true, site_id: null })
+
+		// 4. 局域网 IP 禁止写入生产采集
+		await expect(
+			collect_events_async(
+				{ headers: {} },
+				{ site_key: 'zengjin', events: [{ type: 'enter', id: 'pv_lan12345', vid: 'v_12345678', domain: '192.168.13.88' }] },
+			),
+		).rejects.toThrow(/本地或桌面内部域名/)
 	})
 })

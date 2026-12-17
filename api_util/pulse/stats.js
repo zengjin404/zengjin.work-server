@@ -629,7 +629,7 @@ export async function run_daily_rollup_async({ statDate = '', runCleanup = true,
 					`DELETE FROM ${T_VISIT}
 				 WHERE id IN (
 					SELECT id FROM ${T_VISIT}
-					WHERE created_at < NOW() - ($1 || ' days')::interval
+					WHERE created_at < NOW() - MAKE_INTERVAL(days => $1::int)
 					LIMIT $2
 				 )`,
 					[retentionDays, CLEANUP_BATCH_SIZE],
@@ -642,7 +642,7 @@ export async function run_daily_rollup_async({ statDate = '', runCleanup = true,
 				`DELETE FROM ${T_SESSION}
 			 WHERE id IN (
 				SELECT id FROM ${T_SESSION}
-				WHERE ended_at IS NOT NULL AND last_seen_at < NOW() - ($1 || ' days')::interval
+				WHERE ended_at IS NOT NULL AND last_seen_at < NOW() - MAKE_INTERVAL(days => $1::int)
 				LIMIT $2
 			 )`,
 				[retentionDays, CLEANUP_BATCH_SIZE],

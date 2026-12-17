@@ -49,7 +49,7 @@ export async function collect_events_async(req, rawBody) {
 
 	const ua = String(req?.headers?.['user-agent'] || '').slice(0, 1024)
 	const uaInfo = parse_user_agent(ua)
-	const ipRegion = resolve_ip_region(ip, req?.headers || {})
+	const ipRegion = resolve_ip_region(ip, req?.headers || {}, '', req?.eo?.geo)
 	const riskScore = compute_risk_score({ ...uaInfo, ua, headers: req?.headers || {} })
 	let authUser = await verify_auth_user_async(req, '', { allowRefreshFallback: false })
 
@@ -294,6 +294,7 @@ export async function collect_events_async(req, rawBody) {
 					uid = COALESCE(${T_SESSION}.uid, EXCLUDED.uid),
 					visit_count = ${T_SESSION}.visit_count + $7,
 					active_ms = GREATEST(${T_SESSION}.active_ms, $8),
+					entry_path = CASE WHEN ${T_SESSION}.visit_count = 0 THEN EXCLUDED.entry_path ELSE ${T_SESSION}.entry_path END,
 					exit_path = EXCLUDED.exit_path,
 					updated_at = NOW()`,
 				[
@@ -323,8 +324,8 @@ export async function collect_events_async(req, rawBody) {
 			[site.id, newPvCount, sdkVersion],
 		)
 
-		// 8. 已验证账号身份关联
-		if (authUser?.uid) {
+		// 8. 已验证账号身份关联（仅新增 PV 时累加 hit_count，避免同一页面反复 leave 虚增）
+		if (authUser?.uid && newPvCount > 0) {
 			await upsert_authenticated_identities_async(client, {
 				uid: authUser.uid,
 				username: authUser.username,

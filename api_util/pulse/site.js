@@ -16,7 +16,17 @@ function parse_origin_host(rawOrigin = '') {
 export function is_local_or_internal_domain(domain = '') {
 	const d = normalize_domain(domain)
 	if (!d) return true
-	return d === 'localhost' || d === '127.0.0.1' || d === '::1' || d.endsWith('.local') || d === 'tauri.localhost' || d.endsWith('.tauri.localhost')
+	return (
+		d === 'localhost' ||
+		d === '127.0.0.1' ||
+		d === '::1' ||
+		d.endsWith('.local') ||
+		d === 'tauri.localhost' ||
+		d.endsWith('.tauri.localhost') ||
+		/^10\./.test(d) ||
+		/^192\.168\./.test(d) ||
+		/^172\.(1[6-9]|2\d|3[01])\./.test(d)
+	)
 }
 
 /**
@@ -144,8 +154,8 @@ export async function list_sites_admin_async(query = {}) {
 	const { rows } = await db.query(
 		`SELECT s.*,
 			COALESCE((
-				SELECT SUM(d.pv)::int FROM pulse_daily_stat d
-				WHERE d.site_id = s.id AND d.stat_date = (NOW() AT TIME ZONE 'Asia/Shanghai')::date
+				SELECT COUNT(*)::int FROM pulse_visit v
+				WHERE v.site_id = s.id AND (v.created_at AT TIME ZONE 'Asia/Shanghai')::date = (NOW() AT TIME ZONE 'Asia/Shanghai')::date
 			), 0) AS today_pv
 		 FROM ${T_SITE} s
 		 ${whereSql}
@@ -173,16 +183,22 @@ export async function save_site_admin_async(body = {}, isUpdate = false) {
 
 	if (isUpdate) {
 		if (!id) throw new PulsePayloadError('缺少站点 id')
+		const rawKey = sanitize_text(body.site_key ?? body.siteKey ?? '', 64)
+		const nextKey = id === 'pulse_site_main' || !rawKey ? '' : /^[a-zA-Z0-9_-]{2,64}$/.test(rawKey) ? rawKey : ''
+		if (rawKey && id !== 'pulse_site_main' && !nextKey) {
+			throw new PulsePayloadError('site_key 格式无效')
+		}
 		const { rows } = await db.query(
 			`UPDATE ${T_SITE}
 			 SET alias_name = COALESCE(NULLIF($2, ''), alias_name),
 			     status = $3,
 			     allowed_origins = $4::jsonb,
 			     default_sub_app = $5,
+			     site_key = COALESCE(NULLIF($6, ''), site_key),
 			     updated_at = NOW()
 			 WHERE id = $1
 			 RETURNING *`,
-			[id, aliasName, status, JSON.stringify(allowedOrigins), defaultSubApp],
+			[id, aliasName, status, JSON.stringify(allowedOrigins), defaultSubApp, nextKey],
 		)
 		if (!rows?.length) throw new PulsePayloadError('站点不存在', 404)
 		return rows[0]

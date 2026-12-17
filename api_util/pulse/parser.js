@@ -148,7 +148,7 @@ export function extract_client_ip(req, trustedProxyOverride = '') {
 }
 
 /** 判断内网/本地 IP 并按可信代理模式读取对应平台地理头（禁止跨平台兜底，异常编码安全降级） */
-export function resolve_ip_region(ip = '', headers = {}, trustedProxyOverride = '') {
+export function resolve_ip_region(ip = '', headers = {}, trustedProxyOverride = '', eoGeo = null) {
 	const normalized = normalize_ip(ip)
 	if (!normalized) return '未知'
 	if (normalized === '127.0.0.1' || normalized === '::1') return '本地回环'
@@ -165,9 +165,9 @@ export function resolve_ip_region(ip = '', headers = {}, trustedProxyOverride = 
 	let city = ''
 
 	if (mode === 'edgeone') {
-		country = read_header(headers, 'eo-ip-country')
-		region = read_header(headers, 'eo-ip-province')
-		city = read_header(headers, 'eo-ip-city')
+		country = String(eoGeo?.countryName || eoGeo?.countryCodeAlpha2 || '').trim() || read_header(headers, 'eo-ip-country') || read_header(headers, 'eo-client-ipcountry')
+		region = String(eoGeo?.regionName || '').trim() || read_header(headers, 'eo-ip-province')
+		city = String(eoGeo?.cityName || '').trim() || read_header(headers, 'eo-ip-city')
 	} else if (mode === 'vercel') {
 		country = read_header(headers, 'x-vercel-ip-country')
 		region = read_header(headers, 'x-vercel-ip-country-region')

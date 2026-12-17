@@ -1,1 +1,0 @@
-import{Ai as e,Di as t,Ji as n,Ni as r,Wi as i,Zi as a,k as o,ui as s}from"./index-TRnN59z9.js";var c=[`theme`],l={__name:`Stamp`,props:{theme:{type:String,default:`default`}},setup(l){let u=o(),d=l;return i(),t(()=>{}),(t,i)=>(e(),s(`div`,{class:`Stamp`,theme:n(u).theme,style:a(`color: var(--${d.theme})`)},[r(t.$slots,`default`)],12,c))}};export{l as t};
