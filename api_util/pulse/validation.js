@@ -175,8 +175,8 @@ export function parse_and_validate_collect_payload(rawBody) {
 		throw new PulsePayloadError('采集载荷格式错误')
 	}
 
-	const siteKey = sanitize_text(body.site_key || body.siteKey || '', 64)
-	if (!siteKey || !/^[a-zA-Z0-9_-]{2,64}$/.test(siteKey)) {
+	const siteKey = sanitize_text(body.site_key || body.siteKey || '', 64) || 'auto'
+	if (!/^[a-zA-Z0-9_-]{2,64}$/.test(siteKey)) {
 		throw new PulsePayloadError('site_key 无效')
 	}
 

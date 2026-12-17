@@ -1,6 +1,7 @@
 import db from '#api_util/db.js'
+import { upsert_notification_async } from '#api_util/notification_store.js'
 
-import { SITE_STATUSES, T_SITE } from './constants.js'
+import { DEFAULT_MAX_UNCLAIMED_SITES, MAIN_SITE_KEY, SITE_STATUSES, T_SETTING, T_SITE } from './constants.js'
 import { PulsePayloadError, format_shanghai_time, new_pulse_id, normalize_domain, sanitize_text } from './validation.js'
 
 function parse_origin_host(rawOrigin = '') {
@@ -19,9 +20,12 @@ export function is_local_or_internal_domain(domain = '') {
 }
 
 /**
- * 严格校验站点与来源白名单：仅监测后台已明确配置且状态为 claimed、domain 与 site_key 精确匹配的站点，其余一律静默忽略（返回 null）
+ * 校验站点与来源白名单：
+ * - 已拉黑/停用站点（blocked/disabled）直接静默忽略（返回 null）
+ * - 已认领/待认领站点正常采集（claimed 站点若配置了 allowed_origins 则校验白名单）
+ * - 未知新域名自动发现为 unclaimed 并立即入库；若携带已被占用或主站 site_key，标记疑似镜像并推送 Admin 铃铛告警
  */
-export async function resolve_or_discover_site_async({ siteKey, domain, origin, referer }) {
+export async function resolve_or_discover_site_async({ siteKey, domain, origin, referer, sdkVersion, subApp = '', path = '' }) {
 	const cleanDomain = normalize_domain(domain)
 	if (!cleanDomain) {
 		throw new PulsePayloadError('无效站点域名', 400)
@@ -29,11 +33,63 @@ export async function resolve_or_discover_site_async({ siteKey, domain, origin, 
 	if (is_local_or_internal_domain(cleanDomain) && process.env.PULSE_ALLOW_LOCAL_DOMAIN !== '1') {
 		throw new PulsePayloadError('本地或桌面内部域名禁止写入生产采集', 403)
 	}
-	if (!siteKey) return null
 
 	const { rows: byDomain } = await db.query(`SELECT * FROM ${T_SITE} WHERE domain = $1 LIMIT 1`, [cleanDomain])
-	const site = byDomain?.[0] || null
-	if (!site || site.status !== 'claimed' || site.site_key !== siteKey) {
+	let site = byDomain?.[0] || null
+
+	if (!site) {
+		const { rows: settingRows } = await db.query(`SELECT value FROM ${T_SETTING} WHERE key = 'max_unclaimed_sites' LIMIT 1`)
+		const maxUnclaimed = Number(settingRows?.[0]?.value ?? DEFAULT_MAX_UNCLAIMED_SITES) || DEFAULT_MAX_UNCLAIMED_SITES
+		const { rows: countRows } = await db.query(`SELECT COUNT(*)::int AS cnt FROM ${T_SITE} WHERE status = 'unclaimed'`)
+		if ((countRows?.[0]?.cnt || 0) >= maxUnclaimed) {
+			return null
+		}
+
+		const reportedKey = sanitize_text(siteKey || '', 64)
+		let keyOccupied = false
+		if (reportedKey && reportedKey !== 'auto') {
+			const { rows: keyRows } = await db.query(`SELECT id FROM ${T_SITE} WHERE site_key = $1 LIMIT 1`, [reportedKey])
+			keyOccupied = Boolean(keyRows?.length)
+		}
+
+		const useReportedKey = Boolean(reportedKey && reportedKey !== 'auto' && !keyOccupied)
+		const finalKey = useReportedKey ? reportedKey : `site_${new_pulse_id().slice(0, 12)}`
+		const suspectedClone = Boolean(reportedKey === MAIN_SITE_KEY || (keyOccupied && reportedKey))
+		const aliasName = suspectedClone ? `${cleanDomain}（疑似镜像）` : cleanDomain
+		const collectConfig = {
+			reported_site_key: reportedKey || 'auto',
+			suspected_clone: suspectedClone,
+			first_sub_app: sanitize_text(subApp, 64),
+			first_path: sanitize_text(path, 256),
+		}
+
+		const { rows: inserted } = await db.query(
+			`INSERT INTO ${T_SITE} (id, domain, alias_name, site_key, status, allowed_origins, collect_config, last_active_at, last_sdk_version)
+			 VALUES ($1, $2, $3, $4, 'unclaimed', '[]'::jsonb, $5::jsonb, NOW(), $6)
+			 ON CONFLICT (domain) DO UPDATE SET last_sdk_version = EXCLUDED.last_sdk_version
+			 RETURNING *, (xmax = 0) AS is_new`,
+			[new_pulse_id(), cleanDomain, aliasName, finalKey, JSON.stringify(collectConfig), sanitize_text(sdkVersion, 32)],
+		)
+		site = inserted?.[0] || null
+		if (!site) return null
+
+		if (site.is_new) {
+			await upsert_notification_async({
+				appCode: 'pulse',
+				category: suspectedClone ? 'suspected_clone' : 'new_site',
+				severity: suspectedClone ? 'warning' : 'info',
+				title: suspectedClone ? `发现疑似镜像/盗用站点：${cleanDomain}` : `发现新未认领站点：${cleanDomain}`,
+				content: suspectedClone
+					? `域名 ${cleanDomain} 携带了已有站点标识（${reportedKey}）上报访问，路径：${collectConfig.first_path || '/'}，请在「站点治理」核查。`
+					: `新域名 ${cleanDomain}（site_key=${finalKey}）已自动接入采集，请在「站点治理」确认认领或拉黑。`,
+				dedupeKey: `pulse:new_site:${cleanDomain}`,
+				metadata: { domain: cleanDomain, site_key: finalKey, ...collectConfig },
+				push: false,
+			}).catch(() => {})
+		}
+	}
+
+	if (site.status === 'blocked' || site.status === 'disabled') {
 		return null
 	}
 

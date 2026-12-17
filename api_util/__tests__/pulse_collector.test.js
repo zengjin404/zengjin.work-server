@@ -481,32 +481,71 @@ describe('pulse/collector、identity、stats 与备份/鉴权契约', () => {
 		expect(resNormal.statusCode).toBe(403)
 	})
 
-	it('未配置站点、site_key 不匹配或非 claimed 状态一律静默忽略，不入库', async () => {
-		const connectSpy = vi.spyOn(db, 'connect')
-		vi.spyOn(db, 'query').mockImplementation(async sql => {
-			if (String(sql).includes('FROM pulse_site WHERE domain')) {
+	it('自动发现与盗站告警：新站采用自定义 site_key，盗站标记 suspected_clone，已拉黑站点静默忽略', async () => {
+		const fakeClient = {
+			async query(sql) {
+				if (String(sql).includes('ON CONFLICT (id) DO NOTHING')) return { rows: [{ id: 'pv_auto1234' }] }
 				return { rows: [] }
+			},
+			release() {},
+		}
+		vi.spyOn(db, 'connect').mockResolvedValue(fakeClient)
+
+		// 1. 未知外站 19960715.xyz 传未占用 site_key: 'xyz' -> 自动建站并保留 'xyz'
+		const insertParamsList = []
+		vi.spyOn(db, 'query').mockImplementation(async (sql, params) => {
+			const text = String(sql)
+			if (text.includes('FROM pulse_site WHERE domain')) return { rows: [] }
+			if (text.includes('FROM pulse_site WHERE site_key')) return { rows: [] }
+			if (text.includes("WHERE key = 'max_unclaimed_sites'")) return { rows: [{ value: 50 }] }
+			if (text.includes("WHERE status = 'unclaimed'")) return { rows: [{ cnt: 0 }] }
+			if (text.includes('INSERT INTO pulse_site')) {
+				insertParamsList.push(params)
+				return { rows: [{ id: params[0], domain: params[1], site_key: params[3], status: 'unclaimed', allowed_origins: [], is_new: true }] }
 			}
 			return { rows: [] }
 		})
-
-		const unconfigured = await collect_events_async(
+		const newSiteRes = await collect_events_async(
 			{ headers: {} },
-			{ site_key: 'xyz', events: [{ type: 'enter', id: 'pv_unconf12', vid: 'v_12345678', domain: '19960715.xyz' }] },
+			{ site_key: 'xyz', events: [{ type: 'enter', id: 'pv_newsite1', vid: 'v_12345678', domain: '19960715.xyz', path: '/' }] },
 		)
-		expect(unconfigured).toEqual({ accepted: 0, inserted: 0, ignored: true, site_id: null })
+		expect(newSiteRes.inserted).toBe(1)
+		expect(insertParamsList[0][3]).toBe('xyz')
+		expect(JSON.parse(insertParamsList[0][4]).suspected_clone).toBe(false)
 
+		// 2. 未知盗站 copycat.com 携带主站 site_key: 'zengjin' -> 自动建站、分配独立 site_* key、标记 suspected_clone=true
+		const cloneParamsList = []
+		vi.spyOn(db, 'query').mockImplementation(async (sql, params) => {
+			const text = String(sql)
+			if (text.includes('FROM pulse_site WHERE domain')) return { rows: [] }
+			if (text.includes('FROM pulse_site WHERE site_key')) return { rows: [{ id: 'pulse_site_main' }] }
+			if (text.includes("WHERE key = 'max_unclaimed_sites'")) return { rows: [{ value: 50 }] }
+			if (text.includes("WHERE status = 'unclaimed'")) return { rows: [{ cnt: 1 }] }
+			if (text.includes('INSERT INTO pulse_site')) {
+				cloneParamsList.push(params)
+				return { rows: [{ id: params[0], domain: params[1], site_key: params[3], status: 'unclaimed', allowed_origins: [], is_new: true }] }
+			}
+			return { rows: [] }
+		})
+		const cloneRes = await collect_events_async(
+			{ headers: {} },
+			{ site_key: 'zengjin', events: [{ type: 'enter', id: 'pv_clone123', vid: 'v_12345678', domain: 'copycat.com', path: '/qrcode' }] },
+		)
+		expect(cloneRes.inserted).toBe(1)
+		expect(cloneParamsList[0][3]).toMatch(/^site_/)
+		expect(JSON.parse(cloneParamsList[0][4]).suspected_clone).toBe(true)
+
+		// 3. 已拉黑站点静默忽略，不入库
 		vi.spyOn(db, 'query').mockImplementation(async sql => {
 			if (String(sql).includes('FROM pulse_site WHERE domain')) {
-				return { rows: [{ id: 's_other', domain: '19960715.xyz', site_key: 'xyz_real', status: 'claimed', allowed_origins: [] }] }
+				return { rows: [{ id: 's_blocked', domain: 'spam.com', site_key: 'spam', status: 'blocked', allowed_origins: [] }] }
 			}
 			return { rows: [] }
 		})
-		const mismatched = await collect_events_async(
+		const blockedRes = await collect_events_async(
 			{ headers: {} },
-			{ site_key: 'xyz', events: [{ type: 'enter', id: 'pv_mismatch', vid: 'v_12345678', domain: '19960715.xyz' }] },
+			{ site_key: 'spam', events: [{ type: 'enter', id: 'pv_blocked1', vid: 'v_12345678', domain: 'spam.com' }] },
 		)
-		expect(mismatched).toEqual({ accepted: 0, inserted: 0, ignored: true, site_id: null })
-		expect(connectSpy).not.toHaveBeenCalled()
+		expect(blockedRes).toEqual({ accepted: 0, inserted: 0, ignored: true, site_id: null })
 	})
 })

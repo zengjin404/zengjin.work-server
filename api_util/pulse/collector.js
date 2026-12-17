@@ -28,6 +28,8 @@ export async function collect_events_async(req, rawBody) {
 		origin: req?.headers?.origin || req?.headers?.Origin || '',
 		referer: req?.headers?.referer || req?.headers?.Referer || primaryEvent.referrer,
 		sdkVersion,
+		subApp: primaryEvent.subApp,
+		path: primaryEvent.path,
 	})
 	if (!site) {
 		return {
