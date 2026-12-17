@@ -1,0 +1,1 @@
+import{Ai as e,Di as t,Wi as n,li as r,ui as i}from"./index-TRnN59z9.js";var a={class:`Monitor`},o=[`src`],s={__name:`Monitor`,props:{url:{type:String,default:``}},setup(s){let c=s;return n(``),t(()=>{}),(t,n)=>(e(),i(`div`,a,[c.url?(e(),i(`iframe`,{key:0,src:`plugin/JnWebPlayer/play_url.html?url=${c.url}`},null,8,o)):r(`v-if`,!0)]))}};export{s as default};
