@@ -578,8 +578,8 @@ export async function run_daily_rollup_async({ statDate = '', runCleanup = true,
 				avg_active_ms, total_active_ms, bot_pv, updated_at
 			)
 			SELECT
-				'pds_' || md5($1 || ':' || domain || ':' || sub_app)::varchar(24),
-				$1::date,
+				'pds_' || md5($1::text || ':' || domain || ':' || sub_app)::varchar(24),
+				($1::text)::date,
 				domain,
 				MAX(site_id),
 				sub_app,
@@ -594,7 +594,7 @@ export async function run_daily_rollup_async({ statDate = '', runCleanup = true,
 				COUNT(*) FILTER (WHERE is_bot = true)::int,
 				NOW()
 			FROM ${T_VISIT}
-			WHERE (created_at AT TIME ZONE 'Asia/Shanghai')::date = $1::date
+			WHERE (created_at AT TIME ZONE 'Asia/Shanghai')::date = ($1::text)::date
 			GROUP BY domain, sub_app
 			ON CONFLICT (stat_date, domain, sub_app) DO UPDATE SET
 				pv = EXCLUDED.pv,

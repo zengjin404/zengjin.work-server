@@ -201,7 +201,7 @@ export async function collect_events_async(req, rawBody) {
 			`INSERT INTO ${T_VISITOR} (
 				id, vid, first_seen, last_seen, visit_count, site_count, primary_site,
 				first_referrer, last_referrer, first_ip, last_ip, first_region, last_region, first_uid, last_uid, profile_json
-			) VALUES ($1, $2, NOW(), NOW(), $3, 1, $4, $5, $5, $6, $6, $7, $7, $8, $8, jsonb_build_object('sites', jsonb_build_array($4::text)))
+			) VALUES ($1, $2, NOW(), NOW(), $3, 1, $4::text, $5, $5, $6, $6, $7, $7, $8, $8, jsonb_build_object('sites', jsonb_build_array($4::text)))
 			ON CONFLICT (vid) DO UPDATE SET
 				last_seen = NOW(),
 				visit_count = ${T_VISITOR}.visit_count + $3,

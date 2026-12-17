@@ -380,6 +380,7 @@ export default async function (req, resp) {
 				msg: error.message,
 			})
 		}
+		console.error('[Pulse API Error]', routeKey, error?.code || '', error?.message || error)
 		return base.respFailure({ msg: '访客中心服务异常' })
 	}
 }
