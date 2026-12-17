@@ -1,1 +1,0 @@
-import{Ai as e,ci as t}from"./index-BE_5AdyD.js";import n from"./demo_2-_VKauCNP.js";var r={__name:`demo_2_import`,setup(r){return(r,i)=>(e(),t(n,{h1:`demo_2_import`}))}};export{r as default};
