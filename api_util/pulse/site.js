@@ -1,7 +1,7 @@
 import db from '#api_util/db.js'
 import { upsert_notification_async } from '#api_util/notification_store.js'
 
-import { DEFAULT_MAX_UNCLAIMED_SITES, MAIN_SITE_KEY, SITE_STATUSES, T_SETTING, T_SITE } from './constants.js'
+import { DEFAULT_MAX_UNCLAIMED_SITES, MAIN_SITE_KEY, SITE_STATUSES, T_SETTING, T_SITE, T_VISIT } from './constants.js'
 import { PulsePayloadError, format_shanghai_time, new_pulse_id, normalize_domain, sanitize_text } from './validation.js'
 
 function parse_origin_host(rawOrigin = '') {
@@ -230,10 +230,33 @@ export async function save_site_admin_async(body = {}, isUpdate = false) {
 	return rows[0]
 }
 
-export async function delete_site_admin_async(id) {
+export async function delete_site_admin_async(id, { purgeVisits = false } = {}) {
 	const cleanId = sanitize_text(id, 32)
 	if (!cleanId) throw new PulsePayloadError('缺少站点 id')
 	if (cleanId === 'pulse_site_main') throw new PulsePayloadError('主站记录不允许删除')
-	await db.query(`DELETE FROM ${T_SITE} WHERE id = $1`, [cleanId])
-	return true
+
+	const client = await db.connect()
+	try {
+		await client.query('BEGIN')
+		const { rows: found } = await client.query(`SELECT id, domain FROM ${T_SITE} WHERE id = $1 LIMIT 1`, [cleanId])
+		const domain = found?.[0]?.domain || ''
+		let purgedVisits = 0
+
+		if (purgeVisits && domain) {
+			const delVisits = await client.query(`DELETE FROM ${T_VISIT} WHERE site_id = $1 OR domain = $2`, [cleanId, domain])
+			purgedVisits = Number(delVisits.rowCount) || 0
+			await client.query(`DELETE FROM pulse_session WHERE site_id = $1`, [cleanId])
+			await client.query(`DELETE FROM pulse_daily_stat WHERE site_id = $1 OR domain = $2`, [cleanId, domain])
+			await client.query(`DELETE FROM admin_notification WHERE app_code = 'pulse' AND dedupe_key = $1`, [`pulse:new_site:${domain}`]).catch(() => {})
+		}
+
+		await client.query(`DELETE FROM ${T_SITE} WHERE id = $1`, [cleanId])
+		await client.query('COMMIT')
+		return { deleted: true, purgedVisits }
+	} catch (error) {
+		await client.query('ROLLBACK').catch(() => {})
+		throw error
+	} finally {
+		client.release()
+	}
 }

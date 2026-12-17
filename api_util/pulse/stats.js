@@ -699,3 +699,46 @@ export async function run_daily_rollup_async({ statDate = '', runCleanup = true,
 		}
 	}
 }
+
+/** 管理员批量删除访客流水（事务内同步扣减站点/访客/会话计数） */
+export async function delete_visits_admin_async(rawIds = []) {
+	const ids = [...new Set((Array.isArray(rawIds) ? rawIds : []).map(id => sanitize_text(id, 32)).filter(Boolean))].slice(0, 200)
+	if (!ids.length) {
+		throw new PulsePayloadError('请选择要删除的访问记录')
+	}
+
+	const client = await db.connect()
+	try {
+		await client.query('BEGIN')
+		const { rows } = await client.query(
+			`DELETE FROM ${T_VISIT} WHERE id = ANY($1::varchar[]) RETURNING id, site_id, vid, sid`,
+			[ids],
+		)
+		if (rows.length > 0) {
+			const siteCounts = new Map()
+			const vidCounts = new Map()
+			const sidCounts = new Map()
+			for (const r of rows) {
+				if (r.site_id) siteCounts.set(r.site_id, (siteCounts.get(r.site_id) || 0) + 1)
+				if (r.vid) vidCounts.set(r.vid, (vidCounts.get(r.vid) || 0) + 1)
+				if (r.sid) sidCounts.set(r.sid, (sidCounts.get(r.sid) || 0) + 1)
+			}
+			for (const [siteId, cnt] of siteCounts) {
+				await client.query(`UPDATE ${T_SITE} SET total_visits = GREATEST(0, total_visits - $2), updated_at = NOW() WHERE id = $1`, [siteId, cnt])
+			}
+			for (const [vid, cnt] of vidCounts) {
+				await client.query(`UPDATE ${T_VISITOR} SET visit_count = GREATEST(0, visit_count - $2), updated_at = NOW() WHERE vid = $1`, [vid, cnt])
+			}
+			for (const [sid, cnt] of sidCounts) {
+				await client.query(`UPDATE ${T_SESSION} SET visit_count = GREATEST(0, visit_count - $2), updated_at = NOW() WHERE sid = $1`, [sid, cnt])
+			}
+		}
+		await client.query('COMMIT')
+		return { deleted: rows.length }
+	} catch (error) {
+		await client.query('ROLLBACK').catch(() => {})
+		throw error
+	} finally {
+		client.release()
+	}
+}

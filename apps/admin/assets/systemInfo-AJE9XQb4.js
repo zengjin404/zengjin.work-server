@@ -1,0 +1,1 @@
+import{Ai as e,E as t,si as n,ui as r}from"./index-BE_5AdyD.js";var i=t(Object.assign({name:Math.random().toString(36).slice(2)},{__name:`index`,setup(t){return(t,i)=>(e(),r(`section`,null,[...i[0]||=[n(`h1`,null,`系统状态`,-1)]]))}}),[[`__scopeId`,`data-v-55abc49b`]]);export{i as default};

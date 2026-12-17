@@ -8,6 +8,7 @@ import { delete_identity_admin_async, identify_visitor_async, list_identities_ad
 import { delete_site_admin_async, get_public_site_config_async, list_sites_admin_async, save_site_admin_async } from '#api_util/pulse/site.js'
 import {
 	analyze_visits_async,
+	delete_visits_admin_async,
 	get_entity_profile_async,
 	get_overview_async,
 	query_visits_async,
@@ -174,6 +175,16 @@ export default async function (req, resp) {
 			const data = await analyze_visits_async(parse_json_body_object(body))
 			return base.respSuccess({ msg: '分析成功', data })
 		}),
+		'post:admin/visits/delete': requireAdmin(async () => {
+			const b = parse_json_body_object(body)
+			const data = await delete_visits_admin_async(b.ids)
+			return base.respSuccess({ msg: `已删除 ${data.deleted} 条访问记录`, data })
+		}),
+		'delete:admin/visits': requireAdmin(async () => {
+			const rawIds = body?.ids || (query.ids ? String(query.ids).split(',') : [])
+			const data = await delete_visits_admin_async(rawIds)
+			return base.respSuccess({ msg: `已删除 ${data.deleted} 条访问记录`, data })
+		}),
 		'get:admin/search': requireAdmin(async () => {
 			const data = await search_entities_async(query.keyword || query.q || '')
 			return base.respSuccess({ msg: '搜索成功', data })
@@ -197,8 +208,9 @@ export default async function (req, resp) {
 			return base.respSuccess({ msg: '更新成功', data })
 		}),
 		'delete:admin/sites': requireAdmin(async () => {
-			await delete_site_admin_async(query.id || body?.id)
-			return base.respSuccess({ msg: '删除成功' })
+			const purgeVisits = query.purge_visits === '1' || query.purge_visits === 'true' || body?.purge_visits === true
+			const data = await delete_site_admin_async(query.id || body?.id, { purgeVisits })
+			return base.respSuccess({ msg: '删除成功', data })
 		}),
 
 		// 标签与观察名单

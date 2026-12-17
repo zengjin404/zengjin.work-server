@@ -568,5 +568,23 @@ describe('pulse/collector、identity、stats 与备份/鉴权契约', () => {
 			{ site_key: 'zengjin', events: [{ type: 'enter', id: 'pv_vcprev1', vid: 'v_12345678', domain: 'zengjinwork-dul31yzer-zengjin.vercel.app' }] },
 		)
 		expect(vercelPreview).toEqual({ accepted: 0, inserted: 0, ignored: true, site_id: null })
+
+		// 6. 管理员批量删除访客流水并同步扣减站点/访客/会话计数
+		const { delete_visits_admin_async } = await import('../pulse/stats.js')
+		const delQueries = []
+		vi.spyOn(db, 'connect').mockResolvedValueOnce({
+			async query(sql, params) {
+				const text = String(sql)
+				delQueries.push({ sql: text, params })
+				if (text.includes('DELETE FROM pulse_visit')) {
+					return { rows: [{ id: 'pv_1', site_id: 's_1', vid: 'v_1', sid: 'sid_1' }] }
+				}
+				return { rows: [] }
+			},
+			release() {},
+		})
+		const delRes = await delete_visits_admin_async(['pv_1', 'pv_1'])
+		expect(delRes.deleted).toBe(1)
+		expect(delQueries.some(q => q.sql.includes('UPDATE pulse_site SET total_visits'))).toBe(true)
 	})
 })

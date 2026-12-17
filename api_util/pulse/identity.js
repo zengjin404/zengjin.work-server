@@ -338,9 +338,18 @@ export async function compute_entity_relations_async(targetType, targetValue) {
 		}
 	}
 
+	const seenLinks = new Set()
+	const uniqueLinks = []
+	for (const l of links) {
+		const k = `${l.source}|${l.target}|${l.relation_type}`
+		if (seenLinks.has(k)) continue
+		seenLinks.add(k)
+		uniqueLinks.push(l)
+	}
+
 	return {
 		nodes: [...nodesMap.values()],
-		links,
+		links: uniqueLinks,
 	}
 }
 
