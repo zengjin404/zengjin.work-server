@@ -1,6 +1,6 @@
 import db from '#api_util/db.js'
 
-import { DEFAULT_MAX_UNCLAIMED_SITES, MAIN_SITE_KEY, SITE_STATUSES, T_SETTING, T_SITE } from './constants.js'
+import { SITE_STATUSES, T_SITE } from './constants.js'
 import { PulsePayloadError, format_shanghai_time, new_pulse_id, normalize_domain, sanitize_text } from './validation.js'
 
 function parse_origin_host(rawOrigin = '') {
@@ -19,9 +19,9 @@ export function is_local_or_internal_domain(domain = '') {
 }
 
 /**
- * 校验站点与来源白名单，必要时自动发现新域名（受 max_unclaimed_sites 上限保护）
+ * 严格校验站点与来源白名单：仅监测后台已明确配置且状态为 claimed、domain 与 site_key 精确匹配的站点，其余一律静默忽略（返回 null）
  */
-export async function resolve_or_discover_site_async({ siteKey, domain, origin, referer, sdkVersion }) {
+export async function resolve_or_discover_site_async({ siteKey, domain, origin, referer }) {
 	const cleanDomain = normalize_domain(domain)
 	if (!cleanDomain) {
 		throw new PulsePayloadError('无效站点域名', 400)
@@ -29,51 +29,12 @@ export async function resolve_or_discover_site_async({ siteKey, domain, origin, 
 	if (is_local_or_internal_domain(cleanDomain) && process.env.PULSE_ALLOW_LOCAL_DOMAIN !== '1') {
 		throw new PulsePayloadError('本地或桌面内部域名禁止写入生产采集', 403)
 	}
+	if (!siteKey) return null
 
-	// 1. 先按 domain 查找，再按 site_key 查找
 	const { rows: byDomain } = await db.query(`SELECT * FROM ${T_SITE} WHERE domain = $1 LIMIT 1`, [cleanDomain])
-	let site = byDomain?.[0] || null
-
-	if (!site && siteKey) {
-		const { rows: byKey } = await db.query(`SELECT * FROM ${T_SITE} WHERE site_key = $1 LIMIT 1`, [siteKey])
-		const keySite = byKey?.[0] || null
-
-		// 若传入的 site_key 有效，但 domain 不同：只有允许自动发现新域名（如主站子域或外部新站复用）才自动建 unclaimed
-		if (!keySite && siteKey !== MAIN_SITE_KEY) {
-			throw new PulsePayloadError('无效的 site_key', 403)
-		}
-
-		// 检查是否达到自动发现上限
-		const { rows: settingRows } = await db.query(`SELECT value FROM ${T_SETTING} WHERE key = 'max_unclaimed_sites' LIMIT 1`)
-		const maxUnclaimed = Number(settingRows?.[0]?.value ?? DEFAULT_MAX_UNCLAIMED_SITES) || DEFAULT_MAX_UNCLAIMED_SITES
-		const { rows: countRows } = await db.query(`SELECT COUNT(*)::int AS cnt FROM ${T_SITE} WHERE status = 'unclaimed'`)
-		if ((countRows?.[0]?.cnt || 0) >= maxUnclaimed) {
-			throw new PulsePayloadError('未认领站点数量已达上限', 403)
-		}
-
-		const newId = new_pulse_id()
-		const newKey = `site_${new_pulse_id().slice(0, 12)}`
-		const { rows: inserted } = await db.query(
-			`INSERT INTO ${T_SITE} (id, domain, alias_name, site_key, status, allowed_origins, last_active_at, last_sdk_version)
-			 VALUES ($1, $2, $2, $3, 'unclaimed', '[]'::jsonb, NOW(), $4)
-			 ON CONFLICT (domain) DO UPDATE SET last_sdk_version = EXCLUDED.last_sdk_version
-			 RETURNING *`,
-			[newId, cleanDomain, newKey, sanitize_text(sdkVersion, 32)],
-		)
-		site = inserted[0]
-	}
-
-	if (!site) {
-		throw new PulsePayloadError('站点未注册或 site_key 无效', 403)
-	}
-
-	if (site.status === 'blocked' || site.status === 'disabled') {
-		throw new PulsePayloadError('该站点已暂停或禁止采集', 403)
-	}
-
-	// 若站点配置了明确的 site_key 且与主站不同，校验传参是否匹配
-	if (site.site_key !== siteKey && siteKey !== MAIN_SITE_KEY && site.status === 'claimed') {
-		throw new PulsePayloadError('site_key 与站点不匹配', 403)
+	const site = byDomain?.[0] || null
+	if (!site || site.status !== 'claimed' || site.site_key !== siteKey) {
+		return null
 	}
 
 	// Origin 白名单校验（允许缺失 Origin 的 sendBeacon / Tauri 环境，但拦截明显不匹配的恶意 Origin）

@@ -41,16 +41,16 @@ describe('pulse/collector、identity、stats 与备份/鉴权契约', () => {
 	it('采集载荷校验：支持 text/plain，拒绝同批混合域名、超 16KB、超深 extra 与非法 site_key', () => {
 		const valid = parse_and_validate_collect_payload(
 			JSON.stringify({
-				site_key: 'zj_main',
+				site_key: 'zengjin',
 				events: [{ type: 'enter', id: 'pv_12345678', vid: 'v_12345678', domain: 'zengjin.work', path: '/cards' }],
 			}),
 		)
-		expect(valid.siteKey).toBe('zj_main')
+		expect(valid.siteKey).toBe('zengjin')
 		expect(valid.events[0].subApp).toBe('cards')
 
 		expect(() =>
 			parse_and_validate_collect_payload({
-				site_key: 'zj_main',
+				site_key: 'zengjin',
 				events: [
 					{ type: 'enter', id: 'pv_12345678', vid: 'v_12345678', domain: 'zengjin.work' },
 					{ type: 'enter', id: 'pv_12345679', vid: 'v_12345678', domain: 'evil.com' },
@@ -112,7 +112,7 @@ describe('pulse/collector、identity、stats 与备份/鉴权契约', () => {
 		vi.spyOn(db, 'query').mockImplementation(async sql => {
 			const text = String(sql)
 			if (text.includes('FROM pulse_site WHERE domain')) {
-				return { rows: [{ id: 'pulse_site_main', domain: 'zengjin.work', site_key: 'zj_main', status: 'claimed', allowed_origins: [] }] }
+				return { rows: [{ id: 'pulse_site_main', domain: 'zengjin.work', site_key: 'zengjin', status: 'claimed', allowed_origins: [] }] }
 			}
 			return { rows: [] }
 		})
@@ -120,7 +120,7 @@ describe('pulse/collector、identity、stats 与备份/鉴权契约', () => {
 		const res = await collect_events_async(
 			{ headers: { 'user-agent': 'Mozilla/5.0 Chrome/130' } },
 			{
-				site_key: 'zj_main',
+				site_key: 'zengjin',
 				events: [
 					{ type: 'enter', id: 'pv_dup12345', vid: 'v_12345678', sid: 's_12345678', domain: 'zengjin.work', path: '/' },
 					{ type: 'leave', id: 'pv_dup12345', vid: 'v_12345678', sid: 's_12345678', domain: 'zengjin.work', path: '/', visible_ms: 5000 },
@@ -329,7 +329,7 @@ describe('pulse/collector、identity、stats 与备份/鉴权契约', () => {
 		vi.spyOn(db, 'connect').mockResolvedValue(fakeClient)
 		vi.spyOn(db, 'query').mockImplementation(async sql => {
 			if (String(sql).includes('FROM pulse_site WHERE domain')) {
-				return { rows: [{ id: 'pulse_site_main', domain: 'zengjin.work', site_key: 'zj_main', status: 'claimed', allowed_origins: [] }] }
+				return { rows: [{ id: 'pulse_site_main', domain: 'zengjin.work', site_key: 'zengjin', status: 'claimed', allowed_origins: [] }] }
 			}
 			return { rows: [] }
 		})
@@ -343,7 +343,7 @@ describe('pulse/collector、identity、stats 与备份/鉴权契约', () => {
 		const p1 = pulseHandler(rawStream, res1)
 		rawStream.emit(
 			'data',
-			Buffer.from(JSON.stringify({ site_key: 'zj_main', events: [{ type: 'enter', id: 'pv_cross123', vid: 'v_12345678', domain: 'zengjin.work' }] })),
+			Buffer.from(JSON.stringify({ site_key: 'zengjin', events: [{ type: 'enter', id: 'pv_cross123', vid: 'v_12345678', domain: 'zengjin.work' }] })),
 		)
 		rawStream.emit('end')
 		await p1
@@ -352,7 +352,7 @@ describe('pulse/collector、identity、stats 与备份/鉴权契约', () => {
 		// 另一平台重放相同 visit_id，新增 PV 必须为 0
 		const res2 = await collect_events_async(
 			{ headers: {} },
-			{ site_key: 'zj_main', events: [{ type: 'enter', id: 'pv_cross123', vid: 'v_12345678', domain: 'zengjin.work' }] },
+			{ site_key: 'zengjin', events: [{ type: 'enter', id: 'pv_cross123', vid: 'v_12345678', domain: 'zengjin.work' }] },
 		)
 		expect(res2.inserted).toBe(0)
 
@@ -479,5 +479,34 @@ describe('pulse/collector、identity、stats 与备份/鉴权契约', () => {
 		const resNormal = mock_res()
 		await pulseHandler(reqNormal, resNormal)
 		expect(resNormal.statusCode).toBe(403)
+	})
+
+	it('未配置站点、site_key 不匹配或非 claimed 状态一律静默忽略，不入库', async () => {
+		const connectSpy = vi.spyOn(db, 'connect')
+		vi.spyOn(db, 'query').mockImplementation(async sql => {
+			if (String(sql).includes('FROM pulse_site WHERE domain')) {
+				return { rows: [] }
+			}
+			return { rows: [] }
+		})
+
+		const unconfigured = await collect_events_async(
+			{ headers: {} },
+			{ site_key: 'xyz', events: [{ type: 'enter', id: 'pv_unconf12', vid: 'v_12345678', domain: '19960715.xyz' }] },
+		)
+		expect(unconfigured).toEqual({ accepted: 0, inserted: 0, ignored: true, site_id: null })
+
+		vi.spyOn(db, 'query').mockImplementation(async sql => {
+			if (String(sql).includes('FROM pulse_site WHERE domain')) {
+				return { rows: [{ id: 's_other', domain: '19960715.xyz', site_key: 'xyz_real', status: 'claimed', allowed_origins: [] }] }
+			}
+			return { rows: [] }
+		})
+		const mismatched = await collect_events_async(
+			{ headers: {} },
+			{ site_key: 'xyz', events: [{ type: 'enter', id: 'pv_mismatch', vid: 'v_12345678', domain: '19960715.xyz' }] },
+		)
+		expect(mismatched).toEqual({ accepted: 0, inserted: 0, ignored: true, site_id: null })
+		expect(connectSpy).not.toHaveBeenCalled()
 	})
 })

@@ -52,6 +52,6 @@ export const DEFAULT_MAX_UNCLAIMED_SITES = 50
 export const CLEANUP_BATCH_SIZE = 5000
 export const CLEANUP_MAX_BATCHES = 10
 
-export const MAIN_SITE_KEY = 'zj_main'
+export const MAIN_SITE_KEY = 'zengjin'
 export const MAIN_SITE_DOMAIN = 'zengjin.work'
 export const MAIN_SITE_ALIAS = '增进工坊'

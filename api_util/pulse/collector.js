@@ -29,6 +29,14 @@ export async function collect_events_async(req, rawBody) {
 		referer: req?.headers?.referer || req?.headers?.Referer || primaryEvent.referrer,
 		sdkVersion,
 	})
+	if (!site) {
+		return {
+			accepted: 0,
+			inserted: 0,
+			ignored: true,
+			site_id: null,
+		}
+	}
 
 	// 严格校验同批所有事件域名均与已校验站点一致，防止第一条掩盖后续非法事件
 	for (const ev of events) {
