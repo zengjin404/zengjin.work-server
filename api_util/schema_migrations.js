@@ -161,6 +161,14 @@ export const MIGRATIONS = [
 			await ensure_pulse_v2_db_async()
 		},
 	},
+	{
+		version: '2026-12-18-01-fc-v1-core-schema',
+		description: '怀旧游戏厅（FC）V1 核心 8 表、约束、索引与 NES 平台种子',
+		async run() {
+			const { ensure_fc_v1_db_async } = await import('./fc/schema.js')
+			await ensure_fc_v1_db_async()
+		},
+	},
 ]
 
 /** 创建版本表（仅 --apply 路径调用；--check 必须保持只读） */

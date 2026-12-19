@@ -1,0 +1,1 @@
+import{Gi as e,Oi as t,di as n,ji as r,ui as i}from"./index-AXqm-byY.js";var a={class:`Monitor`},o=[`src`],s={__name:`Monitor`,props:{url:{type:String,default:``}},setup(s){let c=s;return e(``),t(()=>{}),(e,t)=>(r(),n(`div`,a,[c.url?(r(),n(`iframe`,{key:0,src:`plugin/JnWebPlayer/play_url.html?url=${c.url}`},null,8,o)):i(`v-if`,!0)]))}};export{s as default};

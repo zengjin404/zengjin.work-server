@@ -1,0 +1,1 @@
+import{Gi as e,Oi as t,Pi as n,Qi as r,Yi as i,di as a,ji as o,k as s}from"./index-AXqm-byY.js";var c=[`theme`],l={__name:`Stamp`,props:{theme:{type:String,default:`default`}},setup(l){let u=s(),d=l;return e(),t(()=>{}),(e,t)=>(o(),a(`div`,{class:`Stamp`,theme:i(u).theme,style:r(`color: var(--${d.theme})`)},[n(e.$slots,`default`)],12,c))}};export{l as t};

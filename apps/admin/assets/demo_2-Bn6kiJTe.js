@@ -1,0 +1,1 @@
+import{$i as e,ci as t,di as n,ji as r}from"./index-AXqm-byY.js";var i={__name:`demo_2`,props:[`h1`],setup(i){let a=i;return(i,o)=>(r(),n(`section`,null,[t(`h1`,null,e(a.h1||`demo_2`),1),o[0]||=t(`input`,null,null,-1)]))}};export{i as default};

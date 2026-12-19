@@ -1,0 +1,1 @@
+import{$i as e,E as t,Yi as n,ci as r,di as i,g as a,h as o,ji as s}from"./index-AXqm-byY.js";var c={class:`_panel`},l=t({__name:`index`,setup(t){let l=$config.title;return a(),o(),(t,a)=>(s(),i(`section`,c,[r(`h1`,null,e(n(l)),1)]))}},[[`__scopeId`,`data-v-b9e8eadc`]]);export{l as default};

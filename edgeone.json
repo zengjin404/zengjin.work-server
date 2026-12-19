@@ -135,6 +135,22 @@
 			"destination": "/color/index.html"
 		},
 		{
+			"source": "/fc/assets/*",
+			"destination": "/fc/assets/:splat"
+		},
+		{
+			"source": "/fc",
+			"destination": "/fc/index.html"
+		},
+		{
+			"source": "/fc/",
+			"destination": "/fc/index.html"
+		},
+		{
+			"source": "/fc/*",
+			"destination": "/fc/index.html"
+		},
+		{
 			"source": "/gis/assets/*",
 			"destination": "/gis/assets/:splat"
 		},

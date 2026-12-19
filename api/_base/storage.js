@@ -27,13 +27,27 @@ export default async (req, resp) => {
 	// 获取目标桶 (兼容嵌套参数格式)
 	const bucket = query.bucket || query['params[bucket]'] || body.bucket || 'file'
 
+const ALLOWED_TOKEN_BUCKETS = new Set(['file', 'cdn', 'drive'])
+const ADMIN_ONLY_BUCKETS = new Set(['cdn', 'drive'])
+
 	try {
-		// 1. 获取上传凭证
+		// 1. 获取上传凭证（必须登录；cdn/drive 仅管理员；禁止签发 issue 或未知桶）
 		if (action === 'token') {
+			const authed = await checkAuth(req, resp)
+			if (!authed) return
+
+			const normalizedBucket = String(bucket || '').trim().toLowerCase()
+			if (!ALLOWED_TOKEN_BUCKETS.has(normalizedBucket)) {
+				return resp.status(403).json({ code: -1, msg: `禁止申请该存储桶凭证: ${bucket}` })
+			}
+			if (ADMIN_ONLY_BUCKETS.has(normalizedBucket) && req.user?.username !== 'admin') {
+				return resp.status(403).json({ code: -1, msg: '无操作权限: 仅系统管理员可申请该存储桶凭证' })
+			}
+
 			const options = {
 				returnBody: '{"key":"$(key)","hash":"$(etag)","fsize":$(fsize),"bucket":"$(bucket)","name":"$(x:name)","mimeType":"$(mimeType)"}',
 			}
-			const data = provider.getUploadToken(bucket, options)
+			const data = provider.getUploadToken(normalizedBucket, options)
 			return base.respSuccess({ data })
 		}
 

@@ -93,9 +93,9 @@ describe('后台列表查询并行化', () => {
 		const fc = (await import('../../api/_fc.js')).default
 		const q = deferred_queries()
 		mockQuery.mockImplementation(sql => {
-			if (sql.includes('SELECT COUNT(*) FROM fc')) return q.start('count', { rows: [{ count: '1' }] })
-			if (sql.includes('FROM fc') && sql.includes('LIMIT')) return q.start('list', { rows: [{ id: 'g1', name: '马里奥' }] })
-			if (sql.includes('fc_category_link')) return q.start('category', { rows: [{ fcId: 'g1', id: 'c1', name: '动作' }] })
+			if (sql.includes('SELECT COUNT(*)::int AS count FROM fc_game')) return q.start('count', { rows: [{ count: 1 }] })
+			if (sql.includes('FROM fc_game g') && sql.includes('LIMIT')) return q.start('list', { rows: [{ id: 'g1', name: '马里奥' }] })
+			if (sql.includes('fc_game_category')) return q.start('category', { rows: [{ game_id: 'g1', id: 'c1', name: '动作', slug: 'action' }] })
 			return Promise.resolve({ rows: [] })
 		})
 
@@ -112,7 +112,7 @@ describe('后台列表查询并行化', () => {
 		const out = await promise
 		expect(out.json.code).toBe(0)
 		expect(out.json.total).toBe(1)
-		expect(out.json.data[0].categories).toEqual([{ id: 'c1', name: '动作' }])
+		expect(out.json.data[0].categories).toEqual([{ id: 'c1', name: '动作', slug: 'action' }])
 	})
 
 	it('音乐列表：count 与 list 同时发出', async () => {
@@ -170,9 +170,9 @@ describe('后台列表查询并行化', () => {
 		const calls = []
 		mockQuery.mockImplementation(sql => {
 			calls.push(sql)
-			if (sql.includes('SELECT COUNT(*) FROM fc')) return Promise.resolve({ rows: [{ count: '0' }] })
+			if (sql.includes('SELECT COUNT(*)::int AS count FROM fc_game')) return Promise.resolve({ rows: [{ count: 0 }] })
 			if (sql.includes('LIMIT')) return Promise.resolve({ rows: [] })
-			if (sql.includes('fc_category_link')) return Promise.resolve({ rows: [] })
+			if (sql.includes('fc_game_category')) return Promise.resolve({ rows: [] })
 			return Promise.resolve({ rows: [] })
 		})
 
@@ -180,7 +180,7 @@ describe('后台列表查询并行化', () => {
 		expect(out.json.code).toBe(0)
 		expect(out.json.total).toBe(0)
 		expect(out.json.data).toEqual([])
-		expect(calls.some(sql => sql.includes('fc_category_link'))).toBe(false)
+		expect(calls.some(sql => sql.includes('fc_game_category'))).toBe(false)
 	})
 
 	it('并行查询任一失败时仍走原错误响应，不返回半成品', async () => {
