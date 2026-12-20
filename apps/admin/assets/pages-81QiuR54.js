@@ -1,0 +1,1 @@
+import{E as e,Mi as t,Zi as n,fi as r,g as i,h as a,li as o,ta as s}from"./index-BAvJnd8N.js";var c={class:`_panel`},l=e({__name:`index`,setup(e){let l=$config.title;return i(),a(),(e,i)=>(t(),r(`section`,c,[o(`h1`,null,s(n(l)),1)]))}},[[`__scopeId`,`data-v-b9e8eadc`]]);export{l as default};

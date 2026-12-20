@@ -1,0 +1,1 @@
+import{Mi as e,ui as t}from"./index-BAvJnd8N.js";import n from"./demo_2-C0hoed_e.js";var r={__name:`demo_2_import`,setup(r){return(r,i)=>(e(),t(n,{h1:`demo_2_import`}))}};export{r as default};

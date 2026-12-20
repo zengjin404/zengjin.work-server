@@ -1,0 +1,1 @@
+import{Mi as e,fi as t,li as n,oi as r}from"./index-BAvJnd8N.js";var i=Object.assign({name:Math.random().toString(36).slice(2)},{__name:`level2page2`,setup(i){return(i,a)=>(e(),t(r,null,[a[0]||=n(`h1`,null,`level2page2.vue`,-1),a[1]||=n(`input`,null,null,-1)],64))}});export{i as default};

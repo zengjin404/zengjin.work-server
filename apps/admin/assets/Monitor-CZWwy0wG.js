@@ -1,0 +1,1 @@
+import{Mi as e,di as t,fi as n,ki as r,qi as i}from"./index-BAvJnd8N.js";var a={class:`Monitor`},o=[`src`],s={__name:`Monitor`,props:{url:{type:String,default:``}},setup(s){let c=s;return i(``),r(()=>{}),(r,i)=>(e(),n(`div`,a,[c.url?(e(),n(`iframe`,{key:0,src:`plugin/JnWebPlayer/play_url.html?url=${c.url}`},null,8,o)):t(`v-if`,!0)]))}};export{s as default};

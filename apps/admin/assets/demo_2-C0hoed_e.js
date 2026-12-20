@@ -1,0 +1,1 @@
+import{Mi as e,fi as t,li as n,ta as r}from"./index-BAvJnd8N.js";var i={__name:`demo_2`,props:[`h1`],setup(i){let a=i;return(i,o)=>(e(),t(`section`,null,[n(`h1`,null,r(a.h1||`demo_2`),1),o[0]||=n(`input`,null,null,-1)]))}};export{i as default};

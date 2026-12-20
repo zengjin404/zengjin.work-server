@@ -1,1 +1,0 @@
-import{E as e,ci as t,di as n,ji as r}from"./index-AXqm-byY.js";var i={};function a(e,i){return r(),n(`section`,null,[...i[0]||=[t(`h1`,null,`demo_4-2-2`,-1),t(`input`,null,null,-1)]])}var o=e(i,[[`render`,a]]);export{o as default};

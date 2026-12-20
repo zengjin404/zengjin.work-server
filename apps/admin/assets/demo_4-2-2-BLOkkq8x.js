@@ -1,0 +1,1 @@
+import{E as e,Mi as t,fi as n,li as r}from"./index-BAvJnd8N.js";var i={};function a(e,i){return t(),n(`section`,null,[...i[0]||=[r(`h1`,null,`demo_4-2-2`,-1),r(`input`,null,null,-1)]])}var o=e(i,[[`render`,a]]);export{o as default};

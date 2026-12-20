@@ -1,1 +1,0 @@
-import{E as e,ci as t,di as n,ji as r}from"./index-AXqm-byY.js";var i=e(Object.assign({name:Math.random().toString(36).slice(2)},{__name:`index`,setup(e){return(e,i)=>(r(),n(`section`,null,[...i[0]||=[t(`h1`,null,`系统状态`,-1)]]))}}),[[`__scopeId`,`data-v-55abc49b`]]);export{i as default};
