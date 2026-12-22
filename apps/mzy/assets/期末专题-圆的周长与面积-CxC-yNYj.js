@@ -555,7 +555,30 @@ var e=`<!DOCTYPE html>
 
     /* ==================== 打印导出 PDF 专属样式 ==================== */
     @media print {
-      @page { size: A4 portrait; margin: 12mm 10mm; }
+      @page {
+        size: A4 portrait;
+        margin: 14mm 10mm;
+        @top-left { content: none; }
+        @top-right { content: none; }
+        @top-center {
+          content: "期末专题 · 圆的周长与面积";
+          font-family: "Times New Roman", Georgia, "SimSun", "STSong", "Songti SC", "NSimSun", "Noto Serif CJK SC", "Source Han Serif SC", serif;
+          font-size: 8.5pt;
+          color: #94a3b8;
+          vertical-align: bottom;
+          padding-bottom: 3mm;
+        }
+        @bottom-left { content: none; }
+        @bottom-right { content: none; }
+        @bottom-center {
+          content: "第 " counter(page) " 页 / 共 " counter(pages) " 页";
+          font-family: "Times New Roman", Georgia, "SimSun", "STSong", "Songti SC", "NSimSun", "Noto Serif CJK SC", "Source Han Serif SC", serif;
+          font-size: 8.5pt;
+          color: #94a3b8;
+          vertical-align: top;
+          padding-top: 3mm;
+        }
+      }
       :root {
         --base-font-size: 15.5px !important;
         --answer-font-size: 14.5px !important;
