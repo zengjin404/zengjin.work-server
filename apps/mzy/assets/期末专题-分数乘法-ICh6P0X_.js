@@ -407,7 +407,7 @@ var e=`<!DOCTYPE html>
     .frac-eq .frac-den { min-width: 2.5em; padding: 2px 4px 0; }
     .frac-blank .frac-num { padding: 0 6px 2px; }
     .frac-blank .frac-den { padding: 2px 6px 0; }
-    .frac-blank .blank-line { min-width: 40px; border-bottom: none; padding: 0 4px; margin: 0; }
+    .frac-blank .blank-line { min-width: 32px; border-bottom: none; padding: 0 2px; margin: 0; }
     .frac, .frac-blank { break-inside: avoid; }
     .eq-op { font-weight: 800; font-size: 1.05em; }
 
@@ -551,59 +551,180 @@ var e=`<!DOCTYPE html>
     html[device="mob"] .line-blank { min-width: 170px; }
     html[device="mob"] .radar-svg { min-width: 0; width: 100%; height: auto; }
 
+    .print-work-space { display: none; }
+
     /* ==================== 打印导出 PDF 专属样式 ==================== */
     @media print {
       @page { size: A4 portrait; margin: 12mm 10mm; }
-      html, body { background-color: #ffffff !important; padding-bottom: 0 !important; font-size: 15.5px !important; line-height: 1.55 !important; overflow: visible !important; }
+      :root {
+        --base-font-size: 15.5px !important;
+        --answer-font-size: 14.5px !important;
+        --print-font-size: 15.5px;
+        --print-sub-font-size: 15px;
+        --print-ans-font-size: 14.5px;
+        --print-meta-font-size: 14px;
+        --print-h2-size: 22px;
+        --print-h3-size: 18px;
+        --print-tag-size: 13px;
+        --print-svg-label: 13px;
+        --print-svg-scale: 0.56;
+        --print-gap: 14px;
+        --print-q-pad: 12px;
+        --print-item-gap: 8px;
+        --print-sec-pad-y: 12px;
+        --print-sec-pad-x: 16px;
+        --print-blank-w: 64px;
+        --print-frac-blank-w: 24px;
+        --print-circle-size: 26px;
+        --print-numline-w: 165px;
+        --print-avatar-size: 40px;
+        --print-avatar-font: 22px;
+        --print-calc-space: 58px;
+        --print-work-md: 68px;
+        --print-work-lg: 96px;
+        --print-work-xl: 132px;
+      }
+      html[data-font-scale="sm"] {
+        --base-font-size: 14.5px !important;
+        --answer-font-size: 14px !important;
+        --print-font-size: 14.5px;
+        --print-sub-font-size: 14px;
+        --print-ans-font-size: 14px;
+        --print-meta-font-size: 13.5px;
+        --print-h2-size: 20.5px;
+        --print-h3-size: 17px;
+        --print-tag-size: 12.5px;
+        --print-svg-label: 12.5px;
+        --print-svg-scale: 0.52;
+        --print-gap: 12px;
+        --print-q-pad: 10px;
+        --print-item-gap: 6.5px;
+        --print-sec-pad-y: 10px;
+        --print-sec-pad-x: 14px;
+        --print-blank-w: 58px;
+        --print-frac-blank-w: 22px;
+        --print-circle-size: 24px;
+        --print-numline-w: 152px;
+        --print-avatar-size: 37px;
+        --print-avatar-font: 20px;
+        --print-calc-space: 52px;
+        --print-work-md: 60px;
+        --print-work-lg: 86px;
+        --print-work-xl: 120px;
+      }
+      html[data-font-scale="lg"] {
+        --base-font-size: 16.5px !important;
+        --answer-font-size: 15px !important;
+        --print-font-size: 16.5px;
+        --print-sub-font-size: 16px;
+        --print-ans-font-size: 15px;
+        --print-meta-font-size: 14.5px;
+        --print-h2-size: 23px;
+        --print-h3-size: 18.5px;
+        --print-tag-size: 13.5px;
+        --print-svg-label: 13.5px;
+        --print-svg-scale: 0.60;
+        --print-gap: 15px;
+        --print-q-pad: 13px;
+        --print-item-gap: 9px;
+        --print-sec-pad-y: 13px;
+        --print-sec-pad-x: 17px;
+        --print-blank-w: 66px;
+        --print-frac-blank-w: 25px;
+        --print-circle-size: 28px;
+        --print-numline-w: 178px;
+        --print-avatar-size: 42px;
+        --print-avatar-font: 23px;
+        --print-calc-space: 64px;
+        --print-work-md: 74px;
+        --print-work-lg: 104px;
+        --print-work-xl: 142px;
+      }
+      html, body { background-color: #ffffff !important; padding-bottom: 0 !important; font-family: "Times New Roman", Georgia, "SimSun", "STSong", "Songti SC", "NSimSun", "Noto Serif CJK SC", "Source Han Serif SC", serif !important; font-size: var(--print-font-size) !important; line-height: 1.55 !important; overflow: visible !important; }
       .sticky-header, .answer-toggle-btn, .btn-toggle, .no-print, .btn-row { display: none !important; }
-      .main-container { max-width: 100% !important; padding: 0 !important; gap: 14px !important; }
+      .main-container { display: block !important; max-width: 100% !important; padding: 0 !important; }
+      .main-container > * + * { margin-top: var(--print-gap) !important; }
       .paper-banner { padding: 12px 16px !important; border-width: 2px !important; box-shadow: none !important; break-inside: avoid; page-break-inside: avoid; }
-      .paper-banner h2 { font-size: 22px !important; }
-      .paper-meta { margin-top: 8px !important; padding: 6px 12px !important; font-size: 14px !important; gap: 16px !important; }
+      .paper-banner h2 { font-size: var(--print-h2-size) !important; }
+      .paper-meta { margin-top: 8px !important; padding: 6px 12px !important; font-size: var(--print-meta-font-size) !important; gap: 16px !important; }
       .section-card { border-width: 2px !important; box-shadow: none !important; border-radius: 14px !important; overflow: visible !important; }
       .section-header { padding: 8px 16px !important; border-radius: 11px 11px 0 0 !important; break-after: avoid; page-break-after: avoid; }
-      .section-header h3 { font-size: 18px !important; }
-      .section-tag { font-size: 13px !important; }
-      .section-body { padding: 12px 16px !important; }
-      .question-block, .question-item, .sub-card-emerald, .sub-card-rose, .sub-card-amber, .svg-card, .answer-box { break-inside: avoid !important; page-break-inside: avoid !important; }
-      .question-block.allow-break, .question-item.allow-break, .answer-box.allow-break { break-inside: auto !important; page-break-inside: auto !important; }
-      .answer-box.allow-break .ans-group { break-inside: avoid !important; page-break-inside: avoid !important; }
-      .question-block { padding-top: 12px !important; margin-top: 12px !important; gap: 8px !important; }
+      .section-header h3 { font-size: var(--print-h3-size) !important; }
+      .section-tag { font-size: var(--print-tag-size) !important; }
+      .section-body { padding: var(--print-sec-pad-y) var(--print-sec-pad-x) !important; }
+      /* 仅保护图片/图表/表格/多栏图组本身不被断裂，题干、小题、答案框允许自然分页，避免浪费半页纸 */
+      .question-block, .question-item, .sub-card-emerald, .sub-card-rose, .sub-card-amber, .answer-box { break-inside: auto !important; page-break-inside: auto !important; }
+      .svg-card, .center-box, .chart-scroll, .chart-wrap, .diagram-row, .fig-row, .op-layout, .op-flex-row, .svg-grid-4, .fig-grid-3, .sub-grid-2, .numline-grid, .speech-card, .data-table, .formula-box, .ans-group { break-inside: avoid !important; page-break-inside: avoid !important; }
+      .question-block { display: block !important; padding-top: var(--print-q-pad) !important; margin-top: var(--print-q-pad) !important; }
       .question-block:first-child { padding-top: 0 !important; margin-top: 0 !important; }
-      .question-text { font-size: 15.5px !important; line-height: 1.55 !important; }
-      .blank-line { min-width: 64px !important; border-bottom-width: 2px !important; }
+      .question-block > * + *, .question-item > * + * { margin-top: var(--print-item-gap) !important; }
+      .question-item { display: block !important; }
+      .sub-question-divider { padding-top: 10px !important; margin-top: 10px !important; }
+      .question-text, .sub-q-text, .desc-line, .sub-line, .ans-line { orphans: 2; widows: 2; }
+      .question-text, .sub-q-text, .desc-line, .sub-line, .frac-eq, .calc-expr, .compare-item, .calc-problem, .dialog-box { font-size: var(--print-font-size) !important; line-height: 1.55 !important; }
+      .speech-avatar { width: var(--print-avatar-size) !important; height: var(--print-avatar-size) !important; font-size: var(--print-avatar-font) !important; }
+      .blank-line { min-width: var(--print-blank-w) !important; border-bottom-width: 1px !important; }
+      .line-blank, .stem-underline { border-bottom-width: 1px !important; }
+      .frac-num { border-bottom-width: 1.2px !important; }
+      .frac-blank .blank-line { min-width: var(--print-frac-blank-w) !important; padding: 0 2px !important; border-bottom: none !important; }
       .calc-grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 10px 24px !important; padding-left: 1.5em !important; }
       .calc-grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; gap: 8px 16px !important; padding-left: 1em !important; }
       .calc-grid-4 { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; gap: 8px 12px !important; padding-left: 1.2em !important; }
-      .calc-cell { font-size: 15px !important; }
-      .options-grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; font-size: 15px !important; }
-      .options-grid-4 { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; font-size: 15px !important; }
-      .options-list-1 { font-size: 15px !important; gap: 6px !important; }
+      .calc-cell { font-size: var(--print-sub-font-size) !important; }
+      .options-grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; font-size: var(--print-sub-font-size) !important; }
+      .options-grid-4 { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; font-size: var(--print-sub-font-size) !important; }
+      .options-list-1 { font-size: var(--print-sub-font-size) !important; gap: 6px !important; }
       .svg-grid-4 { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; gap: 8px !important; }
       .fig-grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; gap: 8px !important; }
       .sub-grid-2, .speech-grid, .deal-box, .numline-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 10px 14px !important; }
-      .op-layout { grid-template-columns: 1.05fr 0.95fr !important; gap: 10px !important; }
+      .op-layout { grid-template-columns: 1.18fr 0.82fr !important; gap: 10px !important; }
       .ans-three-col { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; gap: 4px 10px !important; }
       .ans-two-col { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 4px 10px !important; }
       .op-flex-row { flex-direction: row !important; align-items: center !important; gap: 16px !important; }
       .frac-eq, .calc-expr { padding-left: 1.2em !important; }
       .frac, .frac-blank { break-inside: avoid !important; white-space: nowrap !important; }
-      .reading-box, .deal-box { font-size: 14px !important; padding: 8px 12px !important; }
+      .reading-box, .record-box, .deal-box { font-size: var(--print-meta-font-size) !important; padding: 8px 12px !important; }
       .compare-row { padding-left: 1.5em !important; gap: 8px 24px !important; }
-      .circle-svg { width: 28px !important; height: 28px !important; }
-      .numline-opt svg { width: 190px !important; }
-      .chart-scroll { overflow: visible !important; }
-      .chart-scroll svg { min-width: 0 !important; width: 100% !important; }
-      .chart-wrap { max-width: 520px !important; }
-      .chart-wrap svg { max-height: 235px !important; width: auto !important; max-width: 100% !important; margin: 0 auto !important; }
-      .ans-chart { max-width: 360px !important; max-height: 200px !important; }
-      .board-svg { width: 330px !important; height: auto !important; }
+      .circle-svg { width: var(--print-circle-size) !important; height: var(--print-circle-size) !important; }
+      .numline-opt svg { width: var(--print-numline-w) !important; }
+      .chart-scroll { overflow: visible !important; text-align: center !important; }
+      .chart-scroll .svg-card { width: auto !important; min-width: 0 !important; display: inline-flex !important; align-items: center !important; }
+      .chart-wrap { max-width: 100% !important; text-align: center !important; }
+      .chart-wrap svg { margin: 0 auto !important; }
+      .ans-chart { max-width: 310px !important; max-height: 175px !important; }
       .data-table { min-width: 0 !important; }
-      .data-table th, .data-table td { padding: 7px 6px !important; font-size: 14px !important; }
+      .data-table th, .data-table td { padding: 7px 6px !important; font-size: var(--print-meta-font-size) !important; }
       .svg-card { padding: 6px 10px !important; box-shadow: none !important; border-width: 1.5px !important; }
       .svg-card svg { max-width: 100% !important; height: auto !important; }
-      .svg-label { font-size: 13px !important; margin-top: 2px !important; }
-      .answer-box { font-size: 14.5px !important; line-height: 1.5 !important; padding: 10px 14px !important; border-left-width: 5px !important; }
+      /* 所有独立配图按统一倍率（--print-svg-scale，小/中/大字联动）等比缩放，嵌入式多栏配图不标记 data-print-scale 不受影响 */
+      svg[data-print-scale="1"] { width: calc(var(--svg-w) * var(--print-svg-scale)) !important; max-width: 100% !important; min-width: 0 !important; height: auto !important; }
+      .svg-label { font-size: var(--print-svg-label) !important; margin-top: 2px !important; }
+      .answer-box { font-size: var(--print-ans-font-size) !important; line-height: 1.5 !important; padding: 10px 14px !important; border-left-width: 5px !important; }
+      .fig-grid-3 .svg-card svg,
+      .svg-grid-4 .svg-card svg { max-width: 86% !important; margin: 0 auto !important; }
+      html[data-font-scale="sm"] .op-layout { grid-template-columns: 1.26fr 0.74fr !important; }
+      html[data-font-scale="lg"] .op-layout { grid-template-columns: 1.12fr 0.88fr !important; }
+      html[data-font-scale="sm"] .fig-grid-3 .svg-card svg,
+      html[data-font-scale="sm"] .svg-grid-4 .svg-card svg { max-width: 80% !important; margin: 0 auto !important; }
+      html[data-font-scale="lg"] .fig-grid-3 .svg-card svg,
+      html[data-font-scale="lg"] .svg-grid-4 .svg-card svg { max-width: 91% !important; margin: 0 auto !important; }
+      html[data-font-scale="sm"] .ans-chart { max-width: 285px !important; max-height: 160px !important; }
+      html[data-font-scale="lg"] .ans-chart { max-width: 330px !important; max-height: 185px !important; }
+      html[data-font-scale="sm"] .paper-banner { padding: 8px 12px !important; }
+      html[data-font-scale="sm"] .section-header { padding: 6px 12px !important; }
+      html[data-font-scale="sm"] .data-table th, html[data-font-scale="sm"] .data-table td { padding: 5px 5px !important; }
+      html[data-font-scale="sm"] .svg-card { padding: 4px 8px !important; }
+      html[data-font-scale="sm"] .answer-box { padding: 7px 11px !important; }
+      .answer-box.hidden + .print-work-space { display: block !important; }
+      .print-work-space.work-md { height: var(--print-work-md) !important; }
+      .print-work-space.work-lg { height: var(--print-work-lg) !important; }
+      .print-work-space.work-xl { height: var(--print-work-xl) !important; }
+      .question-item.has-calc-grid .sub-grid-2,
+      .question-item.has-calc-grid .calc-grid-2 { break-inside: auto !important; page-break-inside: auto !important; align-items: start !important; }
+      .question-item.has-calc-grid .calc-cell,
+      .question-item.has-calc-grid .calc-problem { break-inside: avoid !important; page-break-inside: avoid !important; }
+      .question-item.has-calc-grid:not(.ans-open) .calc-cell,
+      .question-item.has-calc-grid:not(.ans-open) .calc-problem { padding-bottom: var(--print-calc-space) !important; }
     }
   </style>
 </head>
@@ -1732,6 +1853,7 @@ var e=`<!DOCTYPE html>
       if (box) {
         if (nextShow) box.classList.remove('hidden');
         else box.classList.add('hidden');
+        syncItemAnsState(box);
       }
       if (fig) {
         if (nextShow) fig.classList.add('show-draw');
@@ -1772,6 +1894,7 @@ var e=`<!DOCTYPE html>
       }
       if (nextShow) box.classList.remove('hidden');
       else box.classList.add('hidden');
+      syncItemAnsState(box);
       btn.setAttribute('data-open', nextShow ? 'true' : 'false');
       btn.textContent = nextShow ? '隐藏答案' : '查看答案';
       syncGlobalButtonState();
@@ -1787,6 +1910,7 @@ var e=`<!DOCTYPE html>
       for (var i = 0; i < allBoxes.length; i++) {
         if (allShown) allBoxes[i].classList.remove('hidden');
         else allBoxes[i].classList.add('hidden');
+        syncItemAnsState(allBoxes[i]);
       }
       for (var j = 0; j < allBtns.length; j++) {
         allBtns[j].setAttribute('data-open', allShown ? 'true' : 'false');
@@ -1823,6 +1947,8 @@ var e=`<!DOCTYPE html>
     function setFontScale(px, activeBtn) {
       document.documentElement.style.setProperty('--base-font-size', px + 'px');
       document.documentElement.style.setProperty('--answer-font-size', px + 'px');
+      var mode = px <= 22 ? 'sm' : (px >= 29 ? 'lg' : 'md');
+      document.documentElement.setAttribute('data-font-scale', mode);
       var btns = document.querySelectorAll('.size-btn');
       for (var i = 0; i < btns.length; i++) btns[i].classList.remove('active');
       activeBtn.classList.add('active');
@@ -1875,6 +2001,74 @@ var e=`<!DOCTYPE html>
       if (y > 64) header.classList.add('compact');
       else if (y < 20) header.classList.remove('compact');
     }
+    function initPrintSvgScale() {
+      var svgs = document.querySelectorAll('.center-box .svg-card svg, .chart-scroll svg, .chart-wrap svg, .diagram-row .svg-card svg, .op-flex-row .svg-card svg, .ans-svg-wrap svg');
+      for (var i = 0; i < svgs.length; i++) {
+        var svg = svgs[i];
+        if (findAncestorByClass(svg, 'op-layout') || findAncestorByClass(svg, 'fig-grid-3') || findAncestorByClass(svg, 'svg-grid-4') || findAncestorByClass(svg, 'numline-opt')) continue;
+        var w = 0;
+        if (svg.style.width && svg.style.width.indexOf('px') !== -1) {
+          w = parseFloat(svg.style.width);
+        }
+        if (!w) {
+          var wAttr = svg.getAttribute('width');
+          if (wAttr && wAttr.indexOf('%') === -1) w = parseFloat(wAttr);
+        }
+        if (!w) {
+          var vb = svg.getAttribute('viewBox');
+          if (vb) {
+            var parts = vb.trim().split(/[\\s,]+/);
+            if (parts.length === 4) w = parseFloat(parts[2]);
+          }
+        }
+        if (w > 0) {
+          svg.style.setProperty('--svg-w', w + 'px');
+          svg.setAttribute('data-print-scale', '1');
+        }
+      }
+    }
+    function syncItemAnsState(box) {
+      var item = findAncestorByClass(box, 'question-item');
+      if (!item) return;
+      if (box.classList.contains('hidden')) item.classList.remove('ans-open');
+      else item.classList.add('ans-open');
+    }
+    function initPrintWorkSpace() {
+      var boxes = document.querySelectorAll('.answer-box');
+      for (var i = 0; i < boxes.length; i++) {
+        var box = boxes[i];
+        var item = findAncestorByClass(box, 'question-item');
+        if (!item) continue;
+        var textEl = item.querySelector('.question-text');
+        var qText = textEl ? (textEl.textContent || '') : '';
+        if (item.querySelector('.calc-grid-4, .calc-grid-3, .line-blank') || qText.indexOf('直接写出得数') !== -1) continue;
+        var hasCalcGrid = item.querySelector('.calc-grid-2 .calc-cell, .sub-grid-2 .calc-problem');
+        if (hasCalcGrid) {
+          item.classList.add('has-calc-grid');
+          continue;
+        }
+        var hasDrawBtn = item.querySelector('button[data-draw]');
+        var isDrawOnly = /(标出|画一画|补充完整|涂色表示|涂一涂)/.test(qText) && !/([？?]|多少|几|列式|计算|面积|周长|建议|理由|说明|为什么|合算|划算|正确|同意|赞同|评价|发现|规律|结论|关系)/.test(qText);
+        if (hasDrawBtn || isDrawOnly) continue;
+        if (box.nextElementSibling && box.nextElementSibling.classList && box.nextElementSibling.classList.contains('print-work-space')) continue;
+        var sec = findAncestorByClass(box, 'section-card');
+        var hdr = sec ? sec.querySelector('.section-header h3') : null;
+        var secTitle = hdr ? (hdr.textContent || '') : '';
+        var groupCount = box.querySelectorAll('.ans-group').length;
+        var cls = 'work-md';
+        if (secTitle.indexOf('解决问题') !== -1 || /(建议|理由|说明|为什么|合算|划算|评价)/.test(qText)) {
+          cls = groupCount >= 2 ? 'work-xl' : 'work-lg';
+        } else {
+          cls = groupCount >= 2 ? 'work-lg' : 'work-md';
+        }
+        var spacer = document.createElement('div');
+        spacer.className = 'print-work-space ' + cls;
+        spacer.setAttribute('aria-hidden', 'true');
+        if (box.parentNode) box.parentNode.insertBefore(spacer, box.nextSibling);
+      }
+    }
+    initPrintSvgScale();
+    initPrintWorkSpace();
     window.addEventListener('scroll', syncCompactHeader, { passive: true });
     window.onload = function () { syncCompactHeader(); };
   <\/script>
