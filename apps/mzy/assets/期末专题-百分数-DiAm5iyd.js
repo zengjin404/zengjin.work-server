@@ -3,7 +3,7 @@ var e=`<!DOCTYPE html>
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>期末专题 · 分数除法</title>
+  <title>期末专题 · 百分数</title>
   <style>
     :root {
       --base-font-size: 25px;
@@ -551,7 +551,7 @@ var e=`<!DOCTYPE html>
     html[device="mob"] .line-blank { min-width: 170px; }
     html[device="mob"] .radar-svg { min-width: 0; width: 100%; height: auto; }
 
-    .print-work-space { display: none; }
+    .print-work-space, .print-field { display: none; }
 
     /* ==================== 打印导出 PDF 专属样式 ==================== */
     @media print {
@@ -561,7 +561,7 @@ var e=`<!DOCTYPE html>
         @top-left { content: none; }
         @top-right { content: none; }
         @top-center {
-          content: "期末专题 · 分数除法";
+          content: "期末专题 · 百分数";
           font-family: "Times New Roman", Georgia, "SimSun", "STSong", "Songti SC", "NSimSun", "Noto Serif CJK SC", "Source Han Serif SC", serif;
           font-size: 8.5pt;
           color: #94a3b8;
@@ -591,10 +591,11 @@ var e=`<!DOCTYPE html>
         --print-tag-size: 13px;
         --print-svg-label: 13px;
         --print-svg-scale: 0.56;
-        --print-gap: 14px;
-        --print-q-pad: 12px;
-        --print-item-gap: 8px;
-        --print-sec-pad-y: 12px;
+        --print-gap: 12px;
+        --print-sec-gap: 20px;
+        --print-q-pad: 9px;
+        --print-item-gap: 7px;
+        --print-sec-pad-y: 8px;
         --print-sec-pad-x: 16px;
         --print-blank-w: 64px;
         --print-frac-blank-w: 24px;
@@ -619,10 +620,11 @@ var e=`<!DOCTYPE html>
         --print-tag-size: 12.5px;
         --print-svg-label: 12.5px;
         --print-svg-scale: 0.52;
-        --print-gap: 12px;
-        --print-q-pad: 10px;
-        --print-item-gap: 6.5px;
-        --print-sec-pad-y: 10px;
+        --print-gap: 10px;
+        --print-sec-gap: 16px;
+        --print-q-pad: 7px;
+        --print-item-gap: 5.5px;
+        --print-sec-pad-y: 6px;
         --print-sec-pad-x: 14px;
         --print-blank-w: 58px;
         --print-frac-blank-w: 22px;
@@ -647,10 +649,11 @@ var e=`<!DOCTYPE html>
         --print-tag-size: 13.5px;
         --print-svg-label: 13.5px;
         --print-svg-scale: 0.60;
-        --print-gap: 15px;
-        --print-q-pad: 13px;
-        --print-item-gap: 9px;
-        --print-sec-pad-y: 13px;
+        --print-gap: 14px;
+        --print-sec-gap: 24px;
+        --print-q-pad: 11px;
+        --print-item-gap: 8px;
+        --print-sec-pad-y: 10px;
         --print-sec-pad-x: 17px;
         --print-blank-w: 66px;
         --print-frac-blank-w: 25px;
@@ -667,28 +670,36 @@ var e=`<!DOCTYPE html>
       .sticky-header, .answer-toggle-btn, .btn-toggle, .no-print, .btn-row { display: none !important; }
       .main-container { display: block !important; max-width: 100% !important; padding: 0 !important; }
       .main-container > * + * { margin-top: var(--print-gap) !important; }
-      .paper-banner { padding: 12px 16px !important; border-width: 2px !important; box-shadow: none !important; break-inside: avoid; page-break-inside: avoid; }
-      .paper-banner h2 { font-size: var(--print-h2-size) !important; }
-      .paper-meta { margin-top: 8px !important; padding: 6px 12px !important; font-size: var(--print-meta-font-size) !important; gap: 16px !important; }
-      .section-card { border-width: 2px !important; box-shadow: none !important; border-radius: 14px !important; overflow: visible !important; }
-      .section-header { padding: 8px 16px !important; border-radius: 11px 11px 0 0 !important; break-after: avoid; page-break-after: avoid; }
-      .section-header h3 { font-size: var(--print-h3-size) !important; }
-      .section-tag { font-size: var(--print-tag-size) !important; }
-      .section-body { padding: var(--print-sec-pad-y) var(--print-sec-pad-x) !important; }
+      .paper-banner { padding: 2px 0 6px !important; border: none !important; border-radius: 0 !important; background: transparent !important; box-shadow: none !important; break-inside: avoid; page-break-inside: avoid; }
+      .print-head-bar { display: grid !important; grid-template-columns: 1fr auto 1fr !important; align-items: baseline !important; gap: 12px !important; width: 100% !important; }
+      .print-field { display: inline-flex !important; align-items: baseline !important; font-size: var(--print-meta-font-size) !important; font-weight: 600 !important; color: #0f172a !important; white-space: nowrap !important; }
+      .print-field-left { justify-self: start !important; }
+      .print-field-right { justify-self: end !important; }
+      .print-field-line { display: inline-block !important; width: 72px !important; border-bottom: 1px solid #334155 !important; margin-left: 2px !important; }
+      .print-field-right .print-field-line { width: 54px !important; }
+      .paper-banner h2 { font-size: var(--print-h2-size) !important; color: #0f172a !important; }
+      .paper-meta { display: none !important; }
+      .section-card { border: none !important; border-radius: 0 !important; box-shadow: none !important; background: transparent !important; overflow: visible !important; }
+      .paper-banner + .section-card { margin-top: 8px !important; }
+      .section-card + .section-card { margin-top: var(--print-sec-gap) !important; }
+      .section-header, .section-header.hdr-orange, .section-header.hdr-emerald, .section-header.hdr-purple, .section-header.hdr-rose, .section-header.hdr-amber { background: none !important; background-color: transparent !important; color: #0f172a !important; padding: 2px 0 4px !important; border-radius: 0 !important; border-bottom: 1px dashed #64748b !important; break-after: avoid; page-break-after: avoid; }
+      .section-header h3 { font-size: var(--print-h3-size) !important; color: #0f172a !important; line-height: 1.3 !important; }
+      .section-tag { font-size: var(--print-tag-size) !important; font-weight: 600 !important; color: #475569 !important; background: none !important; padding: 0 !important; border-radius: 0 !important; }
+      .section-body { padding: var(--print-sec-pad-y) 2px !important; }
       /* 仅保护图片/图表/表格/多栏图组本身不被断裂，题干、小题、答案框允许自然分页，避免浪费半页纸 */
       .question-block, .question-item, .sub-card-emerald, .sub-card-rose, .sub-card-amber, .answer-box { break-inside: auto !important; page-break-inside: auto !important; }
       .svg-card, .center-box, .chart-scroll, .chart-wrap, .diagram-row, .fig-row, .op-layout, .op-flex-row, .svg-grid-4, .fig-grid-3, .sub-grid-2, .numline-grid, .speech-card, .data-table, .formula-box, .ans-group { break-inside: avoid !important; page-break-inside: avoid !important; }
-      .question-block { display: block !important; padding-top: var(--print-q-pad) !important; margin-top: var(--print-q-pad) !important; }
-      .question-block:first-child { padding-top: 0 !important; margin-top: 0 !important; }
+      .question-block { display: block !important; border-top: none !important; padding-top: 0 !important; margin-top: var(--print-q-pad) !important; }
+      .question-block:first-child { margin-top: 0 !important; }
       .question-block > * + *, .question-item > * + * { margin-top: var(--print-item-gap) !important; }
       .question-item { display: block !important; }
-      .sub-question-divider { padding-top: 10px !important; margin-top: 10px !important; }
+      .sub-question-divider { border-top: none !important; padding-top: 0 !important; margin-top: var(--print-item-gap) !important; }
       .question-text, .sub-q-text, .desc-line, .sub-line, .ans-line { orphans: 2; widows: 2; }
       .question-text, .sub-q-text, .desc-line, .sub-line, .frac-eq, .calc-expr, .compare-item, .calc-problem, .dialog-box { font-size: var(--print-font-size) !important; line-height: 1.55 !important; }
       .speech-avatar { width: var(--print-avatar-size) !important; height: var(--print-avatar-size) !important; font-size: var(--print-avatar-font) !important; }
       .blank-line { min-width: var(--print-blank-w) !important; border-bottom-width: 1px !important; }
       .line-blank, .stem-underline { border-bottom-width: 1px !important; }
-      .frac-num { border-bottom-width: 1.2px !important; }
+      .frac-num, .frac-eq .frac-num { border-bottom-width: 1px !important; }
       .frac-blank .blank-line { min-width: var(--print-frac-blank-w) !important; padding: 0 2px !important; border-bottom: none !important; }
       .calc-grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 10px 24px !important; padding-left: 1.5em !important; }
       .calc-grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; gap: 8px 16px !important; padding-left: 1em !important; }
@@ -706,7 +717,8 @@ var e=`<!DOCTYPE html>
       .op-flex-row { flex-direction: row !important; align-items: center !important; gap: 16px !important; }
       .frac-eq, .calc-expr { padding-left: 1.2em !important; }
       .frac, .frac-blank { break-inside: avoid !important; white-space: nowrap !important; }
-      .reading-box, .record-box, .deal-box { font-size: var(--print-meta-font-size) !important; padding: 8px 12px !important; }
+      .reading-box, .record-box, .deal-box { font-size: var(--print-meta-font-size) !important; padding: 5px 10px !important; }
+      .formula-box, .dialog-box, .speech-card { padding: 5px 10px !important; }
       .compare-row { padding-left: 1.5em !important; gap: 8px 24px !important; }
       .circle-svg { width: var(--print-circle-size) !important; height: var(--print-circle-size) !important; }
       .numline-opt svg { width: var(--print-numline-w) !important; }
@@ -716,13 +728,19 @@ var e=`<!DOCTYPE html>
       .chart-wrap svg { margin: 0 auto !important; }
       .ans-chart { max-width: 310px !important; max-height: 175px !important; }
       .data-table { min-width: 0 !important; }
-      .data-table th, .data-table td { padding: 7px 6px !important; font-size: var(--print-meta-font-size) !important; }
-      .svg-card { padding: 6px 10px !important; box-shadow: none !important; border-width: 1.5px !important; }
+      .data-table th, .data-table td { padding: 4px 6px !important; font-size: var(--print-meta-font-size) !important; }
+      .data-table, .data-table th, .data-table td,
+      .reading-box, .record-box, .deal-box, .dialog-box, .formula-box,
+      .speech-card, .speech-avatar, .speech-bubble, .q-badge,
+      .sub-card-emerald, .sub-card-rose, .sub-card-amber { border-width: 1px !important; }
+      .svg-card, .op-layout .svg-card, .fig-grid-3 .svg-card, .chart-scroll .svg-card { border: none !important; border-radius: 0 !important; padding: 0 !important; margin: 0 !important; background: transparent !important; box-shadow: none !important; }
+      .diagram-row, .fig-row { gap: 10px 18px !important; }
+      .ans-svg-wrap { margin: 4px 0 6px 0 !important; }
       .svg-card svg { max-width: 100% !important; height: auto !important; }
       /* 所有独立配图按统一倍率（--print-svg-scale，小/中/大字联动）等比缩放，嵌入式多栏配图不标记 data-print-scale 不受影响 */
       svg[data-print-scale="1"] { width: calc(var(--svg-w) * var(--print-svg-scale)) !important; max-width: 100% !important; min-width: 0 !important; height: auto !important; }
       .svg-label { font-size: var(--print-svg-label) !important; margin-top: 2px !important; }
-      .answer-box { font-size: var(--print-ans-font-size) !important; line-height: 1.5 !important; padding: 10px 14px !important; border-left-width: 5px !important; }
+      .answer-box { font-size: var(--print-ans-font-size) !important; line-height: 1.5 !important; padding: 6px 10px !important; border-left-width: 1px !important; }
       .fig-grid-3 .svg-card svg,
       .svg-grid-4 .svg-card svg { max-width: 86% !important; margin: 0 auto !important; }
       html[data-font-scale="sm"] .op-layout { grid-template-columns: 1.26fr 0.74fr !important; }
@@ -733,11 +751,10 @@ var e=`<!DOCTYPE html>
       html[data-font-scale="lg"] .svg-grid-4 .svg-card svg { max-width: 91% !important; margin: 0 auto !important; }
       html[data-font-scale="sm"] .ans-chart { max-width: 285px !important; max-height: 160px !important; }
       html[data-font-scale="lg"] .ans-chart { max-width: 330px !important; max-height: 185px !important; }
-      html[data-font-scale="sm"] .paper-banner { padding: 8px 12px !important; }
-      html[data-font-scale="sm"] .section-header { padding: 6px 12px !important; }
-      html[data-font-scale="sm"] .data-table th, html[data-font-scale="sm"] .data-table td { padding: 5px 5px !important; }
-      html[data-font-scale="sm"] .svg-card { padding: 4px 8px !important; }
-      html[data-font-scale="sm"] .answer-box { padding: 7px 11px !important; }
+      html[data-font-scale="sm"] .paper-banner { padding: 0 0 4px !important; }
+      html[data-font-scale="sm"] .section-header { padding: 1px 0 3px !important; }
+      html[data-font-scale="sm"] .data-table th, html[data-font-scale="sm"] .data-table td { padding: 3px 5px !important; }
+      html[data-font-scale="sm"] .answer-box { padding: 5px 9px !important; }
       .answer-box.hidden + .print-work-space { display: block !important; }
       .print-work-space.work-md { height: var(--print-work-md) !important; }
       .print-work-space.work-lg { height: var(--print-work-lg) !important; }
@@ -748,6 +765,20 @@ var e=`<!DOCTYPE html>
       .question-item.has-calc-grid .calc-problem { break-inside: avoid !important; page-break-inside: avoid !important; }
       .question-item.has-calc-grid:not(.ans-open) .calc-cell,
       .question-item.has-calc-grid:not(.ans-open) .calc-problem { padding-bottom: var(--print-calc-space) !important; }
+      .question-item.print-fig-right { display: grid !important; grid-template-columns: minmax(0, 1fr) auto !important; column-gap: 16px !important; align-items: start !important; break-inside: avoid !important; page-break-inside: avoid !important; }
+      .question-item.print-fig-right > .question-text { grid-column: 1 !important; grid-row: 1 !important; margin-top: 0 !important; }
+      .question-item.print-fig-right > .center-box { grid-column: 2 !important; grid-row: 1 / span 2 !important; justify-content: flex-end !important; margin-top: 0 !important; }
+      .question-item.print-fig-right > .answer-box,
+      .question-item.print-fig-right > .print-work-space { grid-column: 1 !important; grid-row: 2 !important; }
+      .question-item.print-fig-right > .print-work-space.work-md { height: 52px !important; }
+      .question-item.print-fig-right > .print-work-space.work-lg { height: 64px !important; }
+      .question-item.print-fig-right > .print-work-space.work-xl { height: 92px !important; }
+      html[data-font-scale="sm"] .question-item.print-fig-right > .print-work-space.work-md { height: 44px !important; }
+      html[data-font-scale="sm"] .question-item.print-fig-right > .print-work-space.work-lg { height: 54px !important; }
+      html[data-font-scale="sm"] .question-item.print-fig-right > .print-work-space.work-xl { height: 78px !important; }
+      html[data-font-scale="lg"] .question-item.print-fig-right > .print-work-space.work-md { height: 60px !important; }
+      html[data-font-scale="lg"] .question-item.print-fig-right > .print-work-space.work-lg { height: 74px !important; }
+      html[data-font-scale="lg"] .question-item.print-fig-right > .print-work-space.work-xl { height: 104px !important; }
     }
   </style>
 </head>
@@ -755,9 +786,9 @@ var e=`<!DOCTYPE html>
   <header class="sticky-header no-print">
     <div class="header-inner">
       <div class="brand-group">
-        <span class="brand-badge" aria-hidden="true">🧩</span>
+        <span class="brand-badge" aria-hidden="true">📊</span>
         <div>
-          <h1 class="header-title">期末专题 · 分数除法</h1>
+          <h1 class="header-title">期末专题 · 百分数</h1>
           <p class="header-sub">六年级数学上册 · 期末专题汇编</p>
         </div>
       </div>
@@ -795,9 +826,13 @@ var e=`<!DOCTYPE html>
 
   <main class="main-container">
     <div class="paper-banner">
-      <h2>期末专题 · 分数除法</h2>
+      <div class="print-head-bar">
+        <span class="print-field print-field-left">姓名：<span class="print-field-line"></span></span>
+        <h2>期末专题 · 百分数</h2>
+        <span class="print-field print-field-right">分数：<span class="print-field-line"></span></span>
+      </div>
       <div class="paper-meta">
-        <span>填一填 10 题</span><span>选一选 7 题</span><span>判一判 1 题</span><span>算一算 7 题</span><span>操作与探究 2 题</span><span>解决问题 4 题</span>
+        <span>填一填 8 题</span><span>选一选 8 题</span><span>算一算 2 题</span><span>解决问题 10 题</span>
       </div>
     </div>
 
@@ -805,89 +840,54 @@ var e=`<!DOCTYPE html>
     <section class="section-card">
       <div class="section-header">
         <h3>一、填一填</h3>
-        <span class="section-tag">共 10 题</span>
+        <span class="section-tag">共 8 题</span>
       </div>
       <div class="section-body">
-        <!-- P10-S1-Q3 -->
+        <!-- P10-S1-Q5 -->
         <div class="question-block">
           <div class="question-item">
-            <div class="question-text">1. 某仓库有 <span class="frac"><span class="frac-num">9</span><span class="frac-den">10</span></span> 吨货物，每次运走这批货物的 <span class="frac"><span class="frac-num">1</span><span class="frac-den">10</span></span>，<span class="nowrap">（<span class="blank-line blank-sm" data-fill="10"></span>）</span>次可以运完。</div>
+            <div class="question-text">1. “六一”儿童节，妈妈给大头儿子选购礼物，儿童商场开展“六一特惠”活动，妈妈用八五折的价格为大头儿子购买了一台学习机，便宜了 300 元，这台学习机原价<span class="nowrap">（<span class="blank-line" data-fill="2000"></span>）</span>元。</div>
             <div class="btn-row">
               <button type="button" onclick="toggleInlineAnswer(this)" class="btn-toggle answer-toggle-btn" data-open="false">查看答案</button>
             </div>
           </div>
         </div>
 
-        <!-- P11-S2-Q3 -->
+        <!-- P10-S1-Q9 -->
         <div class="question-block">
           <div class="question-item">
-            <div class="question-text">2. 阅读信息，请你算一算，若亮亮在地球上能举起质量为 12 千克的物品，则他在火星上能举起<span class="nowrap">（<span class="blank-line blank-sm" data-fill="32"></span>）</span>千克的物品。</div>
-            <div class="reading-box">据研究，人在地球上能举起的质量约为在月球上的 <span class="frac"><span class="frac-num">1</span><span class="frac-den">6</span></span>，在火星上能举起的质量约为在月球上的 <span class="frac"><span class="frac-num">4</span><span class="frac-den">9</span></span>。</div>
+            <div class="question-text">2. 研究表明：儿童书包的负重最好不要超过体重的 15%。王晓的体重是 30 kg，书包重 5 kg，王晓的书包<span class="nowrap">（<span class="blank-line blank-sm" data-fill="超重"></span>）</span>。（填“超重”或“未超重”）</div>
             <div class="btn-row">
               <button type="button" onclick="toggleInlineAnswer(this)" class="btn-toggle answer-toggle-btn" data-open="false">查看答案</button>
             </div>
           </div>
         </div>
 
-        <!-- P11-S2-Q7 -->
+        <!-- P11-S2-Q5 -->
         <div class="question-block">
           <div class="question-item">
-            <div class="question-text">3. 填上“&gt;”“&lt;”或“=”。(A&gt;0)</div>
-            <div class="compare-row">
-              <div class="compare-item">101%×A
-                <svg class="circle-svg" viewBox="0 0 44 44" role="img" aria-label="比较大小第一空">
-                  <circle cx="22" cy="22" r="19" fill="#ffffff" stroke="#334155" stroke-width="2.5" />
-                  <text class="svg-ans hidden" x="22" y="31" text-anchor="middle" font-size="26" font-weight="800" fill="#dc2626">&gt;</text>
-                </svg>
-                A</div>
-              <div class="compare-item">A×<span class="frac"><span class="frac-num">14</span><span class="frac-den">15</span></span>
-                <svg class="circle-svg" viewBox="0 0 44 44" role="img" aria-label="比较大小第二空">
-                  <circle cx="22" cy="22" r="19" fill="#ffffff" stroke="#334155" stroke-width="2.5" />
-                  <text class="svg-ans hidden" x="22" y="31" text-anchor="middle" font-size="26" font-weight="800" fill="#dc2626">=</text>
-                </svg>
-                A÷<span class="frac"><span class="frac-num">15</span><span class="frac-den">14</span></span></div>
-            </div>
+            <div class="question-text">3. 某电影首映时共发放 300 张电影票，电影票序号从 001 到 300，观影后有一个抽奖环节。如果获奖者是“电影票序号后两位为 18 的观众”，那么观众中奖率为<span class="nowrap">（<span class="blank-line blank-sm" data-fill="1"></span>）</span>%。</div>
             <div class="btn-row">
               <button type="button" onclick="toggleInlineAnswer(this)" class="btn-toggle answer-toggle-btn" data-open="false">查看答案</button>
             </div>
           </div>
         </div>
 
-        <!-- P12-S2-Q5 -->
+        <!-- P12-S2-Q3 -->
         <div class="question-block">
           <div class="question-item">
-            <div class="question-text">4. 完成一项工程，甲单独做要用 12 小时，乙单独做要用 8 小时，甲、乙合作 3 小时可以完成这项工程的（<span class="blank-line" data-fill="62.5"></span>）%。</div>
+            <div class="question-text">4. 天天家上月收入 10000 元，把收入的 <span class="frac"><span class="frac-num">2</span><span class="frac-den">5</span></span> 存入银行，定期两年，年利率是 1.75%。天天家存入银行（<span class="blank-line" data-fill="4000"></span>）元，到期后，可以得到利息（<span class="blank-line" data-fill="140"></span>）元。</div>
             <div class="btn-row">
               <button type="button" onclick="toggleInlineAnswer(this)" class="btn-toggle answer-toggle-btn" data-open="false">查看答案</button>
             </div>
           </div>
         </div>
 
-        <!-- P12-S2-Q7 -->
-        <div class="question-block">
-          <div class="question-item">
-            <div class="question-text">5. 在一幅条形统计图中，用 3.5 厘米长的直条表示 21 人，用（<span class="blank-line" data-fill="7"></span>）厘米长的直条表示 42 人。</div>
-            <div class="btn-row">
-              <button type="button" onclick="toggleInlineAnswer(this)" class="btn-toggle answer-toggle-btn" data-open="false">查看答案</button>
-            </div>
-          </div>
-        </div>
-
-        <!-- P12-S2-Q10 -->
-        <div class="question-block">
-          <div class="question-item">
-            <div class="question-text">6. 2023 年 9 月，杭州亚运会举世瞩目，向世界展示了一个新时代蓬勃发展的中国。杭州亚运会共设置 481 个竞赛小项，比上届亚运会增加了 <span class="frac"><span class="frac-num">16</span><span class="frac-den">465</span></span>。上届亚运会共设置了（<span class="blank-line" data-fill="465"></span>）个竞赛小项。</div>
-            <div class="btn-row">
-              <button type="button" onclick="toggleInlineAnswer(this)" class="btn-toggle answer-toggle-btn" data-open="false">查看答案</button>
-            </div>
-          </div>
-        </div>
-
-        <!-- P13-S1-Q5 -->
+        <!-- P13-S1-Q4 -->
         <div class="question-block">
           <div class="question-item">
             <div class="question-text">
-              7. 小津用 1 根长 180 cm 的绸带做中国结，用去了 <span class="frac"><span class="frac-num">3</span><span class="frac-den">5</span></span>，用去了（<span class="blank-line" data-fill="108"></span>）cm。小欢用去了同样的长度，只用了自己绸带的 <span class="frac"><span class="frac-num">1</span><span class="frac-den">3</span></span>，小欢的绸带长（<span class="blank-line" data-fill="324"></span>）cm。
+              5. 某汽车销售公司，5 月份销售了 240 辆 A 型汽车，5 月份销售 A 型汽车的数量比 4 月份增加了 20%，预计 6 月份的销售量将比 5 月份的销售量增加 10%，则 6 月份销售量比 4 月份销售量增加（<span class="blank-line" data-fill="32"></span>）%。
             </div>
             <div class="btn-row">
               <button type="button" onclick="toggleInlineAnswer(this)" class="btn-toggle answer-toggle-btn" data-open="false">查看答案</button>
@@ -895,35 +895,11 @@ var e=`<!DOCTYPE html>
           </div>
         </div>
 
-        <!-- P14-S2-Q3 -->
-        <div class="question-block">
-          <div class="question-item">
-            <div class="question-text">8. 填上“&gt;”“&lt;”或“=”。</div>
-            <div class="compare-row">
-              <div class="compare-item"><span class="frac"><span class="frac-num">6</span><span class="frac-den">7</span></span> ÷ 18
-                <svg class="circle-svg" viewBox="0 0 44 44" role="img" aria-label="比较大小第一空">
-                  <circle cx="22" cy="22" r="19" fill="#ffffff" stroke="#334155" stroke-width="2.5" />
-                  <text class="svg-ans hidden" x="22" y="31" text-anchor="middle" font-size="26" font-weight="800" fill="#dc2626">&lt;</text>
-                </svg>
-                18 ÷ <span class="frac"><span class="frac-num">6</span><span class="frac-den">7</span></span></div>
-              <div class="compare-item">0.5 的倒数
-                <svg class="circle-svg" viewBox="0 0 44 44" role="img" aria-label="比较大小第二空">
-                  <circle cx="22" cy="22" r="19" fill="#ffffff" stroke="#334155" stroke-width="2.5" />
-                  <text class="svg-ans hidden" x="22" y="31" text-anchor="middle" font-size="26" font-weight="800" fill="#dc2626">&gt;</text>
-                </svg>
-                5 的倒数</div>
-            </div>
-            <div class="btn-row">
-              <button type="button" onclick="toggleInlineAnswer(this)" class="btn-toggle answer-toggle-btn" data-open="false">查看答案</button>
-            </div>
-          </div>
-        </div>
-
-        <!-- P15-S1-Q2 -->
+        <!-- P13-S1-Q7 -->
         <div class="question-block">
           <div class="question-item">
             <div class="question-text">
-              9. 参观结束后，两人走路去公交车站坐车。小明<span class="frac"><span class="frac-num">1</span><span class="frac-den">5</span></span>小时走了<span class="frac"><span class="frac-num">3</span><span class="frac-den">4</span></span>千米，平均每小时走<span class="nb">（<span class="blank-line" data-fill-html="<span class='frac'><span class='frac-num'>15</span><span class='frac-den'>4</span></span>"></span>）</span>千米，平均每千米用<span class="nb">（<span class="blank-line" data-fill-html="<span class='frac'><span class='frac-num'>4</span><span class='frac-den'>15</span></span>"></span>）</span>小时。
+              6. 一件衣服打八折出售，现价比原价降低了（<span class="blank-line" data-fill="20"></span>）%。如果这件衣服的现价比原价便宜了 14 元，那么这件衣服的原价是（<span class="blank-line" data-fill="70"></span>）元。
             </div>
             <div class="btn-row">
               <button type="button" onclick="toggleInlineAnswer(this)" class="btn-toggle answer-toggle-btn" data-open="false">查看答案</button>
@@ -931,11 +907,23 @@ var e=`<!DOCTYPE html>
           </div>
         </div>
 
-        <!-- P15-S1-Q3 -->
+        <!-- P13-S1-Q11 -->
         <div class="question-block">
           <div class="question-item">
             <div class="question-text">
-              10. 小明和小林带了 4 千克西瓜准备平均分给刚刚执勤回来的 9 名消防员叔叔吃，他们平均每人吃这些西瓜的<span class="frac frac-blank"><span class="frac-num">（<span class="blank-line" data-fill="1"></span>）</span><span class="frac-den">（<span class="blank-line" data-fill="9"></span>）</span></span>，每人吃<span class="frac frac-blank"><span class="frac-num">（<span class="blank-line" data-fill="4"></span>）</span><span class="frac-den">（<span class="blank-line" data-fill="9"></span>）</span></span>千克西瓜。
+              7. 在 <span class="frac"><span class="frac-num">3</span><span class="frac-den">5</span></span>、<span class="frac"><span class="frac-num">5</span><span class="frac-den">8</span></span>、0.605、65% 这四个数中，最大的数是（<span class="blank-line" data-fill="65%"></span>），最小的数是（<span class="blank-line" style="min-width:58px;padding:0 4px;" data-fill-html="<span class='frac'><span class='frac-num'>3</span><span class='frac-den'>5</span></span>"></span>）。
+            </div>
+            <div class="btn-row">
+              <button type="button" onclick="toggleInlineAnswer(this)" class="btn-toggle answer-toggle-btn" data-open="false">查看答案</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- P14-S2-Q6 -->
+        <div class="question-block">
+          <div class="question-item">
+            <div class="question-text">
+              8. 一个数的后面添上“%”后，所得的数比原数小 29.7，这个数原来是（<span class="blank-line blank-md" data-fill="30"></span>）。
             </div>
             <div class="btn-row">
               <button type="button" onclick="toggleInlineAnswer(this)" class="btn-toggle answer-toggle-btn" data-open="false">查看答案</button>
@@ -949,18 +937,18 @@ var e=`<!DOCTYPE html>
     <section class="section-card sec-orange">
       <div class="section-header hdr-orange">
         <h3>二、选一选</h3>
-        <span class="section-tag">共 7 题</span>
+        <span class="section-tag">共 8 题</span>
       </div>
       <div class="section-body">
-        <!-- P10-S2-Q3 -->
+        <!-- P10-S2-Q5 -->
         <div class="question-block">
           <div class="question-item">
-            <div class="question-text">1. 一个数（不为 0）除以 <span class="frac"><span class="frac-num">1</span><span class="frac-den">5</span></span>，相当于把这个数<span class="nowrap">（<span class="blank-line blank-sm" data-fill="B"></span>）</span>。</div>
+            <div class="question-text">1. 学校图书馆中，古典文学类图书有 930 本，<span style="display:inline-block;min-width:120px;border-bottom:3px solid #0284c7;">&nbsp;</span>，图书馆中有多少本戏剧文学类图书？列式计算：930 ÷ (1 + 20%)。应该选择的已知条件是<span class="nowrap">（<span class="blank-line blank-sm" data-fill="C"></span>）</span>。</div>
             <div class="options-grid-2">
-              <div>A. 缩小到原来的 <span class="frac"><span class="frac-num">1</span><span class="frac-den">5</span></span></div>
-              <div>B. 扩大到原来的 5 倍</div>
-              <div>C. 减少原来的 <span class="frac"><span class="frac-num">1</span><span class="frac-den">5</span></span></div>
-              <div>D. 增加原来的 <span class="frac"><span class="frac-num">1</span><span class="frac-den">5</span></span></div>
+              <div>A. 戏剧文学类比古典文学类多 20%</div>
+              <div>B. 古典文学类比戏剧文学类少 20%</div>
+              <div>C. 古典文学类比戏剧文学类多 20%</div>
+              <div>D. 戏剧文学类比古典文学类少 20%</div>
             </div>
             <div class="btn-row">
               <button type="button" onclick="toggleInlineAnswer(this)" class="btn-toggle answer-toggle-btn btn-orange" data-open="false">查看答案</button>
@@ -968,15 +956,121 @@ var e=`<!DOCTYPE html>
           </div>
         </div>
 
-        <!-- P11-S1-Q1 -->
+        <!-- P10-S2-Q10 -->
         <div class="question-block">
           <div class="question-item">
-            <div class="question-text">2. 下面描述中正确的是<span class="nowrap">（<span class="blank-line blank-sm" data-fill="B"></span>）</span>。</div>
+            <div class="question-text">2. 下图记录了 B 车超车的过程，图②中 B 车的速度可能是 A 车的<span class="nowrap">（<span class="blank-line blank-sm" data-fill="D"></span>）</span>。</div>
+            <div class="center-box">
+              <div class="svg-card">
+                <svg viewBox="0 0 680 212" width="660" role="img" aria-label="B车超越A车的三个过程图">
+                  <defs>
+                    <g id="p10_car-shape">
+                      <rect x="-13" y="0" width="26" height="44" rx="9" fill="#e2e8f0" stroke="#1e293b" stroke-width="2.2" />
+                      <path d="M -9 10 Q 0 4 9 10 L 8 15 Q 0 10 -8 15 Z" fill="#ffffff" stroke="#1e293b" stroke-width="1.2" />
+                      <path d="M -9 34 Q 0 40 9 34 L 8 29 Q 0 34 -8 29 Z" fill="#ffffff" stroke="#1e293b" stroke-width="1.2" />
+                      <line x1="-10" y1="22" x2="-13" y2="22" stroke="#1e293b" stroke-width="2" />
+                      <line x1="10" y1="22" x2="13" y2="22" stroke="#1e293b" stroke-width="2" />
+                    </g>
+                  </defs>
+
+                  <!-- 图① -->
+                  <g>
+                    <rect x="20" y="18" width="180" height="150" fill="#ffffff" stroke="#1e293b" stroke-width="2.6" />
+                    <rect x="22" y="20" width="32" height="146" fill="#cbd5e1" stroke="#1e293b" stroke-width="2" />
+                    <text x="38" y="58" text-anchor="middle" font-size="19" font-weight="700" fill="#0f172a">绿</text>
+                    <text x="38" y="86" text-anchor="middle" font-size="19" font-weight="700" fill="#0f172a">化</text>
+                    <text x="38" y="114" text-anchor="middle" font-size="19" font-weight="700" fill="#0f172a">带</text>
+                    <g stroke="#334155" stroke-width="2.2" stroke-dasharray="7 6">
+                      <line x1="96" y1="20" x2="96" y2="166" />
+                      <line x1="138" y1="20" x2="138" y2="166" />
+                      <line x1="178" y1="20" x2="178" y2="166" />
+                    </g>
+                    <use href="#p10_car-shape" transform="translate(117,30)" />
+                    <use href="#p10_car-shape" transform="translate(117,92)" />
+                    <text x="134" y="56" font-size="19" font-weight="800" fill="#0f172a" stroke="#ffffff" stroke-width="4" paint-order="stroke">A车</text>
+                    <text x="134" y="118" font-size="19" font-weight="800" fill="#0f172a" stroke="#ffffff" stroke-width="4" paint-order="stroke">B车</text>
+                    <text x="110" y="198" text-anchor="middle" font-size="26" font-weight="800" fill="#0f172a">①</text>
+                  </g>
+
+                  <!-- 图② -->
+                  <g>
+                    <rect x="250" y="18" width="180" height="150" fill="#ffffff" stroke="#1e293b" stroke-width="2.6" />
+                    <rect x="252" y="20" width="32" height="146" fill="#cbd5e1" stroke="#1e293b" stroke-width="2" />
+                    <text x="268" y="58" text-anchor="middle" font-size="19" font-weight="700" fill="#0f172a">绿</text>
+                    <text x="268" y="86" text-anchor="middle" font-size="19" font-weight="700" fill="#0f172a">化</text>
+                    <text x="268" y="114" text-anchor="middle" font-size="19" font-weight="700" fill="#0f172a">带</text>
+                    <g stroke="#334155" stroke-width="2.2" stroke-dasharray="7 6">
+                      <line x1="326" y1="20" x2="326" y2="166" />
+                      <line x1="368" y1="20" x2="368" y2="166" />
+                      <line x1="408" y1="20" x2="408" y2="166" />
+                    </g>
+                    <use href="#p10_car-shape" transform="translate(305,70)" />
+                    <use href="#p10_car-shape" transform="translate(347,58)" />
+                    <text x="364" y="84" font-size="19" font-weight="800" fill="#0f172a" stroke="#ffffff" stroke-width="4" paint-order="stroke">A车</text>
+                    <text x="288" y="146" font-size="19" font-weight="800" fill="#0f172a" stroke="#ffffff" stroke-width="4" paint-order="stroke">B车</text>
+                    <text x="340" y="198" text-anchor="middle" font-size="26" font-weight="800" fill="#0f172a">②</text>
+                  </g>
+
+                  <!-- 图③ -->
+                  <g>
+                    <rect x="480" y="18" width="180" height="150" fill="#ffffff" stroke="#1e293b" stroke-width="2.6" />
+                    <rect x="482" y="20" width="32" height="146" fill="#cbd5e1" stroke="#1e293b" stroke-width="2" />
+                    <text x="498" y="58" text-anchor="middle" font-size="19" font-weight="700" fill="#0f172a">绿</text>
+                    <text x="498" y="86" text-anchor="middle" font-size="19" font-weight="700" fill="#0f172a">化</text>
+                    <text x="498" y="114" text-anchor="middle" font-size="19" font-weight="700" fill="#0f172a">带</text>
+                    <g stroke="#334155" stroke-width="2.2" stroke-dasharray="7 6">
+                      <line x1="556" y1="20" x2="556" y2="166" />
+                      <line x1="598" y1="20" x2="598" y2="166" />
+                      <line x1="638" y1="20" x2="638" y2="166" />
+                    </g>
+                    <use href="#p10_car-shape" transform="translate(577,28)" />
+                    <use href="#p10_car-shape" transform="translate(577,88)" />
+                    <text x="594" y="54" font-size="19" font-weight="800" fill="#0f172a" stroke="#ffffff" stroke-width="4" paint-order="stroke">B车</text>
+                    <text x="594" y="114" font-size="19" font-weight="800" fill="#0f172a" stroke="#ffffff" stroke-width="4" paint-order="stroke">A车</text>
+                    <text x="570" y="198" text-anchor="middle" font-size="26" font-weight="800" fill="#0f172a">③</text>
+                  </g>
+                </svg>
+              </div>
+            </div>
+            <div class="options-grid-4">
+              <div>A. 10%</div>
+              <div>B. 91.7%</div>
+              <div>C. 100%</div>
+              <div>D. 120%</div>
+            </div>
+            <div class="btn-row">
+              <button type="button" onclick="toggleInlineAnswer(this)" class="btn-toggle answer-toggle-btn btn-orange" data-open="false">查看答案</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- P11-S1-Q7 -->
+        <div class="question-block">
+          <div class="question-item">
+            <div class="question-text">3. <span class="q-badge badge-orange">新考法 图形探究</span>如图所示是清远奥体中心体育馆平面图，总面积约为 14600 m²，算式 14600×(1−75%) 求的是<span class="nowrap">（<span class="blank-line blank-sm" data-fill="C"></span>）</span>。</div>
+            <!-- 第7题配图核对：体育馆由草坪和跑道组成，图中标注“草坪面积占75%”，则跑道占 1−75%=25%；14600×(1−75%) 求的是跑道的面积，对应选项 C。 -->
+            <div class="center-box">
+              <div class="svg-card">
+                <svg viewBox="0 0 530 165" width="530" role="img" aria-label="体育馆平面图：四条跑道，草坪面积占75%">
+                  <rect x="40" y="20" width="340" height="120" rx="60" fill="#e0f2fe" stroke="#1e293b" stroke-width="2.6" />
+                  <rect x="47" y="27" width="326" height="106" rx="53" fill="none" stroke="#1e293b" stroke-width="1.8" />
+                  <rect x="54" y="34" width="312" height="92" rx="46" fill="none" stroke="#1e293b" stroke-width="1.8" />
+                  <rect x="61" y="41" width="298" height="78" rx="39" fill="none" stroke="#1e293b" stroke-width="1.8" />
+                  <rect x="68" y="48" width="284" height="64" rx="32" fill="#dcfce7" stroke="#1e293b" stroke-width="2.4" />
+                  <line x1="320" y1="112" x2="500" y2="112" stroke="#1e293b" stroke-width="1.8" />
+                  <line x1="320" y1="119" x2="500" y2="119" stroke="#1e293b" stroke-width="1.8" />
+                  <line x1="320" y1="126" x2="500" y2="126" stroke="#1e293b" stroke-width="1.8" />
+                  <line x1="320" y1="133" x2="500" y2="133" stroke="#1e293b" stroke-width="1.8" />
+                  <line x1="320" y1="140" x2="500" y2="140" stroke="#1e293b" stroke-width="2.6" />
+                  <text x="210" y="88" text-anchor="middle" font-size="21">草坪面积占75%</text>
+                </svg>
+              </div>
+            </div>
             <div class="options-grid-2">
-              <div>A. 1 没有倒数</div>
-              <div>B. 5 的倒数是 <span class="frac"><span class="frac-num">1</span><span class="frac-den">5</span></span></div>
-              <div>C. <span class="frac"><span class="frac-num">4</span><span class="frac-den">9</span></span>和<span class="frac"><span class="frac-num">5</span><span class="frac-den">9</span></span>互为倒数</div>
-              <div>D. 0 的倒数是 0</div>
+              <div>A. 草坪的周长</div>
+              <div>B. 草坪的面积</div>
+              <div>C. 跑道的面积</div>
+              <div>D. 草坪比跑道多多少面积</div>
             </div>
             <div class="btn-row">
               <button type="button" onclick="toggleInlineAnswer(this)" class="btn-toggle answer-toggle-btn btn-orange" data-open="false">查看答案</button>
@@ -984,15 +1078,51 @@ var e=`<!DOCTYPE html>
           </div>
         </div>
 
-        <!-- P12-S1-Q4 -->
+        <!-- P12-S1-Q2 -->
         <div class="question-block">
           <div class="question-item">
-            <div class="question-text">3. 光明乳鸽是当地的一张名片，吸引了各地游客前来品尝。某乳鸽餐饮店六月营业额为 56000 元，<span class="stem-underline"></span>。五月营业额是多少元？横线上补充下面（<span class="blank-line" data-fill="A"></span>）条件可以用算式“56000 ÷（1 − <span class="frac"><span class="frac-num">1</span><span class="frac-den">9</span></span>）”来解答。</div>
+            <div class="question-text">4. 商场计划给一个玩具熊标卖价，如果标 156 元，那么可盈利 20%，如果要盈利 45%，那么这个玩具熊的卖价是（<span class="blank-line" data-fill="C"></span>）元。</div>
+            <div class="options-grid-4">
+              <div>A. 195</div>
+              <div>B. 226.2</div>
+              <div>C. 188.5</div>
+              <div>D. 257.4</div>
+            </div>
+            <div class="btn-row">
+              <button type="button" onclick="toggleInlineAnswer(this)" class="btn-toggle answer-toggle-btn btn-orange" data-open="false">查看答案</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- P13-S2-Q8 -->
+        <div class="question-block">
+          <div class="question-item">
+            <div class="question-text">
+              5. 某种蔬菜 10 月第二周比第一周涨价 5%，第三周比第二周涨价 6%，第三周比第一周涨价（<span class="blank-line" data-fill="C"></span>）。
+            </div>
+            <div class="options-grid-4">
+              <div>A. 11%</div>
+              <div>B. 30%</div>
+              <div>C. 11.3%</div>
+              <div>D. 16%</div>
+            </div>
+            <div class="btn-row">
+              <button type="button" onclick="toggleInlineAnswer(this)" class="btn-toggle answer-toggle-btn btn-orange" data-open="false">查看答案</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- P14-S1-Q4 -->
+        <div class="question-block">
+          <div class="question-item">
+            <div class="question-text">
+              6. 据某省统计局发布的数据，2024 年第四季度该省 GDP 总值约为 m 万亿元，2025 年第一季度比 2024 年第四季度降低 a%，2025 年第二季度比 2025 年第一季度增长 b%，则该省 2025 年上半年 GDP 总值可表示为（<span class="blank-line blank-sm" data-fill="D"></span>）。
+            </div>
             <div class="options-grid-2">
-              <div>A. 六月营业额比五月少 <span class="frac"><span class="frac-num">1</span><span class="frac-den">9</span></span></div>
-              <div>B. 六月营业额比五月多 <span class="frac"><span class="frac-num">1</span><span class="frac-den">9</span></span></div>
-              <div>C. 五月营业额比六月少 <span class="frac"><span class="frac-num">1</span><span class="frac-den">9</span></span></div>
-              <div>D. 五月营业额比六月多 <span class="frac"><span class="frac-num">1</span><span class="frac-den">9</span></span></div>
+              <div>A. (1 − a% + b%)m</div>
+              <div>B. (1 − a%)(1 + b%)m</div>
+              <div>C. (1 − a%)m + (1 + b%)m</div>
+              <div>D. (1 − a%)m + (1 − a%)(1 + b%)m</div>
             </div>
             <div class="btn-row">
               <button type="button" onclick="toggleInlineAnswer(this)" class="btn-toggle answer-toggle-btn btn-orange" data-open="false">查看答案</button>
@@ -1000,17 +1130,17 @@ var e=`<!DOCTYPE html>
           </div>
         </div>
 
-        <!-- P13-S2-Q1 -->
+        <!-- P14-S1-Q6 -->
         <div class="question-block">
           <div class="question-item">
             <div class="question-text">
-              4. 和 <span class="frac"><span class="frac-num">3</span><span class="frac-den">7</span></span> 互为倒数的数是（<span class="blank-line" data-fill="D"></span>）。
+              7. 对于“<span class="frac"><span class="frac-num">9</span><span class="frac-den">100</span></span>米”的理解，下面的说法中，（<span class="blank-line blank-sm" data-fill="D"></span>）是错误的。
             </div>
-            <div class="options-grid-4">
-              <div>A. <span class="frac"><span class="frac-num">1</span><span class="frac-den">7</span></span></div>
-              <div>B. <span class="frac"><span class="frac-num">3</span><span class="frac-den">7</span></span></div>
-              <div>C. 1</div>
-              <div>D. <span class="frac"><span class="frac-num">7</span><span class="frac-den">3</span></span></div>
+            <div class="options-grid-2">
+              <div>A. 等于 9 厘米</div>
+              <div>B. 相当于 1 米的 <span class="frac"><span class="frac-num">9</span><span class="frac-den">100</span></span></div>
+              <div>C. 相当于 1 米的 9%</div>
+              <div>D. 可以写成 9%米</div>
             </div>
             <div class="btn-row">
               <button type="button" onclick="toggleInlineAnswer(this)" class="btn-toggle answer-toggle-btn btn-orange" data-open="false">查看答案</button>
@@ -1018,53 +1148,17 @@ var e=`<!DOCTYPE html>
           </div>
         </div>
 
-        <!-- P13-S2-Q3 -->
+        <!-- P15-S2-Q1 -->
         <div class="question-block">
           <div class="question-item">
             <div class="question-text">
-              5. 如果 0 &lt; a &lt; b &lt; 1，那么下面算式中计算结果最大的是（<span class="blank-line" data-fill="D"></span>）。
+              8. 参观消防站这天，小林利用网络查询到早晨的气温是 15℃，中午的气温是 25℃，他想知道当天中午的气温比早晨的气温升高了百分之多少，下面列式正确的是<span class="nb">（<span class="blank-line" data-fill="B"></span>）</span>。
             </div>
-            <div class="options-grid-4">
-              <div>A. a ÷ b</div>
-              <div>B. b − a</div>
-              <div>C. a × b</div>
-              <div>D. b ÷ a</div>
-            </div>
-            <div class="btn-row">
-              <button type="button" onclick="toggleInlineAnswer(this)" class="btn-toggle answer-toggle-btn btn-orange" data-open="false">查看答案</button>
-            </div>
-          </div>
-        </div>
-
-        <!-- P13-S2-Q7 -->
-        <div class="question-block">
-          <div class="question-item">
-            <div class="question-text">
-              6. 师傅和徒弟共同生产一批零件，6 天可以完成任务。师傅先做 5 天后，有事出去了，然后由徒弟做了 3 天，完成了任务的 <span class="frac"><span class="frac-num">7</span><span class="frac-den">10</span></span>。如果师傅单独完成，那么需要（<span class="blank-line" data-fill="A"></span>）天。
-            </div>
-            <div class="options-grid-4">
-              <div>A. 10</div>
-              <div>B. 15</div>
-              <div>C. 20</div>
-              <div>D. 12</div>
-            </div>
-            <div class="btn-row">
-              <button type="button" onclick="toggleInlineAnswer(this)" class="btn-toggle answer-toggle-btn btn-orange" data-open="false">查看答案</button>
-            </div>
-          </div>
-        </div>
-
-        <!-- P14-S1-Q3 -->
-        <div class="question-block">
-          <div class="question-item">
-            <div class="question-text">
-              7. 王老师买桌椅，他带的钱只买桌子可以买 40 张，只买椅子可以买 60 把（钱均无剩余）。如果一张桌子和一把椅子为一套，那么他最多可以买（<span class="blank-line blank-sm" data-fill="B"></span>）套桌椅。
-            </div>
-            <div class="options-grid-4">
-              <div>A. 20</div>
-              <div>B. 24</div>
-              <div>C. 25</div>
-              <div>D. 30</div>
+            <div class="options-grid-2">
+              <div>A. 25 ÷ 15</div>
+              <div>B. (25 − 15) ÷ 15</div>
+              <div>C. (25 − 15) ÷ 25</div>
+              <div>D. 15 ÷ 25</div>
             </div>
             <div class="btn-row">
               <button type="button" onclick="toggleInlineAnswer(this)" class="btn-toggle answer-toggle-btn btn-orange" data-open="false">查看答案</button>
@@ -1074,534 +1168,650 @@ var e=`<!DOCTYPE html>
       </div>
     </section>
 
-    <!-- ==================== 三、判一判 ==================== -->
-    <section class="section-card sec-emerald">
-      <div class="section-header hdr-emerald">
-        <h3>三、判一判</h3>
-        <span class="section-tag">共 1 题</span>
-      </div>
-      <div class="section-body">
-        <!-- P13-S3-Q1 -->
-        <div class="question-block">
-          <div class="question-item">
-            <div class="question-text">
-              1. A × <span class="frac"><span class="frac-num">1</span><span class="frac-den">5</span></span> = B ÷ <span class="frac"><span class="frac-num">1</span><span class="frac-den">6</span></span>（A、B 均不为 0），则 A &lt; B。（<span class="blank-line" data-fill="×"></span>）
-            </div>
-            <div class="btn-row">
-              <button type="button" onclick="toggleInlineAnswer(this)" class="btn-toggle answer-toggle-btn btn-emerald" data-open="false">查看答案</button>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ==================== 四、算一算 ==================== -->
+    <!-- ==================== 三、算一算 ==================== -->
     <section class="section-card sec-purple">
       <div class="section-header hdr-purple">
-        <h3>四、算一算</h3>
-        <span class="section-tag">共 7 题</span>
-      </div>
-      <div class="section-body">
-        <!-- P10-S3-Q1#2 -->
-        <div class="question-block">
-          <div class="question-text">1. 看图列式计算。</div>
-          <div class="question-item">
-            <div class="center-box">
-              <div class="svg-card">
-                <svg viewBox="0 0 520 200" width="500" role="img" aria-label="线段图：总长的五分之三是60米">
-                  <!-- 总长括号：?米（5段） -->
-                  <path d="M 80 46 Q 80 36 92 36 L 268 36 Q 280 36 280 26 Q 280 36 292 36 L 468 36 Q 480 36 480 46" fill="none" stroke="#0f172a" stroke-width="2.8" stroke-linecap="round" />
-                  <text x="280" y="22" text-anchor="middle" font-size="24" font-weight="800" fill="#0f172a">?米</text>
-                  <!-- 60米括号（3段，在线上方） -->
-                  <path d="M 80 90 Q 80 81 90 81 L 190 81 Q 200 81 200 72 Q 200 81 210 81 L 310 81 Q 320 81 320 90" fill="none" stroke="#0f172a" stroke-width="2.8" stroke-linecap="round" />
-                  <text x="200" y="68" text-anchor="middle" font-size="24" font-weight="800" fill="#0f172a">60米</text>
-                  <!-- 线段：5等份 -->
-                  <line x1="80" y1="100" x2="480" y2="100" stroke="#0f172a" stroke-width="3.2" stroke-linecap="round" />
-                  <g stroke="#0f172a" stroke-width="2.8">
-                    <line x1="80" y1="92" x2="80" y2="108" />
-                    <line x1="160" y1="94" x2="160" y2="106" />
-                    <line x1="240" y1="94" x2="240" y2="106" />
-                    <line x1="320" y1="94" x2="320" y2="106" />
-                    <line x1="400" y1="94" x2="400" y2="106" />
-                    <line x1="480" y1="92" x2="480" y2="108" />
-                  </g>
-                  <!-- 3/5 括号（3段，在线下方） -->
-                  <path d="M 80 112 Q 80 121 90 121 L 190 121 Q 200 121 200 130 Q 200 121 210 121 L 310 121 Q 320 121 320 112" fill="none" stroke="#0f172a" stroke-width="2.8" stroke-linecap="round" />
-                  <!-- 竖式分数 3/5 -->
-                  <text x="200" y="158" text-anchor="middle" font-size="25" font-weight="800" fill="#0f172a">3</text>
-                  <line x1="183" y1="166" x2="217" y2="166" stroke="#0f172a" stroke-width="2.4" />
-                  <text x="200" y="192" text-anchor="middle" font-size="25" font-weight="800" fill="#0f172a">5</text>
-                </svg>
-              </div>
-            </div>
-            <div class="question-text">列式计算：<span class="blank-line blank-wide" data-fill-html="60 ÷ <span class='frac'><span class='frac-num'>3</span><span class='frac-den'>5</span></span> = 100（米）"></span>。</div>
-            <div class="btn-row">
-              <button type="button" onclick="toggleInlineAnswer(this)" class="btn-toggle answer-toggle-btn btn-purple" data-open="false">查看答案</button>
-            </div>
-          </div>
-        </div>
-
-        <!-- P11-S3-Q1 -->
-        <div class="question-block">
-          <div class="question-item">
-            <div class="question-text">2. 直接写出得数。</div>
-            <div class="calc-grid-2">
-              <div class="calc-cell"><span class="frac"><span class="frac-num">2</span><span class="frac-den">3</span></span> × 6 = <span class="blank-line blank-sm" data-fill="4"></span></div>
-              <div class="calc-cell">5 ÷ <span class="frac"><span class="frac-num">1</span><span class="frac-den">2</span></span> = <span class="blank-line blank-sm" data-fill="10"></span></div>
-              <div class="calc-cell"><span class="frac"><span class="frac-num">7</span><span class="frac-den">8</span></span> × <span class="frac"><span class="frac-num">2</span><span class="frac-den">7</span></span> = <span class="blank-line blank-sm" data-fill-html="<span class='frac'><span class='frac-num'>1</span><span class='frac-den'>4</span></span>"></span></div>
-              <div class="calc-cell">50% − 10% = <span class="blank-line blank-sm" data-fill="40%"></span></div>
-              <div class="calc-cell"><span class="frac"><span class="frac-num">5</span><span class="frac-den">6</span></span> ÷ <span class="frac"><span class="frac-num">6</span><span class="frac-den">5</span></span> = <span class="blank-line blank-sm" data-fill-html="<span class='frac'><span class='frac-num'>25</span><span class='frac-den'>36</span></span>"></span></div>
-              <div class="calc-cell">1.8 × <span class="frac"><span class="frac-num">4</span><span class="frac-den">9</span></span> = <span class="blank-line blank-sm" data-fill="0.8"></span></div>
-              <div class="calc-cell">0 ÷ <span class="frac"><span class="frac-num">17</span><span class="frac-den">21</span></span> = <span class="blank-line blank-sm" data-fill="0"></span></div>
-              <div class="calc-cell">25% + <span class="frac"><span class="frac-num">3</span><span class="frac-den">4</span></span> = <span class="blank-line blank-sm" data-fill="1"></span></div>
-            </div>
-            <div class="btn-row">
-              <button type="button" onclick="toggleInlineAnswer(this)" class="btn-toggle answer-toggle-btn btn-purple" data-open="false">查看答案</button>
-            </div>
-          </div>
-        </div>
-
-        <!-- P11-S3-Q2 -->
-        <div class="question-block">
-          <div class="question-item">
-            <div class="question-text">3. 计算下面各题，能简算的要简算。</div>
-            <div class="question-item">
-              <div class="question-text">4 ÷ (<span class="frac"><span class="frac-num">5</span><span class="frac-den">6</span></span> − <span class="frac"><span class="frac-num">1</span><span class="frac-den">4</span></span>) × <span class="frac"><span class="frac-num">7</span><span class="frac-den">24</span></span></div>
-              <div class="btn-row">
-                <button type="button" onclick="toggleBoxAnswer('p11_ans3-2-1', this)" class="btn-toggle answer-toggle-btn btn-purple" data-open="false">查看答案</button>
-              </div>
-              <div id="p11_ans3-2-1" class="answer-box hidden box-purple">
-                <div class="ans-line">4 ÷ (<span class="frac"><span class="frac-num">5</span><span class="frac-den">6</span></span> − <span class="frac"><span class="frac-num">1</span><span class="frac-den">4</span></span>) × <span class="frac"><span class="frac-num">7</span><span class="frac-den">24</span></span></div>
-                <div class="ans-line ans-eq">= 4 ÷ (<span class="frac"><span class="frac-num">10</span><span class="frac-den">12</span></span> − <span class="frac"><span class="frac-num">3</span><span class="frac-den">12</span></span>) × <span class="frac"><span class="frac-num">7</span><span class="frac-den">24</span></span></div>
-                <div class="ans-line ans-eq">= 4 ÷ <span class="frac"><span class="frac-num">7</span><span class="frac-den">12</span></span> × <span class="frac"><span class="frac-num">7</span><span class="frac-den">24</span></span></div>
-                <div class="ans-line ans-eq">= 4 × <span class="frac"><span class="frac-num">12</span><span class="frac-den">7</span></span> × <span class="frac"><span class="frac-num">7</span><span class="frac-den">24</span></span></div>
-                <div class="ans-line ans-eq">= 2</div>
-              </div>
-            </div>
-            <div class="question-item sub-question-divider">
-              <div class="question-text"><span class="frac"><span class="frac-num">3</span><span class="frac-den">5</span></span> + <span class="frac"><span class="frac-num">7</span><span class="frac-den">8</span></span> ÷ <span class="frac"><span class="frac-num">4</span><span class="frac-den">5</span></span> + <span class="frac"><span class="frac-num">29</span><span class="frac-den">32</span></span></div>
-              <div class="btn-row">
-                <button type="button" onclick="toggleBoxAnswer('p11_ans3-2-2', this)" class="btn-toggle answer-toggle-btn btn-purple" data-open="false">查看答案</button>
-              </div>
-              <div id="p11_ans3-2-2" class="answer-box hidden box-purple">
-                <div class="ans-line"><span class="frac"><span class="frac-num">3</span><span class="frac-den">5</span></span> + <span class="frac"><span class="frac-num">7</span><span class="frac-den">8</span></span> ÷ <span class="frac"><span class="frac-num">4</span><span class="frac-den">5</span></span> + <span class="frac"><span class="frac-num">29</span><span class="frac-den">32</span></span></div>
-                <div class="ans-line ans-eq">= <span class="frac"><span class="frac-num">3</span><span class="frac-den">5</span></span> + <span class="frac"><span class="frac-num">7</span><span class="frac-den">8</span></span> × <span class="frac"><span class="frac-num">5</span><span class="frac-den">4</span></span> + <span class="frac"><span class="frac-num">29</span><span class="frac-den">32</span></span></div>
-                <div class="ans-line ans-eq">= <span class="frac"><span class="frac-num">3</span><span class="frac-den">5</span></span> + <span class="frac"><span class="frac-num">35</span><span class="frac-den">32</span></span> + <span class="frac"><span class="frac-num">29</span><span class="frac-den">32</span></span></div>
-                <div class="ans-line ans-eq">= <span class="frac"><span class="frac-num">3</span><span class="frac-den">5</span></span> + 2</div>
-                <div class="ans-line ans-eq">= 2 <span class="frac"><span class="frac-num">3</span><span class="frac-den">5</span></span></div>
-              </div>
-            </div>
-            <div class="question-item sub-question-divider">
-              <div class="question-text"><span class="frac"><span class="frac-num">4</span><span class="frac-den">5</span></span> ÷ [(<span class="frac"><span class="frac-num">2</span><span class="frac-den">5</span></span> + <span class="frac"><span class="frac-num">1</span><span class="frac-den">2</span></span>) × 4]</div>
-              <div class="btn-row">
-                <button type="button" onclick="toggleBoxAnswer('p11_ans3-2-3', this)" class="btn-toggle answer-toggle-btn btn-purple" data-open="false">查看答案</button>
-              </div>
-              <div id="p11_ans3-2-3" class="answer-box hidden box-purple">
-                <div class="ans-line"><span class="frac"><span class="frac-num">4</span><span class="frac-den">5</span></span> ÷ [(<span class="frac"><span class="frac-num">2</span><span class="frac-den">5</span></span> + <span class="frac"><span class="frac-num">1</span><span class="frac-den">2</span></span>) × 4]</div>
-                <div class="ans-line ans-eq">= <span class="frac"><span class="frac-num">4</span><span class="frac-den">5</span></span> ÷ [(<span class="frac"><span class="frac-num">4</span><span class="frac-den">10</span></span> + <span class="frac"><span class="frac-num">5</span><span class="frac-den">10</span></span>) × 4]</div>
-                <div class="ans-line ans-eq">= <span class="frac"><span class="frac-num">4</span><span class="frac-den">5</span></span> ÷ [<span class="frac"><span class="frac-num">9</span><span class="frac-den">10</span></span> × 4]</div>
-                <div class="ans-line ans-eq">= <span class="frac"><span class="frac-num">4</span><span class="frac-den">5</span></span> ÷ <span class="frac"><span class="frac-num">18</span><span class="frac-den">5</span></span></div>
-                <div class="ans-line ans-eq">= <span class="frac"><span class="frac-num">4</span><span class="frac-den">5</span></span> × <span class="frac"><span class="frac-num">5</span><span class="frac-den">18</span></span></div>
-                <div class="ans-line ans-eq">= <span class="frac"><span class="frac-num">2</span><span class="frac-den">9</span></span></div>
-              </div>
-            </div>
-            <div class="question-item sub-question-divider">
-              <div class="question-text">25% × <span class="frac"><span class="frac-num">3</span><span class="frac-den">8</span></span> + <span class="frac"><span class="frac-num">5</span><span class="frac-den">8</span></span> × 25%</div>
-              <div class="btn-row">
-                <button type="button" onclick="toggleBoxAnswer('p11_ans3-2-4', this)" class="btn-toggle answer-toggle-btn btn-purple" data-open="false">查看答案</button>
-              </div>
-              <div id="p11_ans3-2-4" class="answer-box hidden box-purple">
-                <div class="ans-line">25% × <span class="frac"><span class="frac-num">3</span><span class="frac-den">8</span></span> + <span class="frac"><span class="frac-num">5</span><span class="frac-den">8</span></span> × 25%</div>
-                <div class="ans-line ans-eq">= 25% × (<span class="frac"><span class="frac-num">3</span><span class="frac-den">8</span></span> + <span class="frac"><span class="frac-num">5</span><span class="frac-den">8</span></span>)</div>
-                <div class="ans-line ans-eq">= 25% × 1</div>
-                <div class="ans-line ans-eq">= <span class="frac"><span class="frac-num">1</span><span class="frac-den">4</span></span></div>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- P12-S4-Q1 -->
-        <div class="question-block">
-          <div class="question-item">
-            <div class="question-text">4. 直接写出得数。</div>
-            <div class="calc-grid-3">
-              <div class="calc-cell"><span class="frac"><span class="frac-num">2</span><span class="frac-den">5</span></span> ÷ <span class="frac"><span class="frac-num">1</span><span class="frac-den">3</span></span> =</div>
-              <div class="calc-cell">40% × 70 =</div>
-              <div class="calc-cell"><span class="frac"><span class="frac-num">7</span><span class="frac-den">8</span></span> × <span class="frac"><span class="frac-num">16</span><span class="frac-den">21</span></span> =</div>
-              <div class="calc-cell">8 ÷ 25 =</div>
-              <div class="calc-cell">0.5² =</div>
-              <div class="calc-cell">7.8 × <span class="frac"><span class="frac-num">5</span><span class="frac-den">13</span></span> =</div>
-              <div class="calc-cell">84 − 14 × <span class="frac"><span class="frac-num">3</span><span class="frac-den">7</span></span> =</div>
-              <div class="calc-cell">1.25 × <span class="frac"><span class="frac-num">1</span><span class="frac-den">2</span></span> × 80 =</div>
-              <div class="calc-cell"><span class="frac"><span class="frac-num">2</span><span class="frac-den">3</span></span> × <span class="frac"><span class="frac-num">4</span><span class="frac-den">7</span></span> ÷ <span class="frac"><span class="frac-num">2</span><span class="frac-den">3</span></span> × <span class="frac"><span class="frac-num">4</span><span class="frac-den">7</span></span> =</div>
-            </div>
-            <div class="btn-row">
-              <button type="button" onclick="toggleBoxAnswer('p12_ans-4-1', this)" class="btn-toggle answer-toggle-btn btn-purple" data-open="false">查看答案</button>
-            </div>
-            <div id="p12_ans-4-1" class="answer-box hidden box-purple">
-              <div class="ans-three-col">
-                <div class="ans-line"><span class="frac"><span class="frac-num">2</span><span class="frac-den">5</span></span> ÷ <span class="frac"><span class="frac-num">1</span><span class="frac-den">3</span></span> = <span class="frac"><span class="frac-num">6</span><span class="frac-den">5</span></span></div>
-                <div class="ans-line">40% × 70 = 28</div>
-                <div class="ans-line"><span class="frac"><span class="frac-num">7</span><span class="frac-den">8</span></span> × <span class="frac"><span class="frac-num">16</span><span class="frac-den">21</span></span> = <span class="frac"><span class="frac-num">2</span><span class="frac-den">3</span></span></div>
-                <div class="ans-line">8 ÷ 25 = 0.32（<span class="frac"><span class="frac-num">8</span><span class="frac-den">25</span></span>）</div>
-                <div class="ans-line">0.5² = 0.25</div>
-                <div class="ans-line">7.8 × <span class="frac"><span class="frac-num">5</span><span class="frac-den">13</span></span> = 3</div>
-                <div class="ans-line">84 − 14 × <span class="frac"><span class="frac-num">3</span><span class="frac-den">7</span></span> = 78</div>
-                <div class="ans-line">1.25 × <span class="frac"><span class="frac-num">1</span><span class="frac-den">2</span></span> × 80 = 50</div>
-                <div class="ans-line"><span class="frac"><span class="frac-num">2</span><span class="frac-den">3</span></span> × <span class="frac"><span class="frac-num">4</span><span class="frac-den">7</span></span> ÷ <span class="frac"><span class="frac-num">2</span><span class="frac-den">3</span></span> × <span class="frac"><span class="frac-num">4</span><span class="frac-den">7</span></span> = <span class="frac"><span class="frac-num">16</span><span class="frac-den">49</span></span></div>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- P13-S4-Q1 -->
-        <div class="question-block">
-          <div class="question-item">
-            <div class="question-text">5. 直接写出得数。</div>
-            <div class="calc-grid-2">
-              <div class="calc-cell">42 × <span class="frac"><span class="frac-num">6</span><span class="frac-den">7</span></span></div>
-              <div class="calc-cell"><span class="frac"><span class="frac-num">8</span><span class="frac-den">9</span></span> ÷ 2</div>
-              <div class="calc-cell">2.4 × <span class="frac"><span class="frac-num">5</span><span class="frac-den">6</span></span></div>
-              <div class="calc-cell">15 ÷ <span class="frac"><span class="frac-num">3</span><span class="frac-den">5</span></span></div>
-              <div class="calc-cell"><span class="frac"><span class="frac-num">11</span><span class="frac-den">12</span></span> × <span class="frac"><span class="frac-num">4</span><span class="frac-den">33</span></span></div>
-              <div class="calc-cell"><span class="frac"><span class="frac-num">3</span><span class="frac-den">10</span></span> ÷ <span class="frac"><span class="frac-num">9</span><span class="frac-den">25</span></span></div>
-              <div class="calc-cell">3.14 × 3²</div>
-              <div class="calc-cell"><span class="frac"><span class="frac-num">4</span><span class="frac-den">9</span></span> ÷ <span class="frac"><span class="frac-num">3</span><span class="frac-den">2</span></span></div>
-              <div class="calc-cell"><span class="frac"><span class="frac-num">5</span><span class="frac-den">7</span></span> × <span class="frac"><span class="frac-num">9</span><span class="frac-den">8</span></span> − <span class="frac"><span class="frac-num">5</span><span class="frac-den">7</span></span> × <span class="frac"><span class="frac-num">1</span><span class="frac-den">8</span></span></div>
-              <div class="calc-cell"><span class="frac"><span class="frac-num">4</span><span class="frac-den">9</span></span> × <span class="frac"><span class="frac-num">2</span><span class="frac-den">5</span></span> ÷ <span class="frac"><span class="frac-num">4</span><span class="frac-den">9</span></span> × <span class="frac"><span class="frac-num">2</span><span class="frac-den">5</span></span></div>
-            </div>
-            <div class="btn-row">
-              <button type="button" onclick="toggleBoxAnswer('p13_ans-c0', this)" class="btn-toggle answer-toggle-btn btn-purple" data-open="false">查看答案</button>
-            </div>
-            <div id="p13_ans-c0" class="answer-box hidden box-purple">
-              <div class="ans-line">42 × <span class="frac"><span class="frac-num">6</span><span class="frac-den">7</span></span> = 36</div>
-              <div class="ans-line"><span class="frac"><span class="frac-num">8</span><span class="frac-den">9</span></span> ÷ 2 = <span class="frac"><span class="frac-num">4</span><span class="frac-den">9</span></span></div>
-              <div class="ans-line">2.4 × <span class="frac"><span class="frac-num">5</span><span class="frac-den">6</span></span> = 2</div>
-              <div class="ans-line">15 ÷ <span class="frac"><span class="frac-num">3</span><span class="frac-den">5</span></span> = 25</div>
-              <div class="ans-line"><span class="frac"><span class="frac-num">11</span><span class="frac-den">12</span></span> × <span class="frac"><span class="frac-num">4</span><span class="frac-den">33</span></span> = <span class="frac"><span class="frac-num">1</span><span class="frac-den">9</span></span></div>
-              <div class="ans-line"><span class="frac"><span class="frac-num">3</span><span class="frac-den">10</span></span> ÷ <span class="frac"><span class="frac-num">9</span><span class="frac-den">25</span></span> = <span class="frac"><span class="frac-num">5</span><span class="frac-den">6</span></span></div>
-              <div class="ans-line">3.14 × 3² = 28.26</div>
-              <div class="ans-line"><span class="frac"><span class="frac-num">4</span><span class="frac-den">9</span></span> ÷ <span class="frac"><span class="frac-num">3</span><span class="frac-den">2</span></span> = <span class="frac"><span class="frac-num">8</span><span class="frac-den">27</span></span></div>
-              <div class="ans-line"><span class="frac"><span class="frac-num">5</span><span class="frac-den">7</span></span> × <span class="frac"><span class="frac-num">9</span><span class="frac-den">8</span></span> − <span class="frac"><span class="frac-num">5</span><span class="frac-den">7</span></span> × <span class="frac"><span class="frac-num">1</span><span class="frac-den">8</span></span> = <span class="frac"><span class="frac-num">5</span><span class="frac-den">7</span></span></div>
-              <div class="ans-line"><span class="frac"><span class="frac-num">4</span><span class="frac-den">9</span></span> × <span class="frac"><span class="frac-num">2</span><span class="frac-den">5</span></span> ÷ <span class="frac"><span class="frac-num">4</span><span class="frac-den">9</span></span> × <span class="frac"><span class="frac-num">2</span><span class="frac-den">5</span></span> = <span class="frac"><span class="frac-num">4</span><span class="frac-den">25</span></span></div>
-            </div>
-          </div>
-        </div>
-
-        <!-- P13-S4-Q2 -->
-        <div class="question-block">
-          <div class="question-item">
-            <div class="question-text">6. 计算下面各题，能简算的要简算。</div>
-          </div>
-
-          <div class="question-item">
-            <div class="question-text">（1）<span class="frac"><span class="frac-num">3</span><span class="frac-den">8</span></span> × <span class="frac"><span class="frac-num">1</span><span class="frac-den">9</span></span> ÷ <span class="frac"><span class="frac-num">5</span><span class="frac-den">12</span></span></div>
-            <div class="btn-row">
-              <button type="button" onclick="toggleBoxAnswer('p13_ans-c1', this)" class="btn-toggle answer-toggle-btn btn-purple" data-open="false">查看答案</button>
-            </div>
-            <div id="p13_ans-c1" class="answer-box hidden box-purple">
-              <div class="ans-line"><span class="frac"><span class="frac-num">3</span><span class="frac-den">8</span></span> × <span class="frac"><span class="frac-num">1</span><span class="frac-den">9</span></span> ÷ <span class="frac"><span class="frac-num">5</span><span class="frac-den">12</span></span></div>
-              <div class="ans-line">= <span class="frac"><span class="frac-num">3</span><span class="frac-den">8</span></span> × <span class="frac"><span class="frac-num">1</span><span class="frac-den">9</span></span> × <span class="frac"><span class="frac-num">12</span><span class="frac-den">5</span></span></div>
-              <div class="ans-line">= <span class="frac"><span class="frac-num">1</span><span class="frac-den">10</span></span></div>
-            </div>
-          </div>
-
-          <div class="question-item sub-question-divider">
-            <div class="question-text">（2）<span class="frac"><span class="frac-num">7</span><span class="frac-den">15</span></span> ÷ <span class="frac"><span class="frac-num">8</span><span class="frac-den">5</span></span> + <span class="frac"><span class="frac-num">5</span><span class="frac-den">12</span></span></div>
-            <div class="btn-row">
-              <button type="button" onclick="toggleBoxAnswer('p13_ans-c2', this)" class="btn-toggle answer-toggle-btn btn-purple" data-open="false">查看答案</button>
-            </div>
-            <div id="p13_ans-c2" class="answer-box hidden box-purple">
-              <div class="ans-line"><span class="frac"><span class="frac-num">7</span><span class="frac-den">15</span></span> ÷ <span class="frac"><span class="frac-num">8</span><span class="frac-den">5</span></span> + <span class="frac"><span class="frac-num">5</span><span class="frac-den">12</span></span></div>
-              <div class="ans-line">= <span class="frac"><span class="frac-num">7</span><span class="frac-den">15</span></span> × <span class="frac"><span class="frac-num">5</span><span class="frac-den">8</span></span> + <span class="frac"><span class="frac-num">5</span><span class="frac-den">12</span></span></div>
-              <div class="ans-line">= <span class="frac"><span class="frac-num">7</span><span class="frac-den">24</span></span> + <span class="frac"><span class="frac-num">10</span><span class="frac-den">24</span></span></div>
-              <div class="ans-line">= <span class="frac"><span class="frac-num">17</span><span class="frac-den">24</span></span></div>
-            </div>
-          </div>
-
-          <div class="question-item sub-question-divider">
-            <div class="question-text">（3）（<span class="frac"><span class="frac-num">3</span><span class="frac-den">10</span></span> + <span class="frac"><span class="frac-num">3</span><span class="frac-den">5</span></span>）×（<span class="frac"><span class="frac-num">4</span><span class="frac-den">5</span></span> − <span class="frac"><span class="frac-num">2</span><span class="frac-den">3</span></span>）</div>
-            <div class="btn-row">
-              <button type="button" onclick="toggleBoxAnswer('p13_ans-c3', this)" class="btn-toggle answer-toggle-btn btn-purple" data-open="false">查看答案</button>
-            </div>
-            <div id="p13_ans-c3" class="answer-box hidden box-purple">
-              <div class="ans-line">（<span class="frac"><span class="frac-num">3</span><span class="frac-den">10</span></span> + <span class="frac"><span class="frac-num">3</span><span class="frac-den">5</span></span>）×（<span class="frac"><span class="frac-num">4</span><span class="frac-den">5</span></span> − <span class="frac"><span class="frac-num">2</span><span class="frac-den">3</span></span>）</div>
-              <div class="ans-line">=（<span class="frac"><span class="frac-num">3</span><span class="frac-den">10</span></span> + <span class="frac"><span class="frac-num">6</span><span class="frac-den">10</span></span>）×（<span class="frac"><span class="frac-num">12</span><span class="frac-den">15</span></span> − <span class="frac"><span class="frac-num">10</span><span class="frac-den">15</span></span>）</div>
-              <div class="ans-line">= <span class="frac"><span class="frac-num">9</span><span class="frac-den">10</span></span> × <span class="frac"><span class="frac-num">2</span><span class="frac-den">15</span></span></div>
-              <div class="ans-line">= <span class="frac"><span class="frac-num">3</span><span class="frac-den">25</span></span></div>
-            </div>
-          </div>
-
-          <div class="question-item sub-question-divider">
-            <div class="question-text">（4）（<span class="frac"><span class="frac-num">2</span><span class="frac-den">3</span></span> + <span class="frac"><span class="frac-num">2</span><span class="frac-den">7</span></span>）× 21</div>
-            <div class="btn-row">
-              <button type="button" onclick="toggleBoxAnswer('p13_ans-c4', this)" class="btn-toggle answer-toggle-btn btn-purple" data-open="false">查看答案</button>
-            </div>
-            <div id="p13_ans-c4" class="answer-box hidden box-purple">
-              <div class="ans-line">（<span class="frac"><span class="frac-num">2</span><span class="frac-den">3</span></span> + <span class="frac"><span class="frac-num">2</span><span class="frac-den">7</span></span>）× 21</div>
-              <div class="ans-line">= <span class="frac"><span class="frac-num">2</span><span class="frac-den">3</span></span> × 21 + <span class="frac"><span class="frac-num">2</span><span class="frac-den">7</span></span> × 21</div>
-              <div class="ans-line">= 14 + 6</div>
-              <div class="ans-line">= 20</div>
-            </div>
-          </div>
-
-          <div class="question-item sub-question-divider">
-            <div class="question-text">（5）<span class="frac"><span class="frac-num">11</span><span class="frac-den">19</span></span> × <span class="frac"><span class="frac-num">2</span><span class="frac-den">13</span></span> + <span class="frac"><span class="frac-num">2</span><span class="frac-den">13</span></span> × <span class="frac"><span class="frac-num">8</span><span class="frac-den">19</span></span></div>
-            <div class="btn-row">
-              <button type="button" onclick="toggleBoxAnswer('p13_ans-c5', this)" class="btn-toggle answer-toggle-btn btn-purple" data-open="false">查看答案</button>
-            </div>
-            <div id="p13_ans-c5" class="answer-box hidden box-purple">
-              <div class="ans-line"><span class="frac"><span class="frac-num">11</span><span class="frac-den">19</span></span> × <span class="frac"><span class="frac-num">2</span><span class="frac-den">13</span></span> + <span class="frac"><span class="frac-num">2</span><span class="frac-den">13</span></span> × <span class="frac"><span class="frac-num">8</span><span class="frac-den">19</span></span></div>
-              <div class="ans-line">= <span class="frac"><span class="frac-num">2</span><span class="frac-den">13</span></span> ×（<span class="frac"><span class="frac-num">11</span><span class="frac-den">19</span></span> + <span class="frac"><span class="frac-num">8</span><span class="frac-den">19</span></span>）</div>
-              <div class="ans-line">= <span class="frac"><span class="frac-num">2</span><span class="frac-den">13</span></span> × 1</div>
-              <div class="ans-line">= <span class="frac"><span class="frac-num">2</span><span class="frac-den">13</span></span></div>
-            </div>
-          </div>
-
-          <div class="question-item sub-question-divider">
-            <div class="question-text">（6）<span class="frac"><span class="frac-num">3</span><span class="frac-den">10</span></span> × [（<span class="frac"><span class="frac-num">5</span><span class="frac-den">6</span></span> − <span class="frac"><span class="frac-num">2</span><span class="frac-den">3</span></span>）÷ 0.4]</div>
-            <div class="btn-row">
-              <button type="button" onclick="toggleBoxAnswer('p13_ans-c6', this)" class="btn-toggle answer-toggle-btn btn-purple" data-open="false">查看答案</button>
-            </div>
-            <div id="p13_ans-c6" class="answer-box hidden box-purple">
-              <div class="ans-line"><span class="frac"><span class="frac-num">3</span><span class="frac-den">10</span></span> × [（<span class="frac"><span class="frac-num">5</span><span class="frac-den">6</span></span> − <span class="frac"><span class="frac-num">2</span><span class="frac-den">3</span></span>）÷ 0.4]</div>
-              <div class="ans-line">= <span class="frac"><span class="frac-num">3</span><span class="frac-den">10</span></span> × [（<span class="frac"><span class="frac-num">5</span><span class="frac-den">6</span></span> − <span class="frac"><span class="frac-num">4</span><span class="frac-den">6</span></span>）÷ <span class="frac"><span class="frac-num">2</span><span class="frac-den">5</span></span>]</div>
-              <div class="ans-line">= <span class="frac"><span class="frac-num">3</span><span class="frac-den">10</span></span> × [<span class="frac"><span class="frac-num">1</span><span class="frac-den">6</span></span> × <span class="frac"><span class="frac-num">5</span><span class="frac-den">2</span></span>]</div>
-              <div class="ans-line">= <span class="frac"><span class="frac-num">3</span><span class="frac-den">10</span></span> × <span class="frac"><span class="frac-num">5</span><span class="frac-den">12</span></span></div>
-              <div class="ans-line">= <span class="frac"><span class="frac-num">1</span><span class="frac-den">8</span></span></div>
-            </div>
-          </div>
-        </div>
-
-        <!-- P15-S4-Q4 -->
-        <div class="question-block">
-          <div class="question-item">
-            <div class="question-text">
-              7. 消防员叔叔每天都要进行严格而全面的训练。其中一项就是有氧耐力训练——长跑。下图是其中一段训练距离，请你看图列式并计算这段距离有多长。
-            </div>
-            <div class="center-box">
-              <div class="svg-card">
-                <!-- 线段图按原图比例：左段 1/4（118 px）、中段 900 米（270 px）、右段 3/10（128 px），全程 516 px；1/4 与 3/10 下方各有小括号，最下方为 "?米" 大括号 -->
-                <svg class="svg-run" viewBox="0 0 620 230" width="620" height="230" role="img" aria-label="训练距离线段图">
-                  <!-- 按原图比例：左段 1/4（118 px）、中段 900 米（270 px）、右段 3/10（128 px），全程 516 px -->
-                  <line x1="52" y1="72" x2="568" y2="72" stroke="#1f2937" stroke-width="2.4" />
-                  <line x1="52" y1="72" x2="52" y2="48" stroke="#1f2937" stroke-width="2.4" />
-                  <line x1="170" y1="72" x2="170" y2="48" stroke="#1f2937" stroke-width="2.4" />
-                  <line x1="440" y1="72" x2="440" y2="48" stroke="#1f2937" stroke-width="2.4" />
-                  <line x1="568" y1="72" x2="568" y2="48" stroke="#1f2937" stroke-width="2.4" />
-                  <!-- 900 米大括号：中段上方，两端向下弯，中点向上出尖 -->
-                  <path d="M 170 56 Q 170 42 186 42 L 291 42 Q 305 42 305 29 Q 305 42 319 42 L 424 42 Q 440 42 440 56" fill="none" stroke="#1f2937" stroke-width="2" stroke-linecap="round" />
-                  <text x="305" y="22" text-anchor="middle" font-size="21" font-weight="700" fill="#1f2937">900米</text>
-                  <!-- 左段 1/4：线段下方小括号 -->
-                  <path d="M 52 80 Q 52 88 62 88 L 101 88 Q 111 88 111 97 Q 111 88 121 88 L 160 88 Q 170 88 170 80" fill="none" stroke="#1f2937" stroke-width="2" stroke-linecap="round" />
-                  <text x="111" y="120" text-anchor="middle" font-size="21" font-weight="700" fill="#1f2937">1</text>
-                  <line x1="100" y1="126" x2="122" y2="126" stroke="#1f2937" stroke-width="2" />
-                  <text x="111" y="148" text-anchor="middle" font-size="21" font-weight="700" fill="#1f2937">4</text>
-                  <!-- 右段 3/10：线段下方小括号 -->
-                  <path d="M 440 80 Q 440 88 450 88 L 494 88 Q 504 88 504 97 Q 504 88 514 88 L 558 88 Q 568 88 568 80" fill="none" stroke="#1f2937" stroke-width="2" stroke-linecap="round" />
-                  <text x="504" y="120" text-anchor="middle" font-size="21" font-weight="700" fill="#1f2937">3</text>
-                  <line x1="490" y1="126" x2="518" y2="126" stroke="#1f2937" stroke-width="2" />
-                  <text x="504" y="148" text-anchor="middle" font-size="21" font-weight="700" fill="#1f2937">10</text>
-                  <!-- 全程 ? 米：最下方大括号 -->
-                  <path d="M 52 168 Q 52 178 68 178 L 294 178 Q 310 178 310 190 Q 310 178 326 178 L 552 178 Q 568 178 568 168" fill="none" stroke="#1f2937" stroke-width="2" stroke-linecap="round" />
-                  <text x="310" y="218" text-anchor="middle" font-size="22" font-weight="800" fill="#1f2937">?米</text>
-                </svg>
-              </div>
-            </div>
-            <div class="btn-row">
-              <button type="button" onclick="toggleBoxAnswer('p15_ans-4-4', this)" class="btn-toggle answer-toggle-btn btn-purple" data-open="false">查看答案</button>
-            </div>
-            <div id="p15_ans-4-4" class="answer-box hidden box-purple">
-              <div class="ans-line">900 ÷ (1 − <span class="frac"><span class="frac-num">1</span><span class="frac-den">4</span></span> − <span class="frac"><span class="frac-num">3</span><span class="frac-den">10</span></span>)</div>
-              <div class="ans-line">= 900 ÷ (1 − <span class="frac"><span class="frac-num">5</span><span class="frac-den">20</span></span> − <span class="frac"><span class="frac-num">6</span><span class="frac-den">20</span></span>)</div>
-              <div class="ans-line">= 900 ÷ <span class="frac"><span class="frac-num">9</span><span class="frac-den">20</span></span></div>
-              <div class="ans-line">= 900 × <span class="frac"><span class="frac-num">20</span><span class="frac-den">9</span></span></div>
-              <div class="ans-line">= 2000（米）</div>
-              <div class="ans-final">答：这段距离有 2000 米。</div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ==================== 五、操作与探究 ==================== -->
-    <section class="section-card sec-rose">
-      <div class="section-header hdr-rose">
-        <h3>五、操作与探究</h3>
+        <h3>三、算一算</h3>
         <span class="section-tag">共 2 题</span>
       </div>
       <div class="section-body">
-        <!-- P10-S4-Q2#2 -->
+        <!-- P11-S3-Q3 -->
         <div class="question-block">
-          <div class="question-text">1. 涂一涂，算一算。</div>
+          <div class="question-text">1. 看图列式计算。</div>
+          <div class="sub-grid-2" style="align-items: start;">
           <div class="question-item">
-            <div class="question-text">（2）把 <span class="frac"><span class="frac-num">3</span><span class="frac-den">5</span></span> 平均分成 2 份，每份是多少？</div>
+            <div class="question-text">（1）</div>
             <div class="center-box">
               <div class="svg-card">
-                <svg viewBox="0 0 300 96" width="300" role="img" aria-label="5等份的长方形">
-                  <rect x="50" y="6" width="200" height="84" fill="#ffffff" stroke="#1e293b" stroke-width="2.6" />
-                  <g stroke="#1e293b" stroke-width="2.4">
-                    <line x1="90" y1="6" x2="90" y2="90" />
-                    <line x1="130" y1="6" x2="130" y2="90" />
-                    <line x1="170" y1="6" x2="170" y2="90" />
-                    <line x1="210" y1="6" x2="210" y2="90" />
+                <svg viewBox="0 0 520 182" width="520" role="img" aria-label="第3题第1小题线段图：全长未知，其中20%和45%两段共130米，求全长">
+  <rect x="36" y="44" width="440" height="28" fill="#fef3c7" stroke="#1e293b" stroke-width="2.5" />
+  <line x1="124" y1="44" x2="124" y2="72" stroke="#1e293b" stroke-width="2.2" />
+  <line x1="317.6" y1="44" x2="317.6" y2="72" stroke="#1e293b" stroke-width="2.2" />
+  <path d="M36,38 C36,32 42,31 48,31 L74,31 C78,31 80,34 80,24 C80,34 82,31 86,31 L112,31 C118,31 124,32 124,38" fill="none" stroke="#1e293b" stroke-width="2" />
+  <path d="M124,38 C124,32 130,31 136,31 L214.8,31 C218.8,31 220.8,34 220.8,24 C220.8,34 222.8,31 226.8,31 L305.6,31 C311.6,31 317.6,32 317.6,38" fill="none" stroke="#1e293b" stroke-width="2" />
+  <text x="80" y="17" text-anchor="middle" font-size="20">20%</text>
+  <text x="220.8" y="17" text-anchor="middle" font-size="20">45%</text>
+  <path d="M36,84 C36,91 42,92 48,92 L170.8,92 C174.8,92 176.8,89 176.8,99 C176.8,89 178.8,92 182.8,92 L305.6,92 C311.6,92 317.6,91 317.6,84" fill="none" stroke="#1e293b" stroke-width="2" />
+  <text x="176.8" y="124" text-anchor="middle" font-size="21">130 m</text>
+  <path d="M36,132 C36,139 42,140 48,140 L250,140 C254,140 256,137 256,147 C256,137 258,140 262,140 L464,140 C470,140 476,139 476,132" fill="none" stroke="#1e293b" stroke-width="2" />
+  <text x="256" y="173" text-anchor="middle" font-size="21">? m</text>
+</svg>
+              </div>
+            </div>
+            <div class="btn-row">
+              <button type="button" onclick="toggleBoxAnswer('p11_ans3-3-1', this)" class="btn-toggle answer-toggle-btn btn-purple" data-open="false">查看答案</button>
+            </div>
+            <div id="p11_ans3-3-1" class="answer-box hidden box-purple">
+              <div class="ans-line">130 ÷ (20% + 45%)</div>
+              <div class="ans-line ans-eq">= 130 ÷ 65%</div>
+              <div class="ans-line ans-eq">= 200（m）</div>
+              <div class="ans-final">答：全长是 200 m。</div>
+            </div>
+          </div>
+          <div class="question-item">
+            <div class="question-text">（2）</div>
+            <div class="center-box">
+              <div class="svg-card">
+                <svg viewBox="0 0 500 178" width="500" role="img" aria-label="第3题第2小题线段图：男生占54%，女生占46%，男生比女生多24人，求总人数">
+  <text x="12" y="68" text-anchor="start" font-size="21">男生：</text>
+  <text x="12" y="138" text-anchor="start" font-size="21">女生：</text>
+  <rect x="84" y="52" width="230" height="24" fill="#fef3c7" stroke="#1e293b" stroke-width="2.5" />
+  <rect x="84" y="122" width="196" height="24" fill="#fef3c7" stroke="#1e293b" stroke-width="2.5" />
+  <path d="M84,48 C84,42 90,41 96,41 L193,41 C197,41 199,44 199,34 C199,44 201,41 205,41 L302,41 C308,41 314,42 314,48" fill="none" stroke="#1e293b" stroke-width="2" />
+  <path d="M84,118 C84,112 90,111 96,111 L176,111 C180,111 182,114 182,104 C182,114 184,111 188,111 L268,111 C274,111 280,112 280,118" fill="none" stroke="#1e293b" stroke-width="2" />
+  <text x="199" y="26" text-anchor="middle" font-size="21">54%</text>
+  <text x="182" y="96" text-anchor="middle" font-size="21">46%</text>
+  <line x1="280" y1="76" x2="280" y2="122" stroke="#1e293b" stroke-width="1.8" stroke-dasharray="5 4" />
+  <line x1="314" y1="76" x2="314" y2="122" stroke="#1e293b" stroke-width="1.8" stroke-dasharray="5 4" />
+  <line x1="284" y1="99" x2="310" y2="99" stroke="#1e293b" stroke-width="1.8" />
+  <polygon points="282,99 290,95 290,103" fill="#1e293b" />
+  <polygon points="312,99 304,95 304,103" fill="#1e293b" />
+  <text x="322" y="106" text-anchor="start" font-size="21">24人</text>
+  <path d="M408,52 C414,52 416,60 416,70 L416,86 C416,92 419,95 426,99 C419,101 416,104 416,110 L416,126 C416,138 414,146 408,146" fill="none" stroke="#1e293b" stroke-width="2.2" />
+  <text x="434" y="106" text-anchor="start" font-size="21">?人</text>
+</svg>
+              </div>
+            </div>
+            <div class="btn-row">
+              <button type="button" onclick="toggleBoxAnswer('p11_ans3-3-2', this)" class="btn-toggle answer-toggle-btn btn-purple" data-open="false">查看答案</button>
+            </div>
+            <div id="p11_ans3-3-2" class="answer-box hidden box-purple">
+              <div class="ans-line">24 ÷ (54% − 46%)</div>
+              <div class="ans-line ans-eq">= 24 ÷ 8%</div>
+              <div class="ans-line ans-eq">= 300（人）</div>
+              <div class="ans-final">答：一共有 300 人。</div>
+            </div>
+          </div>
+          </div>
+        </div>
+
+        <!-- P12-S4-Q3 -->
+        <div class="question-block">
+          <div class="question-item">
+            <div class="question-text">2. 看图列式计算。</div>
+            <div class="center-box">
+              <div class="svg-card">
+                <svg viewBox="0 0 760 230" width="760" height="230" role="img" aria-label="线段图：全长800米，第一部分占25%，第二部分占五分之一，求还剩多少米">
+                  <text x="380" y="24" text-anchor="middle" font-size="22" font-weight="700" fill="#0f172a">800米</text>
+                  <path d="M 60 60 Q 60 42 80 42 L 364 42 Q 380 42 380 28 Q 380 42 396 42 L 680 42 Q 700 42 700 60" fill="none" stroke="#0f172a" stroke-width="2.2" stroke-linecap="round"/>
+                  <path d="M 60 106 Q 60 92 72 92 L 128 92 Q 140 92 140 80 Q 140 92 152 92 L 208 92 Q 220 92 220 106" fill="none" stroke="#0f172a" stroke-width="2" stroke-linecap="round"/>
+                  <path d="M 220 106 Q 220 92 232 92 L 272 92 Q 284 92 284 80 Q 284 92 296 92 L 336 92 Q 348 92 348 106" fill="none" stroke="#0f172a" stroke-width="2" stroke-linecap="round"/>
+                  <text x="140" y="75" text-anchor="middle" font-size="18" font-weight="700" fill="#0f172a">全长的25%</text>
+                  <text x="300" y="75" text-anchor="end" font-size="18" font-weight="700" fill="#0f172a">全长的</text>
+                  <text x="313" y="65" text-anchor="middle" font-size="15" font-weight="700" fill="#0f172a">1</text>
+                  <line x1="304" y1="71" x2="322" y2="71" stroke="#0f172a" stroke-width="1.6"/>
+                  <text x="313" y="86" text-anchor="middle" font-size="15" font-weight="700" fill="#0f172a">5</text>
+                  <rect x="60" y="114" width="160" height="24" fill="#dbeafe" stroke="#0f172a" stroke-width="2.2"/>
+                  <rect x="220" y="114" width="128" height="24" fill="#e0f2fe" stroke="#0f172a" stroke-width="2.2"/>
+                  <rect x="348" y="114" width="352" height="24" fill="#ffffff" stroke="#0f172a" stroke-width="2.2"/>
+                  <path d="M 348 152 Q 348 168 366 168 L 508 168 Q 524 168 524 182 Q 524 168 540 168 L 682 168 Q 700 168 700 152" fill="none" stroke="#0f172a" stroke-width="2.2" stroke-linecap="round"/>
+                  <text x="524" y="214" text-anchor="middle" font-size="22" font-weight="700" fill="#0f172a">还剩？米</text>
+                </svg>
+              </div>
+            </div>
+            <div class="btn-row">
+              <button type="button" onclick="toggleBoxAnswer('p12_ans-4-3', this)" class="btn-toggle answer-toggle-btn btn-purple" data-open="false">查看答案</button>
+            </div>
+            <div id="p12_ans-4-3" class="answer-box hidden box-purple">
+              <div class="ans-line">800 ×（1 − 25% − <span class="frac"><span class="frac-num">1</span><span class="frac-den">5</span></span>）</div>
+              <div class="ans-line">= 800 ×（1 − 0.25 − 0.2）</div>
+              <div class="ans-line">= 800 × 0.55</div>
+              <div class="ans-line">= 440（米）</div>
+              <div class="ans-final">答：还剩 440 米。</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 四、解决问题 ==================== -->
+    <section class="section-card sec-amber">
+      <div class="section-header hdr-amber">
+        <h3>四、解决问题</h3>
+        <span class="section-tag">共 10 题</span>
+      </div>
+      <div class="section-body">
+        <!-- P12-S5-Q2 -->
+        <div class="question-block">
+          <div class="question-item">
+            <div class="question-text">1. 根据统计表制作条形统计图并回答问题。</div>
+            <div class="data-table-wrap">
+              <table class="data-table">
+                <tr>
+                  <th>班级</th>
+                  <th colspan="2">一</th>
+                  <th colspan="2">二</th>
+                  <th colspan="2">三</th>
+                  <th colspan="2">四</th>
+                  <th colspan="2">五</th>
+                </tr>
+                <tr>
+                  <th>性别</th>
+                  <th>男</th><th>女</th>
+                  <th>男</th><th>女</th>
+                  <th>男</th><th>女</th>
+                  <th>男</th><th>女</th>
+                  <th>男</th><th>女</th>
+                </tr>
+                <tr>
+                  <th>捐款额/元</th>
+                  <td>20</td><td>20</td>
+                  <td>30</td><td>20</td>
+                  <td>30</td><td>20</td>
+                  <td>50</td><td>60</td>
+                  <td>80</td><td>85</td>
+                </tr>
+              </table>
+            </div>
+          </div>
+
+          <div class="question-item sub-question-divider">
+            <div class="chart-title">某小学五年级为保护益鸟捐款额统计图</div>
+            <!-- 第2题条形统计图数据核对：一班男20、女20；二班男30、女20；三班男30、女20；四班男50、女60；五班男80、女85。纵轴0～100元，每格10元；横轴每班两格，左格男生、右格女生。原图已给出前两班直条，需补画三、四、五班六根直条。 -->
+            <div class="chart-scroll">
+              <div class="svg-card" style="width:100%; align-items:stretch;">
+                <svg viewBox="0 0 780 420" width="780" height="420" role="img" aria-label="条形统计图：横轴为五个班级，纵轴为捐款额，每格10元，已画出前两个班，待补全后三个班">
+                  <rect x="556" y="20" width="30" height="16" fill="#2f7fd0" stroke="#1e3a8a" stroke-width="1.2"/>
+                  <text x="594" y="35" font-size="17" font-weight="700" fill="#0f172a">男生</text>
+                  <rect x="556" y="48" width="30" height="16" fill="#93c5fd" stroke="#1e3a8a" stroke-width="1.2"/>
+                  <text x="594" y="63" font-size="17" font-weight="700" fill="#0f172a">女生</text>
+                  <text x="96" y="62" font-size="17" font-weight="700" fill="#0f172a">捐款额/元</text>
+                  <g stroke="#334155" stroke-width="1.1" fill="none">
+                    <line x1="100" y1="92" x2="708" y2="92"/>
+                    <line x1="100" y1="120" x2="708" y2="120"/>
+                    <line x1="100" y1="148" x2="708" y2="148"/>
+                    <line x1="100" y1="176" x2="708" y2="176"/>
+                    <line x1="100" y1="204" x2="708" y2="204"/>
+                    <line x1="100" y1="232" x2="708" y2="232"/>
+                    <line x1="100" y1="260" x2="708" y2="260"/>
+                    <line x1="100" y1="288" x2="708" y2="288"/>
+                    <line x1="100" y1="316" x2="708" y2="316"/>
+                    <line x1="100" y1="344" x2="708" y2="344"/>
+                    <line x1="100" y1="372" x2="708" y2="372"/>
+                    <line x1="100" y1="92" x2="100" y2="372"/>
+                    <line x1="138" y1="92" x2="138" y2="372"/>
+                    <line x1="176" y1="92" x2="176" y2="372"/>
+                    <line x1="214" y1="92" x2="214" y2="372"/>
+                    <line x1="252" y1="92" x2="252" y2="372"/>
+                    <line x1="290" y1="92" x2="290" y2="372"/>
+                    <line x1="328" y1="92" x2="328" y2="372"/>
+                    <line x1="366" y1="92" x2="366" y2="372"/>
+                    <line x1="404" y1="92" x2="404" y2="372"/>
+                    <line x1="442" y1="92" x2="442" y2="372"/>
+                    <line x1="480" y1="92" x2="480" y2="372"/>
+                    <line x1="518" y1="92" x2="518" y2="372"/>
+                    <line x1="556" y1="92" x2="556" y2="372"/>
+                    <line x1="594" y1="92" x2="594" y2="372"/>
+                    <line x1="632" y1="92" x2="632" y2="372"/>
+                    <line x1="670" y1="92" x2="670" y2="372"/>
+                    <line x1="708" y1="92" x2="708" y2="372"/>
                   </g>
-                  <!-- 隐藏答案：把3/5平均分成2份，每份3/10 -->
+                  <line x1="100" y1="70" x2="100" y2="372" stroke="#0f172a" stroke-width="2.4"/>
+                  <line x1="100" y1="372" x2="730" y2="372" stroke="#0f172a" stroke-width="2.4"/>
+                  <g font-size="16" font-weight="700" fill="#0f172a" text-anchor="end">
+                    <text x="90" y="97">100</text>
+                    <text x="90" y="125">90</text>
+                    <text x="90" y="153">80</text>
+                    <text x="90" y="181">70</text>
+                    <text x="90" y="209">60</text>
+                    <text x="90" y="237">50</text>
+                    <text x="90" y="265">40</text>
+                    <text x="90" y="293">30</text>
+                    <text x="90" y="321">20</text>
+                    <text x="90" y="349">10</text>
+                    <text x="90" y="377">0</text>
+                  </g>
+                  <g font-size="19" font-weight="700" fill="#0f172a" text-anchor="middle">
+                    <text x="176" y="396">一</text>
+                    <text x="290" y="396">二</text>
+                    <text x="404" y="396">三</text>
+                    <text x="518" y="396">四</text>
+                    <text x="632" y="396">五</text>
+                    <text x="738" y="396" font-size="18" text-anchor="start">班级</text>
+                  </g>
+                  <rect x="138" y="316" width="38" height="56" fill="#2f7fd0" stroke="#1e3a8a" stroke-width="1.4"/>
+                  <rect x="176" y="316" width="38" height="56" fill="#93c5fd" stroke="#1e3a8a" stroke-width="1.4"/>
+                  <rect x="252" y="288" width="38" height="84" fill="#2f7fd0" stroke="#1e3a8a" stroke-width="1.4"/>
+                  <rect x="290" y="316" width="38" height="56" fill="#93c5fd" stroke="#1e3a8a" stroke-width="1.4"/>
+                  <g font-size="15" font-weight="700" fill="#0f172a" text-anchor="middle">
+                    <text x="157" y="311">20</text>
+                    <text x="195" y="311">20</text>
+                    <text x="271" y="283">30</text>
+                    <text x="309" y="311">20</text>
+                  </g>
                   <g class="svg-ans hidden">
-                    <rect x="51.5" y="7.5" width="117" height="40" fill="#60a5fa" />
-                    <rect x="51.5" y="47.5" width="117" height="41" fill="#bfdbfe" />
-                    <g stroke="#1e293b" stroke-width="2.4">
-                      <line x1="50" y1="48" x2="250" y2="48" />
-                      <line x1="90" y1="6" x2="90" y2="90" />
-                      <line x1="130" y1="6" x2="130" y2="90" />
-                      <line x1="170" y1="6" x2="170" y2="90" />
-                      <line x1="210" y1="6" x2="210" y2="90" />
-                      <rect x="50" y="6" width="200" height="84" fill="none" stroke-width="2.6" />
+                  <rect x="366" y="288" width="38" height="84" fill="#2f7fd0" stroke="#1e3a8a" stroke-width="1.4"/>
+                  <rect x="404" y="316" width="38" height="56" fill="#93c5fd" stroke="#1e3a8a" stroke-width="1.4"/>
+                  <rect x="480" y="232" width="38" height="140" fill="#2f7fd0" stroke="#1e3a8a" stroke-width="1.4"/>
+                  <rect x="518" y="204" width="38" height="168" fill="#93c5fd" stroke="#1e3a8a" stroke-width="1.4"/>
+                  <rect x="594" y="148" width="38" height="224" fill="#2f7fd0" stroke="#1e3a8a" stroke-width="1.4"/>
+                  <rect x="632" y="134" width="38" height="238" fill="#93c5fd" stroke="#1e3a8a" stroke-width="1.4"/>
+                    <g font-size="15" font-weight="700" fill="#0f172a" text-anchor="middle">
+                    <text x="385" y="283">30</text>
+                    <text x="423" y="311">20</text>
+                    <text x="499" y="227">50</text>
+                    <text x="537" y="199">60</text>
+                    <text x="613" y="143">80</text>
+                    <text x="651" y="129">85</text>
                     </g>
                   </g>
                 </svg>
               </div>
             </div>
-            <div class="question-text"><span class="frac"><span class="frac-num">3</span><span class="frac-den">5</span></span> ÷ 2 =<span class="nowrap">（<span class="blank-line blank-sm" data-fill-html="<span class='frac'><span class='frac-num'>3</span><span class='frac-den'>10</span></span>"></span>）</span></div>
             <div class="btn-row">
-              <button type="button" onclick="toggleInlineAnswer(this)" class="btn-toggle answer-toggle-btn btn-rose" data-open="false">查看答案</button>
+              <button type="button" onclick="toggleInlineAnswer(this)" class="btn-toggle answer-toggle-btn btn-amber" data-open="false">查看答案</button>
             </div>
           </div>
-        </div>
 
-        <!-- P11-S4-Q2 -->
-        <div class="question-block">
-          <div class="question-item">
-            <div class="question-text">2. 在下图中涂色表示 <span class="frac"><span class="frac-num">4</span><span class="frac-den">5</span></span> 公顷。</div>
-            <div class="center-box">
-              <div class="svg-card">
-                <svg viewBox="0 0 380 150" width="380" role="img" aria-label="长方形平均分成5个同样大小的正方形，总面积4公顷，涂色表示五分之四公顷">
-  <rect x="40" y="18" width="300" height="60" fill="#ffffff" stroke="#1e293b" stroke-width="2.5" />
-  <rect class="svg-ans hidden" x="41.3" y="19.3" width="57.4" height="57.4" fill="#93c5fd" />
-  <line x1="100" y1="18" x2="100" y2="78" stroke="#1e293b" stroke-width="2.2" />
-  <line x1="160" y1="18" x2="160" y2="78" stroke="#1e293b" stroke-width="2.2" />
-  <line x1="220" y1="18" x2="220" y2="78" stroke="#1e293b" stroke-width="2.2" />
-  <line x1="280" y1="18" x2="280" y2="78" stroke="#1e293b" stroke-width="2.2" />
-  <path d="M40,88 C40,94 46,95 54,95 L178,95 C184,95 188,97 190,103 C192,97 196,95 202,95 L326,95 C334,95 340,94 340,88" fill="none" stroke="#1e293b" stroke-width="2" />
-  <text x="190" y="134" text-anchor="middle" font-size="21">4公顷</text>
-</svg>
-              </div>
-            </div>
-            <div class="btn-row">
-              <button type="button" onclick="toggleBoxAnswer('p11_ans4-2', this)" class="btn-toggle answer-toggle-btn btn-rose" data-open="false">查看答案</button>
-            </div>
-            <div id="p11_ans4-2" class="answer-box hidden box-rose">
-              <div class="ans-line">4 ÷ 5 = <span class="frac"><span class="frac-num">4</span><span class="frac-den">5</span></span>（公顷）</div>
-              <div class="ans-final">答：把长方形平均分成 5 份，每份是 <span class="frac"><span class="frac-num">4</span><span class="frac-den">5</span></span> 公顷，在题图中涂满其中任意 1 格（图中示例涂第 1 格）。</div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ==================== 六、解决问题 ==================== -->
-    <section class="section-card sec-amber">
-      <div class="section-header hdr-amber">
-        <h3>六、解决问题</h3>
-        <span class="section-tag">共 4 题</span>
-      </div>
-      <div class="section-body">
-        <!-- P11-S5-Q3 -->
-        <div class="question-block">
-          <div class="question-item">
-            <div class="question-text">1. 小明一家准备包 100 个饺子迎春节。</div>
-            <div class="question-text">（1）如果小明已经包了全部的 <span class="frac"><span class="frac-num">2</span><span class="frac-den">5</span></span>，剩下的饺子由小明的爸爸和妈妈包。那么小明的爸爸和妈妈还需要包多少个才能完成任务？</div>
-            <div class="btn-row">
-              <button type="button" onclick="toggleBoxAnswer('p11_ans5-3-1', this)" class="btn-toggle answer-toggle-btn btn-amber" data-open="false">查看答案</button>
-            </div>
-            <div id="p11_ans5-3-1" class="answer-box hidden box-amber">
-              <div class="ans-line">100 × (1 − <span class="frac"><span class="frac-num">2</span><span class="frac-den">5</span></span>)</div>
-              <div class="ans-line ans-eq">= 100 × <span class="frac"><span class="frac-num">3</span><span class="frac-den">5</span></span></div>
-              <div class="ans-line ans-eq">= 60（个）</div>
-              <div class="ans-final">答：小明的爸爸和妈妈还需要包 60 个。</div>
-            </div>
-          </div>
           <div class="question-item sub-question-divider">
-            <div class="question-text">（2）已知小明单独包需要 40 分钟全部包完，爸爸单独包需要 30 分钟全部包完，妈妈单独包需要 20 分钟全部包完。现在小明先包了 5 分钟，再由爸爸和妈妈合作包。两人需要再合作多少分钟才能包完？</div>
+            <div class="question-text">（1）（<span class="blank-line" data-fill="五"></span>）班捐款最多，（<span class="blank-line" data-fill="一"></span>）班捐款最少。</div>
             <div class="btn-row">
-              <button type="button" onclick="toggleBoxAnswer('p11_ans5-3-2', this)" class="btn-toggle answer-toggle-btn btn-amber" data-open="false">查看答案</button>
+              <button type="button" onclick="toggleInlineAnswer(this)" class="btn-toggle answer-toggle-btn btn-amber" data-open="false">查看答案</button>
             </div>
-            <div id="p11_ans5-3-2" class="answer-box hidden box-amber">
-              <div class="ans-line"><span class="frac"><span class="frac-num">1</span><span class="frac-den">40</span></span> × 5 = <span class="frac"><span class="frac-num">1</span><span class="frac-den">8</span></span></div>
-              <div class="ans-line">1 − <span class="frac"><span class="frac-num">1</span><span class="frac-den">8</span></span> = <span class="frac"><span class="frac-num">7</span><span class="frac-den">8</span></span></div>
-              <div class="ans-line"><span class="frac"><span class="frac-num">1</span><span class="frac-den">30</span></span> + <span class="frac"><span class="frac-num">1</span><span class="frac-den">20</span></span> = <span class="frac"><span class="frac-num">1</span><span class="frac-den">12</span></span></div>
-              <div class="ans-line"><span class="frac"><span class="frac-num">7</span><span class="frac-den">8</span></span> ÷ <span class="frac"><span class="frac-num">1</span><span class="frac-den">12</span></span> = 10.5（分钟）</div>
-              <div class="ans-final">答：两人需要再合作 10.5 分钟才能包完。</div>
+          </div>
+
+          <div class="question-item sub-question-divider">
+            <div class="question-text">（2）一班学生比五班学生少捐百分之多少？（百分号前保留一位小数）</div>
+            <div class="btn-row">
+              <button type="button" onclick="toggleBoxAnswer('p12_ans-5-2-2', this)" class="btn-toggle answer-toggle-btn btn-amber" data-open="false">查看答案</button>
+            </div>
+            <div id="p12_ans-5-2-2" class="answer-box hidden box-amber">
+              <div class="ans-line">一班：20 + 20 = 40（元）</div>
+              <div class="ans-line">五班：80 + 85 = 165（元）</div>
+              <div class="ans-line">（165 − 40）÷ 165</div>
+              <div class="ans-line">= 125 ÷ 165</div>
+              <div class="ans-line">≈ 0.758</div>
+              <div class="ans-line">= 75.8%</div>
+              <div class="ans-final">答：一班学生比五班学生少捐 75.8%。</div>
             </div>
           </div>
         </div>
 
-        <!-- P13-S6-Q1 -->
+        <!-- P10-S5-Q1 -->
+        <div class="question-block">
+          <div class="question-text">2. 世界卫生组织推荐的成人标准体重计算方法如下。（身高单位：厘米，体重单位：千克）</div>
+          <div class="formula-box">
+            <div>男性：（身高 - 80）× 70% = 标准体重</div>
+            <div>女性：（身高 - 70）× 60% = 标准体重</div>
+          </div>
+          <div class="question-text">体重评价标准如下表所示。</div>
+          <div class="data-table-wrap">
+            <table class="data-table">
+              <tbody>
+                <tr>
+                  <td></td>
+                  <td>轻 20% 以上</td>
+                  <td>轻 10%～20%</td>
+                  <td>轻 10%～重 10%</td>
+                  <td>重 10%～20%</td>
+                  <td>重 20% 以上</td>
+                </tr>
+                <tr>
+                  <td>等级</td>
+                  <td>消瘦</td>
+                  <td>偏瘦</td>
+                  <td>正常</td>
+                  <td>偏胖</td>
+                  <td>肥胖</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="question-item">
+            <div class="question-text">（1）刘阿姨身高 170 厘米，体重 50 千克，她的体重属于什么等级？请计算说明。</div>
+            <div class="btn-row">
+              <button type="button" onclick="toggleBoxAnswer('p10_ans-5-1-1', this)" class="btn-toggle answer-toggle-btn btn-amber" data-open="false">查看答案</button>
+            </div>
+            <div id="p10_ans-5-1-1" class="answer-box hidden box-amber">
+              <div class="ans-line">（170 - 70）× 60% = 60（千克）</div>
+              <div class="ans-line">（60 - 50）÷ 60 ≈ 0.167 = 16.7%</div>
+              <div class="ans-line">刘阿姨的实际体重比标准体重约轻 16.7%</div>
+              <div class="ans-line">10% &lt; 16.7% &lt; 20%</div>
+              <div class="ans-final">答：她的体重属于偏瘦。</div>
+            </div>
+          </div>
+
+          <div class="question-item sub-question-divider">
+            <div class="question-text">（2）马叔叔身高 180 厘米，体重至少减少 12.5 千克才算正常体重，马叔叔现在的体重是多少千克？</div>
+            <div class="btn-row">
+              <button type="button" onclick="toggleBoxAnswer('p10_ans-5-1-2', this)" class="btn-toggle answer-toggle-btn btn-amber" data-open="false">查看答案</button>
+            </div>
+            <div id="p10_ans-5-1-2" class="answer-box hidden box-amber">
+              <div class="ans-line">（180 - 80）× 70% = 70（千克）</div>
+              <div class="ans-line">70 ×（1 + 10%）= 77（千克）</div>
+              <div class="ans-line">77 + 12.5 = 89.5（千克）</div>
+              <div class="ans-final">答：马叔叔现在的体重是 89.5 千克。</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- P10-S5-Q4 -->
+        <div class="question-block">
+          <div class="question-text">3. 今年张伟 14 岁，妹妹 4 岁。爸爸妈妈计划带兄妹两人前往淮安市体育中心观看江苏城市足球联赛。</div>
+
+          <div class="question-item">
+            <div class="question-text">（1）下表是张伟搜集的三种出行方式的单程信息。</div>
+            <div class="data-table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>出行方式</th>
+                    <th>单程时间</th>
+                    <th>票价</th>
+                    <th>市内交通费</th>
+                    <th>备注</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>高铁列车</td>
+                    <td>约 2 小时</td>
+                    <td>140 元/人</td>
+                    <td>共 25 元</td>
+                    <td>6 岁以下儿童免费，6 至 13 岁儿童半价</td>
+                  </tr>
+                  <tr>
+                    <td>客运大巴</td>
+                    <td>约 4.5 小时</td>
+                    <td>106 元/人</td>
+                    <td>共 40 元</td>
+                    <td>6 岁以下儿童免费，6 至 14 岁儿童半价</td>
+                  </tr>
+                  <tr>
+                    <td>开车自驾</td>
+                    <td>约 3 小时</td>
+                    <td colspan="2">共 350 元</td>
+                    <td>无</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="question-text">上面三种出行方式中，哪一种最省钱？</div>
+            <div class="btn-row">
+              <button type="button" onclick="toggleBoxAnswer('p10_ans-5-4-1', this)" class="btn-toggle answer-toggle-btn btn-amber" data-open="false">查看答案</button>
+            </div>
+            <div id="p10_ans-5-4-1" class="answer-box hidden box-amber">
+              <div class="ans-group">
+                <div class="ans-line ans-sub-title rose">高铁列车：</div>
+                <div class="ans-line">140 × 3 = 420（元）</div>
+                <div class="ans-line">420 + 25 = 445（元）</div>
+              </div>
+              <div class="ans-group">
+                <div class="ans-line ans-sub-title rose">客运大巴：</div>
+                <div class="ans-line">106 ÷ 2 = 53（元）</div>
+                <div class="ans-line">106 × 2 = 212（元）</div>
+                <div class="ans-line">212 + 53 + 40 = 305（元）</div>
+              </div>
+              <div class="ans-group">
+                <div class="ans-line ans-sub-title rose">开车自驾：</div>
+                <div class="ans-line">350 元</div>
+              </div>
+              <div class="ans-line">305 &lt; 350 &lt; 445</div>
+              <div class="ans-final">答：客运大巴最省钱，需要 305 元。</div>
+            </div>
+          </div>
+
+          <div class="question-item sub-question-divider">
+            <div class="question-text">（2）张伟一家预留了 700 元作为应急资金，占全部预算的 28%。他们本次出行的全部预算是多少元？</div>
+            <div class="btn-row">
+              <button type="button" onclick="toggleBoxAnswer('p10_ans-5-4-2', this)" class="btn-toggle answer-toggle-btn btn-amber" data-open="false">查看答案</button>
+            </div>
+            <div id="p10_ans-5-4-2" class="answer-box hidden box-amber">
+              <div class="ans-line">700 ÷ 28% = 2500（元）</div>
+              <div class="ans-final">答：他们本次出行的全部预算是 2500 元。</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- P12-S6-Q2 -->
         <div class="question-block">
           <div class="question-item">
-            <div class="question-text">
-              2. 如图，甲三角形的面积是 45 平方厘米，乙三角形的面积占整个平行四边形面积的 <span class="frac"><span class="frac-num">5</span><span class="frac-den">16</span></span>。平行四边形的面积是多少平方厘米？
+            <div class="question-text">4. 某地去年用电量比前年增加 9%。今年用电量比去年增加 9%。今年用电量比前年增加了百分之多少？</div>
+            <div class="btn-row">
+              <button type="button" onclick="toggleBoxAnswer('p12_ans-6-2', this)" class="btn-toggle answer-toggle-btn btn-amber" data-open="false">查看答案</button>
             </div>
-            <div class="center-box">
-              <div class="svg-card">
-                <svg viewBox="0 0 360 200" class="svg-para" style="width:340px;max-width:100%;" role="img" aria-label="平行四边形被分成甲、乙两个涂色三角形和中间空白三角形">
-  <polygon points="30,170 110,25 330,25 250,170" fill="#ffffff" stroke="#1e293b" stroke-width="2.4" stroke-linejoin="round" />
-  <!-- 甲 -->
-  <polygon points="30,170 110,25 129,170" fill="#4b5563" stroke="#1e293b" stroke-width="2.4" stroke-linejoin="round" />
-  <!-- 乙 -->
-  <polygon points="129,170 250,170 330,25" fill="#4b5563" stroke="#1e293b" stroke-width="2.4" stroke-linejoin="round" />
-  <g font-size="22" font-weight="700" fill="#ffffff" text-anchor="middle">
-    <text x="88" y="130">甲</text>
-    <text x="236" y="130">乙</text>
-  </g>
-</svg>
+            <div id="p12_ans-6-2" class="answer-box hidden box-amber">
+              <div class="ans-line">（1 + 9%）×（1 + 9%）− 1</div>
+              <div class="ans-line">= 1.09 × 1.09 − 1</div>
+              <div class="ans-line">= 1.1881 − 1</div>
+              <div class="ans-line">= 0.1881</div>
+              <div class="ans-line">= 18.81%</div>
+              <div class="ans-final">答：今年用电量比前年增加了 18.81%。</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- P12-S6-Q5 -->
+        <div class="question-block">
+          <div class="question-item">
+            <div class="question-text">5. 根据统计图中的数据回答下列问题。</div>
+            <div class="chart-title">欣欣花店上周销售记录统计图</div>
+            <!-- 第5题统计图数据核对：横轴从0断开后为36～49，每格1枝；康乃馨43枝、菊花38枝、百合39枝、玫瑰48枝。总量43+38+39+48=168（枝）；玫瑰占48÷168≈28.6%；康乃馨比百合多(43−39)÷39≈10.3%。 -->
+            <div class="chart-scroll">
+              <div class="svg-card" style="width:100%; align-items:stretch;">
+                <svg viewBox="0 0 780 360" width="780" height="360" role="img" aria-label="横向条形统计图：康乃馨43枝，菊花38枝，百合39枝，玫瑰48枝，横轴从0断开后为36到49">
+                  <g stroke="#334155" stroke-width="1.1">
+                    <line x1="150" y1="56" x2="660" y2="56"/>
+                    <line x1="150" y1="84" x2="660" y2="84"/>
+                    <line x1="150" y1="112" x2="660" y2="112"/>
+                    <line x1="150" y1="140" x2="660" y2="140"/>
+                    <line x1="150" y1="168" x2="660" y2="168"/>
+                    <line x1="150" y1="196" x2="660" y2="196"/>
+                    <line x1="150" y1="224" x2="660" y2="224"/>
+                    <line x1="150" y1="252" x2="660" y2="252"/>
+                    <line x1="150" y1="280" x2="660" y2="280"/>
+                    <line x1="150" y1="308" x2="660" y2="308"/>
+                    <line x1="150" y1="56" x2="150" y2="308"/>
+                    <line x1="184" y1="56" x2="184" y2="308"/>
+                    <line x1="218" y1="56" x2="218" y2="308"/>
+                    <line x1="252" y1="56" x2="252" y2="308"/>
+                    <line x1="286" y1="56" x2="286" y2="308"/>
+                    <line x1="320" y1="56" x2="320" y2="308"/>
+                    <line x1="354" y1="56" x2="354" y2="308"/>
+                    <line x1="388" y1="56" x2="388" y2="308"/>
+                    <line x1="422" y1="56" x2="422" y2="308"/>
+                    <line x1="456" y1="56" x2="456" y2="308"/>
+                    <line x1="490" y1="56" x2="490" y2="308"/>
+                    <line x1="524" y1="56" x2="524" y2="308"/>
+                    <line x1="558" y1="56" x2="558" y2="308"/>
+                    <line x1="592" y1="56" x2="592" y2="308"/>
+                    <line x1="626" y1="56" x2="626" y2="308"/>
+                    <line x1="660" y1="56" x2="660" y2="308"/>
+                  </g>
+                  <rect x="155" y="301" width="26" height="14" fill="#ffffff"/>
+                  <path d="M 156 308 L 161 301 L 167 315 L 173 301 L 179 315 L 184 308" fill="none" stroke="#0f172a" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+                  <line x1="150" y1="38" x2="150" y2="308" stroke="#0f172a" stroke-width="2.4"/>
+                  <line x1="150" y1="308" x2="698" y2="308" stroke="#0f172a" stroke-width="2.4"/>
+                  <text x="152" y="30" font-size="18" font-weight="700" fill="#0f172a">类别</text>
+                  <rect x="150" y="84" width="272" height="28" fill="#93c5fd" stroke="#1e3a8a" stroke-width="1.5"/>
+                  <rect x="150" y="140" width="102" height="28" fill="#93c5fd" stroke="#1e3a8a" stroke-width="1.5"/>
+                  <rect x="150" y="196" width="136" height="28" fill="#93c5fd" stroke="#1e3a8a" stroke-width="1.5"/>
+                  <rect x="150" y="252" width="442" height="28" fill="#93c5fd" stroke="#1e3a8a" stroke-width="1.5"/>
+                  <g font-size="18" font-weight="700" fill="#0f172a" text-anchor="middle">
+                    <text x="439" y="104">43</text>
+                    <text x="269" y="160">38</text>
+                    <text x="303" y="216">39</text>
+                    <text x="609" y="272">48</text>
+                  </g>
+                  <g font-size="19" font-weight="700" fill="#0f172a" text-anchor="end">
+                    <text x="140" y="104">康乃馨</text>
+                    <text x="140" y="160">菊花</text>
+                    <text x="140" y="216">百合</text>
+                    <text x="140" y="272">玫瑰</text>
+                  </g>
+                  <g font-size="17" font-weight="700" fill="#0f172a" text-anchor="middle">
+                    <text x="150" y="334">0</text>
+                    <text x="184" y="334">36</text>
+                    <text x="218" y="334">37</text>
+                    <text x="252" y="334">38</text>
+                    <text x="286" y="334">39</text>
+                    <text x="320" y="334">40</text>
+                    <text x="354" y="334">41</text>
+                    <text x="388" y="334">42</text>
+                    <text x="422" y="334">43</text>
+                    <text x="456" y="334">44</text>
+                    <text x="490" y="334">45</text>
+                    <text x="524" y="334">46</text>
+                    <text x="558" y="334">47</text>
+                    <text x="592" y="334">48</text>
+                    <text x="626" y="334">49</text>
+                  </g>
+                  <text x="706" y="334" font-size="17" font-weight="700" fill="#0f172a">数量/枝</text>
+                </svg>
               </div>
             </div>
+          </div>
+
+          <div class="question-item sub-question-divider">
+            <div class="question-text">（1）上周这四种花一共卖出了（<span class="blank-line" data-fill="168"></span>）枝。</div>
             <div class="btn-row">
-              <button type="button" onclick="toggleBoxAnswer('p13_ans-s1', this)" class="btn-toggle answer-toggle-btn btn-amber" data-open="false">查看答案</button>
+              <button type="button" onclick="toggleInlineAnswer(this)" class="btn-toggle answer-toggle-btn btn-amber" data-open="false">查看答案</button>
             </div>
-            <div id="p13_ans-s1" class="answer-box hidden box-amber">
-              <div class="ans-line">甲、乙两个三角形的面积和是平行四边形面积的 <span class="frac"><span class="frac-num">1</span><span class="frac-den">2</span></span>。</div>
-              <div class="ans-line"><span class="frac"><span class="frac-num">1</span><span class="frac-den">2</span></span> − <span class="frac"><span class="frac-num">5</span><span class="frac-den">16</span></span> = <span class="frac"><span class="frac-num">3</span><span class="frac-den">16</span></span></div>
-              <div class="ans-line">45 ÷ <span class="frac"><span class="frac-num">3</span><span class="frac-den">16</span></span> = 240（平方厘米）</div>
-              <div class="ans-final">答：平行四边形的面积是 240 平方厘米。</div>
+          </div>
+
+          <div class="question-item sub-question-divider">
+            <div class="question-text">（2）上周卖出的玫瑰数量占这四种花销售总量的百分之多少？（百分号前保留一位小数）</div>
+            <div class="btn-row">
+              <button type="button" onclick="toggleBoxAnswer('p12_ans-6-5-2', this)" class="btn-toggle answer-toggle-btn btn-amber" data-open="false">查看答案</button>
+            </div>
+            <div id="p12_ans-6-5-2" class="answer-box hidden box-amber">
+              <div class="ans-line">43 + 38 + 39 + 48 = 168（枝）</div>
+              <div class="ans-line">48 ÷ 168 ≈ 0.286</div>
+              <div class="ans-line">0.286 = 28.6%</div>
+              <div class="ans-final">答：玫瑰数量占销售总量的 28.6%。</div>
+            </div>
+          </div>
+
+          <div class="question-item sub-question-divider">
+            <div class="question-text">（3）上周康乃馨的销量比百合多百分之多少？这个花店马上要进货，结合计算出的百分数信息，你认为多进哪种花比较好？为什么？</div>
+            <div class="btn-row">
+              <button type="button" onclick="toggleBoxAnswer('p12_ans-6-5-3', this)" class="btn-toggle answer-toggle-btn btn-amber" data-open="false">查看答案</button>
+            </div>
+            <div id="p12_ans-6-5-3" class="answer-box hidden box-amber">
+              <div class="ans-line">（43 − 39）÷ 39</div>
+              <div class="ans-line">= 4 ÷ 39</div>
+              <div class="ans-line">≈ 0.103</div>
+              <div class="ans-line">= 10.3%</div>
+              <div class="ans-final">答：康乃馨的销量比百合多 10.3%。多进玫瑰比较好，因为玫瑰的销量最多，占四种花销售总量的 28.6%，最受欢迎。</div>
             </div>
           </div>
         </div>
 
-        <!-- P14-S5-Q1 -->
+        <!-- P13-S6-Q2 -->
         <div class="question-block">
           <div class="question-item">
             <div class="question-text">
-              3. 甲、乙两个施工队同时从山的两端往中间开凿一条长 480 米的隧道。甲队的掘进速度是乙队的 <span class="frac"><span class="frac-num">3</span><span class="frac-den">2</span></span> 倍，8 天后这条隧道开凿完毕。甲、乙两队平均每天分别掘进隧道多少米？
+              6. 实验小学十月份用水 120 立方米，比九月份节约了 30 立方米。十月份用水比九月份用水节约百分之多少？
             </div>
             <div class="btn-row">
-              <button type="button" onclick="toggleBoxAnswer('p14_ans-s1', this)" class="btn-toggle answer-toggle-btn btn-amber" data-open="false">查看答案</button>
+              <button type="button" onclick="toggleBoxAnswer('p13_ans-s2', this)" class="btn-toggle answer-toggle-btn btn-amber" data-open="false">查看答案</button>
             </div>
-            <div id="p14_ans-s1" class="answer-box hidden box-amber">
-              <div class="ans-line calc-line">480 ÷ 8 = 60（米）</div>
-              <div class="ans-line calc-line">60 ÷ （1 + <span class="frac"><span class="frac-num">3</span><span class="frac-den">2</span></span>）= 24（米）</div>
-              <div class="ans-line calc-line">24 × <span class="frac"><span class="frac-num">3</span><span class="frac-den">2</span></span> = 36（米）</div>
-              <div class="ans-final">答：甲队平均每天掘进 36 米，乙队平均每天掘进 24 米。</div>
+            <div id="p13_ans-s2" class="answer-box hidden box-amber">
+              <div class="ans-line">120 + 30 = 150（立方米）</div>
+              <div class="ans-line">30 ÷ 150 = 0.2 = 20%</div>
+              <div class="ans-final">答：十月份用水比九月份用水节约 20%。</div>
             </div>
           </div>
         </div>
 
-        <!-- P15-S6-Q4 -->
+        <!-- P13-S6-Q3 -->
         <div class="question-block">
           <div class="question-item">
             <div class="question-text">
-              4. 消防站的食堂购进两筐蔬菜，第一筐有 160 千克。如果从第一筐中拿走 75%，从第二筐中拿走<span class="frac"><span class="frac-num">1</span><span class="frac-den">3</span></span>，那么两筐蔬菜剩下的质量正好相等。第二筐蔬菜原来有多少千克？
+              7. “书香校园读书节”活动中，红红、明明、兰兰都在各自阅读《童年》这本书。阅读一周后，得到信息如下：<br />
+              ① 红红说：“我读了 35 页。”<br />
+              ② 明明说：“我读的页数比红红读的多 20%。”<br />
+              ③ 兰兰说：“我读的页数是红红读的 <span class="frac"><span class="frac-num">2</span><span class="frac-den">5</span></span>。”<br />
+              阅读一周后，明明和兰兰各读了多少页？
             </div>
             <div class="btn-row">
-              <button type="button" onclick="toggleBoxAnswer('p15_ans-6-4', this)" class="btn-toggle answer-toggle-btn btn-amber" data-open="false">查看答案</button>
+              <button type="button" onclick="toggleBoxAnswer('p13_ans-s3', this)" class="btn-toggle answer-toggle-btn btn-amber" data-open="false">查看答案</button>
             </div>
-            <div id="p15_ans-6-4" class="answer-box hidden box-amber">
-              <div class="ans-line">160 × (1 − 75%) ÷ (1 − <span class="frac"><span class="frac-num">1</span><span class="frac-den">3</span></span>)</div>
-              <div class="ans-line">= 160 × 25% ÷ <span class="frac"><span class="frac-num">2</span><span class="frac-den">3</span></span></div>
-              <div class="ans-line">= 40 ÷ <span class="frac"><span class="frac-num">2</span><span class="frac-den">3</span></span></div>
-              <div class="ans-line">= 60（千克）</div>
-              <div class="ans-final">答：第二筐蔬菜原来有 60 千克。</div>
+            <div id="p13_ans-s3" class="answer-box hidden box-amber">
+              <div class="ans-line">35 ×（1 + 20%）= 42（页）</div>
+              <div class="ans-line">35 × <span class="frac"><span class="frac-num">2</span><span class="frac-den">5</span></span> = 14（页）</div>
+              <div class="ans-final">答：明明读了 42 页，兰兰读了 14 页。</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- P13-S6-Q4 -->
+        <div class="question-block">
+          <div class="question-item">
+            <div class="question-text">
+              8. 据统计，卡塔尔世界杯的票价是过去 20 年来世界杯比赛中最贵的一届，其门票的平均价格约合人民币 2400 元，比俄罗斯世界杯门票的平均价格约高出 33%，俄罗斯世界杯门票的平均价格约合人民币多少元？（得数保留整数）
+            </div>
+            <div class="btn-row">
+              <button type="button" onclick="toggleBoxAnswer('p13_ans-s4', this)" class="btn-toggle answer-toggle-btn btn-amber" data-open="false">查看答案</button>
+            </div>
+            <div id="p13_ans-s4" class="answer-box hidden box-amber">
+              <div class="ans-line">2400 ÷（1 + 33%）</div>
+              <div class="ans-line">= 2400 ÷ 1.33</div>
+              <div class="ans-line">≈ 1804.51（元）</div>
+              <div class="ans-line">≈ 1805（元）</div>
+              <div class="ans-final">答：俄罗斯世界杯门票的平均价格约合人民币 1805 元。</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- P13-S6-Q7 -->
+        <div class="question-block">
+          <div class="question-item">
+            <div class="question-text">9. 根据甲、乙两人的对话，这部手机的原价是多少元？</div>
+            <div class="dialog-box">
+              <span class="dialog-line">甲：“我的预算只有 4200 元。”</span>
+              <span class="dialog-line">乙：“这部手机正在打八折促销哦！”</span>
+              <span class="dialog-line">甲：“哇！这样比我的预算还便宜 200 元，马上买。”</span>
+            </div>
+            <div class="btn-row">
+              <button type="button" onclick="toggleBoxAnswer('p13_ans-s7', this)" class="btn-toggle answer-toggle-btn btn-amber" data-open="false">查看答案</button>
+            </div>
+            <div id="p13_ans-s7" class="answer-box hidden box-amber">
+              <div class="ans-line">4200 − 200 = 4000（元）</div>
+              <div class="ans-line">4000 ÷ 80% = 5000（元）</div>
+              <div class="ans-final">答：这部手机的原价是 5000 元。</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- P14-S5-Q2 -->
+        <div class="question-block">
+          <div class="question-item">
+            <div class="question-text">
+              10. <span class="q-badge badge-amber">新考法</span><span class="q-badge badge-amber">评价说明</span>某小区一则售房广告如下：本小区环境优美，景色宜人，占地面积 20 公顷。其中绿化面积占 <span class="frac"><span class="frac-num">1</span><span class="frac-den">4</span></span>，住宅楼占地 12 公顷，剩余 20% 为儿童游乐场、篮球场、道路等公共设施。请根据以上信息判断该广告是否真实，并说明理由。
+            </div>
+            <div class="btn-row">
+              <button type="button" onclick="toggleBoxAnswer('p14_ans-s2', this)" class="btn-toggle answer-toggle-btn btn-amber" data-open="false">查看答案</button>
+            </div>
+            <div id="p14_ans-s2" class="answer-box hidden box-amber">
+              <div class="ans-line">假设广告所说的“剩余 20% 为公共设施”成立，则三部分占地之和为：</div>
+              <div class="ans-line calc-line">20 × <span class="frac"><span class="frac-num">1</span><span class="frac-den">4</span></span> = 5（公顷）……绿化面积</div>
+              <div class="ans-line calc-line">20 × 20% = 4（公顷）……公共设施用地</div>
+              <div class="ans-line calc-line">5 + 12 + 4 = 21（公顷）</div>
+              <div class="ans-line">21 &gt; 20，超过了小区总占地面积，矛盾。</div>
+              <div class="ans-final">答：该广告不真实。</div>
+              <div class="ans-line" style="color:#475569;">（也可以直接算：公共设施用地实际为 20 − 5 − 12 = 3（公顷），只占总面积的 3 ÷ 20 = 15%，不是 20%。）</div>
             </div>
           </div>
         </div>
@@ -1863,8 +2073,68 @@ var e=`<!DOCTYPE html>
         spacer.className = 'print-work-space ' + cls;
         spacer.setAttribute('aria-hidden', 'true');
         if (box.parentNode) box.parentNode.insertBefore(spacer, box.nextSibling);
+        if (!item.querySelector('.sub-grid-2, .diagram-row, .op-layout, .chart-scroll, .chart-wrap, .fig-grid-3, .svg-grid-4, .data-table-wrap, .reading-box, .formula-box, .dialog-box')) {
+          var directTexts = 0, directCenter = null;
+          for (var c = 0; c < item.children.length; c++) {
+            var ch = item.children[c];
+            if (ch.classList && ch.classList.contains('question-text')) directTexts++;
+            else if (ch.classList && ch.classList.contains('center-box')) {
+              if (directCenter) { directCenter = null; break; }
+              directCenter = ch;
+            }
+          }
+          if (directTexts === 1 && directCenter) {
+            var figSvg = directCenter.querySelector('svg');
+            var svgW = figSvg ? parseFloat(figSvg.style.getPropertyValue('--svg-w') || '0') : 0;
+            if (figSvg && svgW > 0 && svgW <= 620) item.classList.add('print-fig-right');
+          }
+        }
       }
     }
+    function initNoWrapBlanks() {
+      var blanks = document.querySelectorAll('.blank-line');
+      for (var i = 0; i < blanks.length; i++) {
+        var b = blanks[i];
+        var p = b.parentNode;
+        if (!p || (p.classList && (p.classList.contains('nowrap') || p.classList.contains('nowrap-group') || p.classList.contains('nb') || p.classList.contains('frac-num') || p.classList.contains('frac-den')))) continue;
+        var prev = b.previousSibling;
+        var next = b.nextSibling;
+        if (!prev || prev.nodeType !== 3 || !next || next.nodeType !== 3) continue;
+        var pv = prev.nodeValue, nv = next.nodeValue;
+        var openMatch = pv.match(/([（(][ \\t]*)$/);
+        if (!openMatch) continue;
+        var closeMatch = nv.match(/^([ \\t]*[）)])/);
+        if (closeMatch) {
+          prev.nodeValue = pv.slice(0, pv.length - openMatch[1].length);
+          next.nodeValue = nv.slice(closeMatch[1].length);
+          var wrap = document.createElement('span');
+          wrap.className = 'nowrap';
+          p.insertBefore(wrap, b);
+          wrap.appendChild(document.createTextNode(openMatch[1]));
+          wrap.appendChild(b);
+          wrap.appendChild(document.createTextNode(closeMatch[1]));
+        } else if (/^[ \\t]*[,，][ \\t]*$/.test(nv) && next.nextSibling && next.nextSibling.classList && next.nextSibling.classList.contains('blank-line')) {
+          var b2 = next.nextSibling;
+          var after2 = b2.nextSibling;
+          if (after2 && after2.nodeType === 3) {
+            var close2 = after2.nodeValue.match(/^([ \\t]*[）)])/);
+            if (close2) {
+              prev.nodeValue = pv.slice(0, pv.length - openMatch[1].length);
+              after2.nodeValue = after2.nodeValue.slice(close2[1].length);
+              var wrap2 = document.createElement('span');
+              wrap2.className = 'nowrap';
+              p.insertBefore(wrap2, b);
+              wrap2.appendChild(document.createTextNode(openMatch[1]));
+              wrap2.appendChild(b);
+              wrap2.appendChild(next);
+              wrap2.appendChild(b2);
+              wrap2.appendChild(document.createTextNode(close2[1]));
+            }
+          }
+        }
+      }
+    }
+    initNoWrapBlanks();
     initPrintSvgScale();
     initPrintWorkSpace();
     window.addEventListener('scroll', syncCompactHeader, { passive: true });

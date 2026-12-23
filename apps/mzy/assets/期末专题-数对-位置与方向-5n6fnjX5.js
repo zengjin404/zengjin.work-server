@@ -551,7 +551,8 @@ var e=`<!DOCTYPE html>
     html[device="mob"] .line-blank { min-width: 170px; }
     html[device="mob"] .radar-svg { min-width: 0; width: 100%; height: auto; }
 
-    .print-work-space { display: none; }
+    .print-side-text { display: contents; }
+    .print-work-space, .print-field { display: none; }
 
     /* ==================== 打印导出 PDF 专属样式 ==================== */
     @media print {
@@ -591,10 +592,11 @@ var e=`<!DOCTYPE html>
         --print-tag-size: 13px;
         --print-svg-label: 13px;
         --print-svg-scale: 0.56;
-        --print-gap: 14px;
-        --print-q-pad: 12px;
-        --print-item-gap: 8px;
-        --print-sec-pad-y: 12px;
+        --print-gap: 9px;
+        --print-sec-gap: 13px;
+        --print-q-pad: 5px;
+        --print-item-gap: 5.5px;
+        --print-sec-pad-y: 4.5px;
         --print-sec-pad-x: 16px;
         --print-blank-w: 64px;
         --print-frac-blank-w: 24px;
@@ -619,10 +621,11 @@ var e=`<!DOCTYPE html>
         --print-tag-size: 12.5px;
         --print-svg-label: 12.5px;
         --print-svg-scale: 0.52;
-        --print-gap: 12px;
-        --print-q-pad: 10px;
-        --print-item-gap: 6.5px;
-        --print-sec-pad-y: 10px;
+        --print-gap: 7px;
+        --print-sec-gap: 11px;
+        --print-q-pad: 6.5px;
+        --print-item-gap: 4px;
+        --print-sec-pad-y: 6.5px;
         --print-sec-pad-x: 14px;
         --print-blank-w: 58px;
         --print-frac-blank-w: 22px;
@@ -647,10 +650,11 @@ var e=`<!DOCTYPE html>
         --print-tag-size: 13.5px;
         --print-svg-label: 13.5px;
         --print-svg-scale: 0.60;
-        --print-gap: 15px;
-        --print-q-pad: 13px;
-        --print-item-gap: 9px;
-        --print-sec-pad-y: 13px;
+        --print-gap: 8px;
+        --print-sec-gap: 15px;
+        --print-q-pad: 7.5px;
+        --print-item-gap: 4.5px;
+        --print-sec-pad-y: 5.5px;
         --print-sec-pad-x: 17px;
         --print-blank-w: 66px;
         --print-frac-blank-w: 25px;
@@ -663,32 +667,40 @@ var e=`<!DOCTYPE html>
         --print-work-lg: 104px;
         --print-work-xl: 142px;
       }
-      html, body { background-color: #ffffff !important; padding-bottom: 0 !important; font-family: "Times New Roman", Georgia, "SimSun", "STSong", "Songti SC", "NSimSun", "Noto Serif CJK SC", "Source Han Serif SC", serif !important; font-size: var(--print-font-size) !important; line-height: 1.55 !important; overflow: visible !important; }
+      html, body { background-color: #ffffff !important; padding-bottom: 0 !important; font-family: "Times New Roman", Georgia, "SimSun", "STSong", "Songti SC", "NSimSun", "Noto Serif CJK SC", "Source Han Serif SC", serif !important; font-size: var(--print-font-size) !important; line-height: 1.48 !important; overflow: visible !important; }
       .sticky-header, .answer-toggle-btn, .btn-toggle, .no-print, .btn-row { display: none !important; }
       .main-container { display: block !important; max-width: 100% !important; padding: 0 !important; }
       .main-container > * + * { margin-top: var(--print-gap) !important; }
-      .paper-banner { padding: 12px 16px !important; border-width: 2px !important; box-shadow: none !important; break-inside: avoid; page-break-inside: avoid; }
-      .paper-banner h2 { font-size: var(--print-h2-size) !important; }
-      .paper-meta { margin-top: 8px !important; padding: 6px 12px !important; font-size: var(--print-meta-font-size) !important; gap: 16px !important; }
-      .section-card { border-width: 2px !important; box-shadow: none !important; border-radius: 14px !important; overflow: visible !important; }
-      .section-header { padding: 8px 16px !important; border-radius: 11px 11px 0 0 !important; break-after: avoid; page-break-after: avoid; }
-      .section-header h3 { font-size: var(--print-h3-size) !important; }
-      .section-tag { font-size: var(--print-tag-size) !important; }
-      .section-body { padding: var(--print-sec-pad-y) var(--print-sec-pad-x) !important; }
+      .paper-banner { padding: 2px 0 6px !important; border: none !important; border-radius: 0 !important; background: transparent !important; box-shadow: none !important; break-inside: avoid; page-break-inside: avoid; }
+      .print-head-bar { display: grid !important; grid-template-columns: 1fr auto 1fr !important; align-items: baseline !important; gap: 12px !important; width: 100% !important; }
+      .print-field { display: inline-flex !important; align-items: baseline !important; font-size: var(--print-meta-font-size) !important; font-weight: 600 !important; color: #0f172a !important; white-space: nowrap !important; }
+      .print-field-left { justify-self: start !important; }
+      .print-field-right { justify-self: end !important; }
+      .print-field-line { display: inline-block !important; width: 72px !important; border-bottom: 1px solid #334155 !important; margin-left: 2px !important; }
+      .print-field-right .print-field-line { width: 54px !important; }
+      .paper-banner h2 { font-size: var(--print-h2-size) !important; color: #0f172a !important; }
+      .paper-meta { display: none !important; }
+      .section-card { border: none !important; border-radius: 0 !important; box-shadow: none !important; background: transparent !important; overflow: visible !important; }
+      .paper-banner + .section-card { margin-top: 8px !important; }
+      .section-card + .section-card { margin-top: var(--print-sec-gap) !important; }
+      .section-header, .section-header.hdr-orange, .section-header.hdr-emerald, .section-header.hdr-purple, .section-header.hdr-rose, .section-header.hdr-amber { background: none !important; background-color: transparent !important; color: #0f172a !important; padding: 2px 0 4px !important; border-radius: 0 !important; border-bottom: 1px dashed #64748b !important; break-after: avoid; page-break-after: avoid; }
+      .section-header h3 { font-size: var(--print-h3-size) !important; color: #0f172a !important; line-height: 1.3 !important; }
+      .section-tag { font-size: var(--print-tag-size) !important; font-weight: 600 !important; color: #475569 !important; background: none !important; padding: 0 !important; border-radius: 0 !important; }
+      .section-body { padding: var(--print-sec-pad-y) 2px !important; }
       /* 仅保护图片/图表/表格/多栏图组本身不被断裂，题干、小题、答案框允许自然分页，避免浪费半页纸 */
       .question-block, .question-item, .sub-card-emerald, .sub-card-rose, .sub-card-amber, .answer-box { break-inside: auto !important; page-break-inside: auto !important; }
       .svg-card, .center-box, .chart-scroll, .chart-wrap, .diagram-row, .fig-row, .op-layout, .op-flex-row, .svg-grid-4, .fig-grid-3, .sub-grid-2, .numline-grid, .speech-card, .data-table, .formula-box, .ans-group { break-inside: avoid !important; page-break-inside: avoid !important; }
-      .question-block { display: block !important; padding-top: var(--print-q-pad) !important; margin-top: var(--print-q-pad) !important; }
-      .question-block:first-child { padding-top: 0 !important; margin-top: 0 !important; }
+      .question-block { display: block !important; border-top: none !important; padding-top: 0 !important; margin-top: var(--print-q-pad) !important; }
+      .question-block:first-child { margin-top: 0 !important; }
       .question-block > * + *, .question-item > * + * { margin-top: var(--print-item-gap) !important; }
       .question-item { display: block !important; }
-      .sub-question-divider { padding-top: 10px !important; margin-top: 10px !important; }
+      .sub-question-divider { border-top: none !important; padding-top: 0 !important; margin-top: var(--print-item-gap) !important; }
       .question-text, .sub-q-text, .desc-line, .sub-line, .ans-line { orphans: 2; widows: 2; }
       .question-text, .sub-q-text, .desc-line, .sub-line, .frac-eq, .calc-expr, .compare-item, .calc-problem, .dialog-box { font-size: var(--print-font-size) !important; line-height: 1.55 !important; }
       .speech-avatar { width: var(--print-avatar-size) !important; height: var(--print-avatar-size) !important; font-size: var(--print-avatar-font) !important; }
       .blank-line { min-width: var(--print-blank-w) !important; border-bottom-width: 1px !important; }
       .line-blank, .stem-underline { border-bottom-width: 1px !important; }
-      .frac-num { border-bottom-width: 1.2px !important; }
+      .frac-num, .frac-eq .frac-num { border-bottom-width: 1px !important; }
       .frac-blank .blank-line { min-width: var(--print-frac-blank-w) !important; padding: 0 2px !important; border-bottom: none !important; }
       .calc-grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 10px 24px !important; padding-left: 1.5em !important; }
       .calc-grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; gap: 8px 16px !important; padding-left: 1em !important; }
@@ -706,7 +718,8 @@ var e=`<!DOCTYPE html>
       .op-flex-row { flex-direction: row !important; align-items: center !important; gap: 16px !important; }
       .frac-eq, .calc-expr { padding-left: 1.2em !important; }
       .frac, .frac-blank { break-inside: avoid !important; white-space: nowrap !important; }
-      .reading-box, .record-box, .deal-box { font-size: var(--print-meta-font-size) !important; padding: 8px 12px !important; }
+      .reading-box, .record-box, .deal-box { font-size: var(--print-meta-font-size) !important; padding: 5px 10px !important; }
+      .formula-box, .dialog-box, .speech-card { padding: 5px 10px !important; }
       .compare-row { padding-left: 1.5em !important; gap: 8px 24px !important; }
       .circle-svg { width: var(--print-circle-size) !important; height: var(--print-circle-size) !important; }
       .numline-opt svg { width: var(--print-numline-w) !important; }
@@ -716,13 +729,19 @@ var e=`<!DOCTYPE html>
       .chart-wrap svg { margin: 0 auto !important; }
       .ans-chart { max-width: 310px !important; max-height: 175px !important; }
       .data-table { min-width: 0 !important; }
-      .data-table th, .data-table td { padding: 7px 6px !important; font-size: var(--print-meta-font-size) !important; }
-      .svg-card { padding: 6px 10px !important; box-shadow: none !important; border-width: 1.5px !important; }
+      .data-table th, .data-table td { padding: 4px 6px !important; font-size: var(--print-meta-font-size) !important; }
+      .data-table, .data-table th, .data-table td,
+      .reading-box, .record-box, .deal-box, .dialog-box, .formula-box,
+      .speech-card, .speech-avatar, .speech-bubble, .q-badge,
+      .sub-card-emerald, .sub-card-rose, .sub-card-amber { border-width: 1px !important; }
+      .svg-card, .op-layout .svg-card, .fig-grid-3 .svg-card, .chart-scroll .svg-card { border: none !important; border-radius: 0 !important; padding: 0 !important; margin: 0 !important; background: transparent !important; box-shadow: none !important; }
+      .diagram-row, .fig-row { gap: 10px 18px !important; }
+      .ans-svg-wrap { margin: 4px 0 6px 0 !important; }
       .svg-card svg { max-width: 100% !important; height: auto !important; }
       /* 所有独立配图按统一倍率（--print-svg-scale，小/中/大字联动）等比缩放，嵌入式多栏配图不标记 data-print-scale 不受影响 */
       svg[data-print-scale="1"] { width: calc(var(--svg-w) * var(--print-svg-scale)) !important; max-width: 100% !important; min-width: 0 !important; height: auto !important; }
       .svg-label { font-size: var(--print-svg-label) !important; margin-top: 2px !important; }
-      .answer-box { font-size: var(--print-ans-font-size) !important; line-height: 1.5 !important; padding: 10px 14px !important; border-left-width: 5px !important; }
+      .answer-box { font-size: var(--print-ans-font-size) !important; line-height: 1.5 !important; padding: 6px 10px !important; border-left-width: 1px !important; }
       .fig-grid-3 .svg-card svg,
       .svg-grid-4 .svg-card svg { max-width: 86% !important; margin: 0 auto !important; }
       html[data-font-scale="sm"] .op-layout { grid-template-columns: 1.26fr 0.74fr !important; }
@@ -733,11 +752,10 @@ var e=`<!DOCTYPE html>
       html[data-font-scale="lg"] .svg-grid-4 .svg-card svg { max-width: 91% !important; margin: 0 auto !important; }
       html[data-font-scale="sm"] .ans-chart { max-width: 285px !important; max-height: 160px !important; }
       html[data-font-scale="lg"] .ans-chart { max-width: 330px !important; max-height: 185px !important; }
-      html[data-font-scale="sm"] .paper-banner { padding: 8px 12px !important; }
-      html[data-font-scale="sm"] .section-header { padding: 6px 12px !important; }
-      html[data-font-scale="sm"] .data-table th, html[data-font-scale="sm"] .data-table td { padding: 5px 5px !important; }
-      html[data-font-scale="sm"] .svg-card { padding: 4px 8px !important; }
-      html[data-font-scale="sm"] .answer-box { padding: 7px 11px !important; }
+      html[data-font-scale="sm"] .paper-banner { padding: 0 0 4px !important; }
+      html[data-font-scale="sm"] .section-header { padding: 1px 0 3px !important; }
+      html[data-font-scale="sm"] .data-table th, html[data-font-scale="sm"] .data-table td { padding: 3px 5px !important; }
+      html[data-font-scale="sm"] .answer-box { padding: 5px 9px !important; }
       .answer-box.hidden + .print-work-space { display: block !important; }
       .print-work-space.work-md { height: var(--print-work-md) !important; }
       .print-work-space.work-lg { height: var(--print-work-lg) !important; }
@@ -748,6 +766,132 @@ var e=`<!DOCTYPE html>
       .question-item.has-calc-grid .calc-problem { break-inside: avoid !important; page-break-inside: avoid !important; }
       .question-item.has-calc-grid:not(.ans-open) .calc-cell,
       .question-item.has-calc-grid:not(.ans-open) .calc-problem { padding-bottom: var(--print-calc-space) !important; }
+      .question-item.print-fig-right { display: grid !important; grid-template-columns: minmax(0, 1fr) auto !important; column-gap: 16px !important; align-items: start !important; break-inside: avoid !important; page-break-inside: avoid !important; }
+      .question-item.print-fig-right > .question-text { grid-column: 1 !important; grid-row: 1 !important; margin-top: 0 !important; }
+      .question-item.print-fig-right > .center-box { grid-column: 2 !important; grid-row: 1 / span 2 !important; justify-content: flex-end !important; margin-top: 0 !important; }
+      .question-item.print-fig-right > .answer-box,
+      .question-item.print-fig-right > .print-work-space { grid-column: 1 !important; grid-row: 2 !important; }
+      .question-item.print-fig-right > .print-work-space.work-md { height: 52px !important; }
+      .question-item.print-fig-right > .print-work-space.work-lg { height: 64px !important; }
+      .question-item.print-fig-right > .print-work-space.work-xl { height: 92px !important; }
+      html[data-font-scale="sm"] .question-item.print-fig-right > .print-work-space.work-md { height: 44px !important; }
+      html[data-font-scale="sm"] .question-item.print-fig-right > .print-work-space.work-lg { height: 54px !important; }
+      html[data-font-scale="sm"] .question-item.print-fig-right > .print-work-space.work-xl { height: 78px !important; }
+      html[data-font-scale="lg"] .question-item.print-fig-right > .print-work-space.work-md { height: 60px !important; }
+      html[data-font-scale="lg"] .question-item.print-fig-right > .print-work-space.work-lg { height: 74px !important; }
+      html[data-font-scale="lg"] .question-item.print-fig-right > .print-work-space.work-xl { height: 104px !important; }
+      .section-body.print-col-2 { column-count: 2 !important; column-gap: 18px !important; column-rule: 1px dashed #cbd5e1 !important; }
+      .section-body.print-col-2 > .question-block { break-inside: avoid !important; page-break-inside: avoid !important; margin-top: 0 !important; margin-bottom: var(--print-q-pad) !important; }
+      .section-body.print-col-2 .blank-line { min-width: 44px !important; }
+
+      /* 选一选允许跨页断开，避免整块甩到下一页 */
+      .sec-orange .numline-grid { break-inside: auto !important; page-break-inside: auto !important; }
+      .sec-orange .numline-opt { break-inside: avoid !important; page-break-inside: avoid !important; }
+
+      /* 选择题配图放在选项右侧（2-1、2-11） */
+      .question-item.print-opt-fig-right {
+        display: grid !important;
+        grid-template-columns: minmax(0, 1fr) auto !important;
+        column-gap: 14px !important;
+        row-gap: 6px !important;
+        align-items: start !important;
+      }
+      .question-item.print-opt-fig-right > .question-text { grid-column: 1 / -1 !important; grid-row: 1 !important; margin-top: 0 !important; }
+      .question-item.print-opt-fig-right > .options-list-1,
+      .question-item.print-opt-fig-right > .options-grid-4 {
+        grid-column: 1 !important;
+        grid-row: 2 !important;
+        margin-top: 0 !important;
+        align-self: center !important;
+        padding-left: 1em !important;
+      }
+      .question-item.print-opt-fig-right > .center-box {
+        grid-column: 2 !important;
+        grid-row: 2 !important;
+        justify-content: flex-end !important;
+        margin-top: 0 !important;
+      }
+      .question-item.print-opt-col-1 > .options-grid-4 { grid-template-columns: 1fr !important; gap: 10px !important; }
+
+      /* 操作与探究：配图放在题干右侧节省高度 */
+      .question-item.print-side-fig {
+        display: grid !important;
+        grid-template-columns: minmax(0, 1fr) auto !important;
+        column-gap: 14px !important;
+        row-gap: 6px !important;
+        align-items: start !important;
+        break-inside: avoid !important;
+        page-break-inside: avoid !important;
+      }
+      .question-item.print-side-fig > .question-text,
+      .question-item.print-side-fig > .print-side-text {
+        grid-column: 1 !important;
+        grid-row: 1 !important;
+        margin-top: 0 !important;
+        display: block !important;
+      }
+      .question-item.print-side-fig > .print-side-text > * + * { margin-top: 4px !important; }
+      .question-item.print-side-fig > .center-box {
+        grid-column: 2 !important;
+        grid-row: 1 !important;
+        justify-content: flex-end !important;
+        margin-top: 0 !important;
+      }
+      .question-item.print-side-fig > .center-box svg.svg-plane { max-width: 350px !important; }
+      .question-item.print-fig-center > .center-box { align-self: center !important; }
+
+      /* 3-2：题干通栏，表格缩短放左下，路线图垂直居中放右下 */
+      .question-item.print-table-fig-right {
+        display: grid !important;
+        grid-template-columns: minmax(0, 1fr) auto !important;
+        column-gap: 18px !important;
+        row-gap: 6px !important;
+        align-items: start !important;
+        break-inside: avoid !important;
+        page-break-inside: avoid !important;
+      }
+      .question-item.print-table-fig-right > .print-side-text {
+        grid-column: 1 / -1 !important;
+        grid-row: 1 !important;
+        display: block !important;
+        margin-top: 0 !important;
+      }
+      .question-item.print-table-fig-right > .print-side-text > * + * { margin-top: 2px !important; }
+      .question-item.print-table-fig-right > .data-table-wrap {
+        grid-column: 1 !important;
+        grid-row: 2 !important;
+        margin-top: 0 !important;
+        max-width: 360px !important;
+      }
+      .question-item.print-table-fig-right .data-table td:first-child { white-space: nowrap !important; }
+      .question-item.print-table-fig-right > .center-box {
+        grid-column: 2 !important;
+        grid-row: 2 !important;
+        justify-content: flex-end !important;
+        align-self: center !important;
+        margin-top: 0 !important;
+      }
+
+      /* 四、解决问题 4-1：象棋棋盘放在右侧跨 3 行 */
+      .question-block.print-chess-grid {
+        display: grid !important;
+        grid-template-columns: minmax(0, 1fr) auto !important;
+        column-gap: 14px !important;
+        row-gap: 6px !important;
+        align-items: start !important;
+        break-inside: avoid !important;
+        page-break-inside: avoid !important;
+      }
+      .question-block.print-chess-grid > .question-item { grid-column: 1 !important; margin-top: 0 !important; }
+      .question-block.print-chess-grid > .center-box {
+        grid-column: 2 !important;
+        grid-row: 1 / span 3 !important;
+        justify-content: flex-end !important;
+        margin-top: 0 !important;
+      }
+      .question-block.print-chess-grid .print-work-space { height: 44px !important; }
+      html[data-font-scale="sm"] .question-block.print-chess-grid .print-work-space { height: 38px !important; }
+      html[data-font-scale="lg"] .question-block.print-chess-grid .print-work-space { height: 50px !important; }
     }
   </style>
 </head>
@@ -795,9 +939,13 @@ var e=`<!DOCTYPE html>
 
   <main class="main-container">
     <div class="paper-banner">
-      <h2>期末专题 · 数对、位置与方向</h2>
+      <div class="print-head-bar">
+        <span class="print-field print-field-left">姓名：<span class="print-field-line"></span></span>
+        <h2>期末专题 · 数对、位置与方向</h2>
+        <span class="print-field print-field-right">分数：<span class="print-field-line"></span></span>
+      </div>
       <div class="paper-meta">
-        <span>填一填 15 题</span><span>选一选 13 题</span><span>判一判 2 题</span><span>操作与探究 6 题</span><span>解决问题 1 题</span>
+        <span>填一填 15 题</span><span>选一选 13 题</span><span>操作与探究 6 题</span><span>解决问题 1 题</span>
       </div>
     </div>
 
@@ -807,7 +955,7 @@ var e=`<!DOCTYPE html>
         <h3>一、填一填</h3>
         <span class="section-tag">共 15 题</span>
       </div>
-      <div class="section-body">
+      <div class="section-body print-col-2">
         <!-- P10-S1-Q1 -->
         <div class="question-block">
           <div class="question-item">
@@ -1437,8 +1585,8 @@ var e=`<!DOCTYPE html>
       <div class="section-body">
         <!-- P10-S2-Q1 -->
         <div class="question-block">
-          <div class="question-item">
-            <div class="question-text">1. 如下图，下面正确描述从火车站到公园行走路线的是<span class="nowrap">（<span class="blank-line blank-sm" data-fill="B"></span>）</span>。</div>
+          <div class="question-item print-opt-fig-right">
+            <div class="question-text">1. 如图，下面正确描述从火车站到公园行走路线的是<span class="nowrap">（<span class="blank-line blank-sm" data-fill="B"></span>）</span>。</div>
             <div class="center-box">
               <div class="svg-card">
                 <svg viewBox="0 0 560 230" width="520" role="img" aria-label="火车站到公园的路线图">
@@ -1680,7 +1828,7 @@ var e=`<!DOCTYPE html>
 
         <!-- P14-S1-Q2 -->
         <div class="question-block">
-          <div class="question-item">
+          <div class="question-item print-opt-fig-right print-opt-col-1">
             <div class="question-text">
               11. <span class="q-badge badge-orange">实验班原创</span><span class="q-badge badge-orange">推理意识</span>如图是两名同学在方格纸上玩五子棋游戏的对弈情况，若白棋 A 的位置记作 (3,9)，则黑棋下一步放在（<span class="blank-line blank-sm" data-fill="A"></span>）就可以先一步将五颗黑棋连成一条直线。
             </div>
@@ -1722,7 +1870,7 @@ var e=`<!DOCTYPE html>
             <div class="question-text">
               12. 以消防站地面为基准（记作 0 米），地下消防蓄水池低于地面 12 米，消防训练塔高出地面 18 米，下面说法正确的是<span class="nb">（<span class="blank-line" data-fill="B"></span>）</span>。
             </div>
-            <div class="options-list-1">
+            <div class="options-grid-2">
               <div>A. 蓄水池记作 +12 米，训练塔记作 −18 米</div>
               <div>B. 蓄水池记作 −12 米，训练塔记作 +18 米</div>
               <div>C. 蓄水池记作 +12 米，训练塔记作 +18 米</div>
@@ -1754,49 +1902,16 @@ var e=`<!DOCTYPE html>
       </div>
     </section>
 
-    <!-- ==================== 三、判一判 ==================== -->
-    <section class="section-card sec-emerald">
-      <div class="section-header hdr-emerald">
-        <h3>三、判一判</h3>
-        <span class="section-tag">共 2 题</span>
-      </div>
-      <div class="section-body">
-        <!-- P13-S3-Q2 -->
-        <div class="question-block">
-          <div class="question-item">
-            <div class="question-text">
-              1. 如果小丽家在学校的西偏北 35° 方向 600 米处，那么学校在小丽家的南偏东 55° 方向 600 米处。（<span class="blank-line" data-fill="√"></span>）
-            </div>
-            <div class="btn-row">
-              <button type="button" onclick="toggleInlineAnswer(this)" class="btn-toggle answer-toggle-btn btn-emerald" data-open="false">查看答案</button>
-            </div>
-          </div>
-        </div>
-
-        <!-- P15-S3-Q2 -->
-        <div class="question-block">
-          <div class="question-item">
-            <div class="question-text">
-              2. 消防站训练场用方格定位，数对 (6, 8) 和 (8, 6) 表示的是同一个位置。<span class="nb">（<span class="blank-line" data-fill="×"></span>）</span>
-            </div>
-            <div class="btn-row">
-              <button type="button" onclick="toggleInlineAnswer(this)" class="btn-toggle answer-toggle-btn btn-emerald" data-open="false">查看答案</button>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ==================== 四、操作与探究 ==================== -->
+    <!-- ==================== 三、操作与探究 ==================== -->
     <section class="section-card sec-purple">
       <div class="section-header hdr-purple">
-        <h3>四、操作与探究</h3>
+        <h3>三、操作与探究</h3>
         <span class="section-tag">共 6 题</span>
       </div>
       <div class="section-body">
         <!-- P10-S4-Q1 -->
         <div class="question-block">
-          <div class="question-item">
+          <div class="question-item print-side-fig">
             <div class="question-text">1. 宁波至慈溪市域铁路正在加速建造，此线起于江北孔浦站，止于慈溪火车站，共设 13 座车站。江北孔浦站在慈溪火车站东偏南 30°方向 45 km 处，请在如图中标出江北孔浦站的位置。</div>
             <div class="center-box">
               <div class="svg-card">
@@ -1842,10 +1957,13 @@ var e=`<!DOCTYPE html>
 
         <!-- P11-S4-Q3 -->
         <div class="question-block">
-          <div class="question-item">
-            <div class="question-text">2. 小兔串门。</div>
+          <div class="question-item print-table-fig-right">
+            <div class="print-side-text">
+                <div class="question-text">2. 小兔串门。</div>
             <!-- 第3题路线图核对：小兔家(45,58)→小牛家(150,58)水平向东，220 m；小牛家→小羊家(190,128)，以向南虚线为基准向东偏30°，即南偏东30°，250 m；小羊家→小猴家(310,128)水平向东，350 m；小猴家→小马家(450,48)，以向东虚线为基准向北偏30°，即东偏北30°，400 m。 -->
-            <div class="center-box">
+                <div class="question-text">根据路线图，说一说从小兔家到小马家所走的方向和路程，并完成下表。</div>
+              </div>
+              <div class="center-box">
               <div class="svg-card">
                 <svg viewBox="0 0 520 190" width="520" role="img" aria-label="小兔串门路线图：小兔家到小牛家220米，小牛家到小羊家250米，小羊家到小猴家350米，小猴家到小马家400米">
                   <line x1="45" y1="58" x2="150" y2="58" stroke="#1e293b" stroke-width="2.5" />
@@ -1878,11 +1996,10 @@ var e=`<!DOCTYPE html>
                 </svg>
               </div>
             </div>
-            <div class="question-text">根据上面的路线图，说一说从小兔家到小马家所走的方向和路程，并完成下表。</div>
-            <div class="data-table-wrap">
+              <div class="data-table-wrap">
               <table class="data-table">
                 <thead>
-                  <tr><th style="width:30%;"></th><th style="width:35%;">方向</th><th style="width:35%;">路程</th></tr>
+                  <tr><th style="width:36%;"></th><th style="width:34%;">方向</th><th style="width:30%;">路程</th></tr>
                 </thead>
                 <tbody>
                   <tr><td>小兔家→小牛家</td><td><span class="blank-line" data-fill="正东"></span></td><td><span class="blank-line" data-fill="220 m"></span></td></tr>
@@ -1900,14 +2017,27 @@ var e=`<!DOCTYPE html>
 
         <!-- P12-S5-Q1 -->
         <div class="question-block">
-          <div class="question-item">
-            <div class="op-layout">
-              <div>
+          <div class="op-layout">
+            <div>
+              <div class="question-item">
                 <div class="question-text">3. 量一量，算一算，画一画。</div>
                 <div class="sub-line">（1）以市中心为参照点，学校在市中心的<span class="nowrap-group">（<span class="blank-line" data-fill="东"></span>）</span>偏<span class="nowrap-group">（<span class="blank-line" data-fill="北"></span>）</span><span class="nowrap-group">（<span class="blank-line" data-fill="40"></span>）</span>°方向上。</div>
                 <div class="sub-line">（2）贝贝家在市中心的<span class="nowrap-group">（<span class="blank-line" data-fill="东"></span>）</span>偏<span class="nowrap-group">（<span class="blank-line" data-fill="南"></span>）</span><span class="nowrap-group">（<span class="blank-line" data-fill="15"></span>）</span>°方向上，距离市中心的实际距离是<span class="nowrap-group">（<span class="blank-line" data-fill="3.5"></span>）</span>km。</div>
+                <div class="btn-row">
+              <button type="button" onclick="toggleInlineAnswer(this)" class="btn-toggle answer-toggle-btn btn-purple" data-open="false">查看答案</button>
+            </div>
               </div>
-              <div class="svg-card">
+              <div class="question-item sub-question-divider">
+            <div class="question-text sub-line">（3）公园在市中心的北偏西 30°方向上，距离市中心约 3 km，请在图上标出公园的位置。</div>
+            <div class="btn-row">
+              <button type="button" onclick="toggleBoxAnswer('p12_ans-5-1-3', this)" class="btn-toggle answer-toggle-btn btn-purple" data-open="false">查看答案</button>
+            </div>
+            <div id="p12_ans-5-1-3" class="answer-box hidden box-purple">
+              <div class="ans-line">在市中心北偏西 30° 方向的射线上，从市中心起取 3 段（每段表示 1 km），在端点处标出“公园”（见题图中的红色标记）。</div>
+            </div>
+              </div>
+            </div>
+            <div class="svg-card">
                 <svg viewBox="0 0 440 365" width="440" height="365" role="img" aria-label="位置与方向示意图：市中心为原点，学校在东偏北40度方向4千米处，贝贝家在东偏南15度方向3.5千米处，右下角1千米比例尺为一段">
                   <g stroke="#0f172a" stroke-width="2.2" fill="none">
                     <line x1="190" y1="200" x2="408" y2="200"/>
@@ -1956,26 +2086,12 @@ var e=`<!DOCTYPE html>
                   </g>
                 </svg>
               </div>
-            </div>
-            <div class="btn-row">
-              <button type="button" onclick="toggleInlineAnswer(this)" class="btn-toggle answer-toggle-btn btn-purple" data-open="false">查看答案</button>
-            </div>
-          </div>
-
-          <div class="question-item sub-question-divider">
-            <div class="question-text">（3）公园在市中心的北偏西 30°方向上，距离市中心约 3 km，请在图上标出公园的位置。</div>
-            <div class="btn-row">
-              <button type="button" onclick="toggleBoxAnswer('p12_ans-5-1-3', this)" class="btn-toggle answer-toggle-btn btn-purple" data-open="false">查看答案</button>
-            </div>
-            <div id="p12_ans-5-1-3" class="answer-box hidden box-purple">
-              <div class="ans-line">在市中心北偏西 30° 方向的射线上，从市中心起取 3 段（每段表示 1 km），在端点处标出“公园”（见题图中的红色标记）。</div>
-            </div>
           </div>
         </div>
 
         <!-- P13-S5-Q1 -->
         <div class="question-block">
-          <div class="question-item">
+          <div class="question-item print-side-fig">
             <div class="question-text">
               4. 在平面图上标出各建筑物的位置。<br />
               （1）超市在百货大楼的正北方向 200 米处。<br />
@@ -2061,11 +2177,25 @@ var e=`<!DOCTYPE html>
 
         <!-- P14-S4-Q2 -->
         <div class="question-block">
-          <div class="question-item">
-            <div class="question-text">
-              5. 下图是一个飞机场的雷达屏幕，每相邻两个圆之间的距离是 10 千米。
+          <div class="question-item print-side-fig">
+            <div class="print-side-text">
+                <div class="question-text">
+              5. 如图是一个飞机场的雷达屏幕，每相邻两个圆之间的距离是 10 千米。
             </div>
-            <div class="center-box">
+                <div class="sub-q-text">
+              （1）飞机 A 在机场（<span class="blank-line blank-sm" data-fill="北"></span>）偏（<span class="blank-line blank-sm" data-fill="东"></span>）30°方向，距离是 30 千米。
+            </div>
+            <div class="sub-q-text">
+              （2）飞机 B 在机场（<span class="blank-line blank-sm" data-fill="西"></span>）偏南（<span class="blank-line blank-sm" data-fill="30"></span>）°方向，距离是（<span class="blank-line blank-sm" data-fill="40"></span>）千米。
+            </div>
+            <div class="sub-q-text">
+              （3）飞机 C 在机场西偏北 45°方向 60 千米处，请在平面图上标出飞机 C 的位置。
+            </div>
+            <div class="sub-q-text">
+              （4）机场在飞机 D 北偏西 60°方向 50 千米处，请在平面图上标出飞机 D 的位置。
+            </div>
+              </div>
+              <div class="center-box">
               <div class="svg-card">
                 <!-- 雷达为 6 个同心圆（10~60km）和每 30° 一条射线；30° 角弧与“30°”文字用蓝色突出显示；A 在 30km、北偏东 30°；B 在 40km、西偏南 30°；C 在 60km、西偏北 45°；D 在 50km、东偏南 30°（由“机场在 D 北偏西 60°方向 50 千米处”推得 D 在机场南偏东 60°） -->
                 <svg class="radar-svg" viewBox="0 0 480 480" width="480" height="480" role="img" aria-label="机场雷达屏幕图">
@@ -2094,19 +2224,7 @@ var e=`<!DOCTYPE html>
                 </svg>
               </div>
             </div>
-            <div class="sub-q-text">
-              （1）飞机 A 在机场（<span class="blank-line blank-sm" data-fill="北"></span>）偏（<span class="blank-line blank-sm" data-fill="东"></span>）30°方向，距离是 30 千米。
-            </div>
-            <div class="sub-q-text">
-              （2）飞机 B 在机场（<span class="blank-line blank-sm" data-fill="西"></span>）偏南（<span class="blank-line blank-sm" data-fill="30"></span>）°方向，距离是（<span class="blank-line blank-sm" data-fill="40"></span>）千米。
-            </div>
-            <div class="sub-q-text">
-              （3）飞机 C 在机场西偏北 45°方向 60 千米处，请在平面图上标出飞机 C 的位置。
-            </div>
-            <div class="sub-q-text">
-              （4）机场在飞机 D 北偏西 60°方向 50 千米处，请在平面图上标出飞机 D 的位置。
-            </div>
-            <div class="btn-row">
+              <div class="btn-row">
               <button type="button" onclick="toggleInlineAnswer(this)" class="btn-toggle answer-toggle-btn btn-purple" data-open="false">查看答案</button>
             </div>
           </div>
@@ -2114,8 +2232,9 @@ var e=`<!DOCTYPE html>
 
         <!-- P15-S5-Q2 -->
         <div class="question-block">
-          <div class="question-item">
-            <div class="question-text">
+          <div class="question-item print-side-fig print-fig-center">
+            <div class="print-side-text">
+                <div class="question-text">
               6. 根据描述，在平面图上标出各场所的位置：以消防站指挥楼为参照点。
             </div>
             <div class="desc-line">训练塔在指挥楼的北面。</div>
@@ -2123,8 +2242,9 @@ var e=`<!DOCTYPE html>
             <div class="desc-line">停车场在指挥楼的东面。</div>
             <div class="desc-line">物资仓库在指挥楼的西面。</div>
             <div class="desc-line">瞭望台在指挥楼的东北方向。</div>
-            <div class="question-text" style="font-size: 0.86em; color: #475569;">（下面为九宫格平面图，中间格子默认是消防站指挥楼）</div>
-            <!-- 九宫格：每格 120×58 px，列起点 x = 12 / 166 / 320，行起点 y = 16 / 96 / 176，格中心分别为 (72/226/380, 45/125/205)；格子内无文字、无底色，与原题一致。
+            <div class="question-text" style="font-size: 0.86em; color: #475569;">（图中为九宫格平面图，中间格子默认是消防站指挥楼）</div>
+              </div>
+              <!-- 九宫格：每格 120×58 px，列起点 x = 12 / 166 / 320，行起点 y = 16 / 96 / 176，格中心分别为 (72/226/380, 45/125/205)；格子内无文字、无底色，与原题一致。
                  答案位置：北面（上中）训练塔；南面（下中）器材库；东面（右中）停车场；西面（左中）物资仓库；东北（右上）瞭望台。 -->
             <div class="center-box">
               <div class="svg-card">
@@ -2166,20 +2286,22 @@ var e=`<!DOCTYPE html>
       </div>
     </section>
 
-    <!-- ==================== 五、解决问题 ==================== -->
+    <!-- ==================== 四、解决问题 ==================== -->
     <section class="section-card sec-rose">
       <div class="section-header hdr-rose">
-        <h3>五、解决问题</h3>
+        <h3>四、解决问题</h3>
         <span class="section-tag">共 1 题</span>
       </div>
       <div class="section-body">
         <!-- P12-S6-Q6 -->
-        <div class="question-block">
+        <div class="question-block print-chess-grid">
           <div class="question-item">
-            <div class="question-text">1. <span class="q-badge badge-rose">传统文化 中国象棋</span> 右下图是一个中国象棋棋盘的平面图（每个小正方形的边长均为 1），此时“马”的位置在图中点 <i>P</i> 处，请你根据象棋中“马”走“日”的规则进行解答。</div>
+            <div class="question-text">1. <span class="q-badge badge-rose">传统文化 中国象棋</span> 如图是一个中国象棋棋盘的平面图（每个小正方形的边长均为 1），此时“马”的位置在图中点 <i>P</i> 处，请你根据象棋中“马”走“日”的规则进行解答。</div>
+            </div>
+
             <div class="center-box">
               <div class="svg-card">
-                <svg class="board-svg" viewBox="0 0 430 500" width="430" height="500" role="img" aria-label="中国象棋棋盘平面图：横轴0到8，纵轴下半部分标0到4，P点在(2,1)处">
+                <svg class="board-svg" viewBox="20 68 370 422" width="370" height="422" role="img" aria-label="中国象棋棋盘平面图：横轴0到8，纵轴下半部分标0到4，P点在(2,1)处">
                   <g stroke="#1e293b" stroke-width="2.2" fill="none">
                     <line x1="55" y1="445" x2="375" y2="445"/>
                     <line x1="55" y1="405" x2="375" y2="405"/>
@@ -2242,9 +2364,8 @@ var e=`<!DOCTYPE html>
                 </svg>
               </div>
             </div>
-          </div>
 
-          <div class="question-item sub-question-divider">
+            <div class="question-item sub-question-divider">
             <div class="question-text">（1）用有序数对表示出下一步“马”可能到达的点的位置。</div>
             <div class="btn-row">
               <button type="button" onclick="toggleBoxAnswer('p12_ans-6-6-1', this)" class="btn-toggle answer-toggle-btn btn-rose" data-open="false">查看答案</button>
@@ -2524,8 +2645,68 @@ var e=`<!DOCTYPE html>
         spacer.className = 'print-work-space ' + cls;
         spacer.setAttribute('aria-hidden', 'true');
         if (box.parentNode) box.parentNode.insertBefore(spacer, box.nextSibling);
+        if (!item.querySelector('.sub-grid-2, .diagram-row, .op-layout, .chart-scroll, .chart-wrap, .fig-grid-3, .svg-grid-4, .data-table-wrap, .reading-box, .formula-box, .dialog-box')) {
+          var directTexts = 0, directCenter = null;
+          for (var c = 0; c < item.children.length; c++) {
+            var ch = item.children[c];
+            if (ch.classList && ch.classList.contains('question-text')) directTexts++;
+            else if (ch.classList && ch.classList.contains('center-box')) {
+              if (directCenter) { directCenter = null; break; }
+              directCenter = ch;
+            }
+          }
+          if (directTexts === 1 && directCenter) {
+            var figSvg = directCenter.querySelector('svg');
+            var svgW = figSvg ? parseFloat(figSvg.style.getPropertyValue('--svg-w') || '0') : 0;
+            if (figSvg && svgW > 0 && svgW <= 620) item.classList.add('print-fig-right');
+          }
+        }
       }
     }
+    function initNoWrapBlanks() {
+      var blanks = document.querySelectorAll('.blank-line');
+      for (var i = 0; i < blanks.length; i++) {
+        var b = blanks[i];
+        var p = b.parentNode;
+        if (!p || (p.classList && (p.classList.contains('nowrap') || p.classList.contains('nowrap-group') || p.classList.contains('nb') || p.classList.contains('frac-num') || p.classList.contains('frac-den')))) continue;
+        var prev = b.previousSibling;
+        var next = b.nextSibling;
+        if (!prev || prev.nodeType !== 3 || !next || next.nodeType !== 3) continue;
+        var pv = prev.nodeValue, nv = next.nodeValue;
+        var openMatch = pv.match(/([（(][ \\t]*)$/);
+        if (!openMatch) continue;
+        var closeMatch = nv.match(/^([ \\t]*[）)])/);
+        if (closeMatch) {
+          prev.nodeValue = pv.slice(0, pv.length - openMatch[1].length);
+          next.nodeValue = nv.slice(closeMatch[1].length);
+          var wrap = document.createElement('span');
+          wrap.className = 'nowrap';
+          p.insertBefore(wrap, b);
+          wrap.appendChild(document.createTextNode(openMatch[1]));
+          wrap.appendChild(b);
+          wrap.appendChild(document.createTextNode(closeMatch[1]));
+        } else if (/^[ \\t]*[,，][ \\t]*$/.test(nv) && next.nextSibling && next.nextSibling.classList && next.nextSibling.classList.contains('blank-line')) {
+          var b2 = next.nextSibling;
+          var after2 = b2.nextSibling;
+          if (after2 && after2.nodeType === 3) {
+            var close2 = after2.nodeValue.match(/^([ \\t]*[）)])/);
+            if (close2) {
+              prev.nodeValue = pv.slice(0, pv.length - openMatch[1].length);
+              after2.nodeValue = after2.nodeValue.slice(close2[1].length);
+              var wrap2 = document.createElement('span');
+              wrap2.className = 'nowrap';
+              p.insertBefore(wrap2, b);
+              wrap2.appendChild(document.createTextNode(openMatch[1]));
+              wrap2.appendChild(b);
+              wrap2.appendChild(next);
+              wrap2.appendChild(b2);
+              wrap2.appendChild(document.createTextNode(close2[1]));
+            }
+          }
+        }
+      }
+    }
+    initNoWrapBlanks();
     initPrintSvgScale();
     initPrintWorkSpace();
     window.addEventListener('scroll', syncCompactHeader, { passive: true });

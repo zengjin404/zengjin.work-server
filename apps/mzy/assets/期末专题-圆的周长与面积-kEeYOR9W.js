@@ -423,9 +423,9 @@ var e=`<!DOCTYPE html>
     .calc-expr .frac { font-size: 0.95em; }
 
     .circle-svg { width: 40px; height: 40px; vertical-align: middle; margin: 0 6px; display: inline-block; }
-    .fig-grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+    .fig-grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; width: 100%; max-width: 580px; margin: 0 auto; }
     .fig-grid-3 .svg-card { width: 100%; padding: 10px 8px; }
-    .fig-grid-3 .svg-card svg { width: 100%; max-width: 100%; height: auto; }
+    .fig-grid-3 .svg-card svg { width: 165px; max-width: 100%; height: auto; }
     .reading-box { border: 2px solid #cbd5e1; border-left: 6px solid #64748b; border-radius: 14px; padding: 16px 20px; background: #f8fafc; font-size: 0.94em; line-height: 1.85; font-weight: var(--content-font-weight); color: #0f172a; }
     .reading-box p { margin: 0; }
     .deal-box { border: 2.5px solid #fb7185; border-radius: 14px; padding: 14px 18px; background: #fff1f2; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 24px; font-size: 0.92em; font-weight: var(--content-font-weight); color: #0f172a; }
@@ -551,7 +551,7 @@ var e=`<!DOCTYPE html>
     html[device="mob"] .line-blank { min-width: 170px; }
     html[device="mob"] .radar-svg { min-width: 0; width: 100%; height: auto; }
 
-    .print-work-space { display: none; }
+    .print-work-space, .print-field { display: none; }
 
     /* ==================== 打印导出 PDF 专属样式 ==================== */
     @media print {
@@ -591,10 +591,11 @@ var e=`<!DOCTYPE html>
         --print-tag-size: 13px;
         --print-svg-label: 13px;
         --print-svg-scale: 0.56;
-        --print-gap: 14px;
-        --print-q-pad: 12px;
-        --print-item-gap: 8px;
-        --print-sec-pad-y: 12px;
+        --print-gap: 12px;
+        --print-sec-gap: 20px;
+        --print-q-pad: 9px;
+        --print-item-gap: 7px;
+        --print-sec-pad-y: 8px;
         --print-sec-pad-x: 16px;
         --print-blank-w: 64px;
         --print-frac-blank-w: 24px;
@@ -603,9 +604,9 @@ var e=`<!DOCTYPE html>
         --print-avatar-size: 40px;
         --print-avatar-font: 22px;
         --print-calc-space: 58px;
-        --print-work-md: 68px;
-        --print-work-lg: 96px;
-        --print-work-xl: 132px;
+        --print-work-md: 88px;
+        --print-work-lg: 124px;
+        --print-work-xl: 160px;
       }
       html[data-font-scale="sm"] {
         --base-font-size: 14.5px !important;
@@ -619,10 +620,11 @@ var e=`<!DOCTYPE html>
         --print-tag-size: 12.5px;
         --print-svg-label: 12.5px;
         --print-svg-scale: 0.52;
-        --print-gap: 12px;
-        --print-q-pad: 10px;
-        --print-item-gap: 6.5px;
-        --print-sec-pad-y: 10px;
+        --print-gap: 10px;
+        --print-sec-gap: 16px;
+        --print-q-pad: 7px;
+        --print-item-gap: 5.5px;
+        --print-sec-pad-y: 6px;
         --print-sec-pad-x: 14px;
         --print-blank-w: 58px;
         --print-frac-blank-w: 22px;
@@ -631,9 +633,9 @@ var e=`<!DOCTYPE html>
         --print-avatar-size: 37px;
         --print-avatar-font: 20px;
         --print-calc-space: 52px;
-        --print-work-md: 60px;
-        --print-work-lg: 86px;
-        --print-work-xl: 120px;
+        --print-work-md: 78px;
+        --print-work-lg: 110px;
+        --print-work-xl: 144px;
       }
       html[data-font-scale="lg"] {
         --base-font-size: 16.5px !important;
@@ -647,10 +649,11 @@ var e=`<!DOCTYPE html>
         --print-tag-size: 13.5px;
         --print-svg-label: 13.5px;
         --print-svg-scale: 0.60;
-        --print-gap: 15px;
-        --print-q-pad: 13px;
-        --print-item-gap: 9px;
-        --print-sec-pad-y: 13px;
+        --print-gap: 14px;
+        --print-sec-gap: 24px;
+        --print-q-pad: 11px;
+        --print-item-gap: 8px;
+        --print-sec-pad-y: 10px;
         --print-sec-pad-x: 17px;
         --print-blank-w: 66px;
         --print-frac-blank-w: 25px;
@@ -659,36 +662,44 @@ var e=`<!DOCTYPE html>
         --print-avatar-size: 42px;
         --print-avatar-font: 23px;
         --print-calc-space: 64px;
-        --print-work-md: 74px;
-        --print-work-lg: 104px;
-        --print-work-xl: 142px;
+        --print-work-md: 96px;
+        --print-work-lg: 134px;
+        --print-work-xl: 172px;
       }
       html, body { background-color: #ffffff !important; padding-bottom: 0 !important; font-family: "Times New Roman", Georgia, "SimSun", "STSong", "Songti SC", "NSimSun", "Noto Serif CJK SC", "Source Han Serif SC", serif !important; font-size: var(--print-font-size) !important; line-height: 1.55 !important; overflow: visible !important; }
       .sticky-header, .answer-toggle-btn, .btn-toggle, .no-print, .btn-row { display: none !important; }
       .main-container { display: block !important; max-width: 100% !important; padding: 0 !important; }
       .main-container > * + * { margin-top: var(--print-gap) !important; }
-      .paper-banner { padding: 12px 16px !important; border-width: 2px !important; box-shadow: none !important; break-inside: avoid; page-break-inside: avoid; }
-      .paper-banner h2 { font-size: var(--print-h2-size) !important; }
-      .paper-meta { margin-top: 8px !important; padding: 6px 12px !important; font-size: var(--print-meta-font-size) !important; gap: 16px !important; }
-      .section-card { border-width: 2px !important; box-shadow: none !important; border-radius: 14px !important; overflow: visible !important; }
-      .section-header { padding: 8px 16px !important; border-radius: 11px 11px 0 0 !important; break-after: avoid; page-break-after: avoid; }
-      .section-header h3 { font-size: var(--print-h3-size) !important; }
-      .section-tag { font-size: var(--print-tag-size) !important; }
-      .section-body { padding: var(--print-sec-pad-y) var(--print-sec-pad-x) !important; }
+      .paper-banner { padding: 2px 0 6px !important; border: none !important; border-radius: 0 !important; background: transparent !important; box-shadow: none !important; break-inside: avoid; page-break-inside: avoid; }
+      .print-head-bar { display: grid !important; grid-template-columns: 1fr auto 1fr !important; align-items: baseline !important; gap: 12px !important; width: 100% !important; }
+      .print-field { display: inline-flex !important; align-items: baseline !important; font-size: var(--print-meta-font-size) !important; font-weight: 600 !important; color: #0f172a !important; white-space: nowrap !important; }
+      .print-field-left { justify-self: start !important; }
+      .print-field-right { justify-self: end !important; }
+      .print-field-line { display: inline-block !important; width: 72px !important; border-bottom: 1px solid #334155 !important; margin-left: 2px !important; }
+      .print-field-right .print-field-line { width: 54px !important; }
+      .paper-banner h2 { font-size: var(--print-h2-size) !important; color: #0f172a !important; }
+      .paper-meta { display: none !important; }
+      .section-card { border: none !important; border-radius: 0 !important; box-shadow: none !important; background: transparent !important; overflow: visible !important; }
+      .paper-banner + .section-card { margin-top: 8px !important; }
+      .section-card + .section-card { margin-top: var(--print-sec-gap) !important; }
+      .section-header, .section-header.hdr-orange, .section-header.hdr-emerald, .section-header.hdr-purple, .section-header.hdr-rose, .section-header.hdr-amber { background: none !important; background-color: transparent !important; color: #0f172a !important; padding: 2px 0 4px !important; border-radius: 0 !important; border-bottom: 1px dashed #64748b !important; break-after: avoid; page-break-after: avoid; }
+      .section-header h3 { font-size: var(--print-h3-size) !important; color: #0f172a !important; line-height: 1.3 !important; }
+      .section-tag { font-size: var(--print-tag-size) !important; font-weight: 600 !important; color: #475569 !important; background: none !important; padding: 0 !important; border-radius: 0 !important; }
+      .section-body { padding: var(--print-sec-pad-y) 2px !important; }
       /* 仅保护图片/图表/表格/多栏图组本身不被断裂，题干、小题、答案框允许自然分页，避免浪费半页纸 */
       .question-block, .question-item, .sub-card-emerald, .sub-card-rose, .sub-card-amber, .answer-box { break-inside: auto !important; page-break-inside: auto !important; }
       .svg-card, .center-box, .chart-scroll, .chart-wrap, .diagram-row, .fig-row, .op-layout, .op-flex-row, .svg-grid-4, .fig-grid-3, .sub-grid-2, .numline-grid, .speech-card, .data-table, .formula-box, .ans-group { break-inside: avoid !important; page-break-inside: avoid !important; }
-      .question-block { display: block !important; padding-top: var(--print-q-pad) !important; margin-top: var(--print-q-pad) !important; }
-      .question-block:first-child { padding-top: 0 !important; margin-top: 0 !important; }
+      .question-block { display: block !important; border-top: none !important; padding-top: 0 !important; margin-top: var(--print-q-pad) !important; }
+      .question-block:first-child { margin-top: 0 !important; }
       .question-block > * + *, .question-item > * + * { margin-top: var(--print-item-gap) !important; }
       .question-item { display: block !important; }
-      .sub-question-divider { padding-top: 10px !important; margin-top: 10px !important; }
+      .sub-question-divider { border-top: none !important; padding-top: 0 !important; margin-top: var(--print-item-gap) !important; }
       .question-text, .sub-q-text, .desc-line, .sub-line, .ans-line { orphans: 2; widows: 2; }
       .question-text, .sub-q-text, .desc-line, .sub-line, .frac-eq, .calc-expr, .compare-item, .calc-problem, .dialog-box { font-size: var(--print-font-size) !important; line-height: 1.55 !important; }
       .speech-avatar { width: var(--print-avatar-size) !important; height: var(--print-avatar-size) !important; font-size: var(--print-avatar-font) !important; }
       .blank-line { min-width: var(--print-blank-w) !important; border-bottom-width: 1px !important; }
       .line-blank, .stem-underline { border-bottom-width: 1px !important; }
-      .frac-num { border-bottom-width: 1.2px !important; }
+      .frac-num, .frac-eq .frac-num { border-bottom-width: 1px !important; }
       .frac-blank .blank-line { min-width: var(--print-frac-blank-w) !important; padding: 0 2px !important; border-bottom: none !important; }
       .calc-grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 10px 24px !important; padding-left: 1.5em !important; }
       .calc-grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; gap: 8px 16px !important; padding-left: 1em !important; }
@@ -698,7 +709,7 @@ var e=`<!DOCTYPE html>
       .options-grid-4 { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; font-size: var(--print-sub-font-size) !important; }
       .options-list-1 { font-size: var(--print-sub-font-size) !important; gap: 6px !important; }
       .svg-grid-4 { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; gap: 8px !important; }
-      .fig-grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; gap: 8px !important; }
+      .fig-grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; gap: 12px !important; max-width: 400px !important; margin: 0 auto !important; }
       .sub-grid-2, .speech-grid, .deal-box, .numline-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 10px 14px !important; }
       .op-layout { grid-template-columns: 1.18fr 0.82fr !important; gap: 10px !important; }
       .ans-three-col { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; gap: 4px 10px !important; }
@@ -706,7 +717,8 @@ var e=`<!DOCTYPE html>
       .op-flex-row { flex-direction: row !important; align-items: center !important; gap: 16px !important; }
       .frac-eq, .calc-expr { padding-left: 1.2em !important; }
       .frac, .frac-blank { break-inside: avoid !important; white-space: nowrap !important; }
-      .reading-box, .record-box, .deal-box { font-size: var(--print-meta-font-size) !important; padding: 8px 12px !important; }
+      .reading-box, .record-box, .deal-box { font-size: var(--print-meta-font-size) !important; padding: 5px 10px !important; }
+      .formula-box, .dialog-box, .speech-card { padding: 5px 10px !important; }
       .compare-row { padding-left: 1.5em !important; gap: 8px 24px !important; }
       .circle-svg { width: var(--print-circle-size) !important; height: var(--print-circle-size) !important; }
       .numline-opt svg { width: var(--print-numline-w) !important; }
@@ -716,28 +728,33 @@ var e=`<!DOCTYPE html>
       .chart-wrap svg { margin: 0 auto !important; }
       .ans-chart { max-width: 310px !important; max-height: 175px !important; }
       .data-table { min-width: 0 !important; }
-      .data-table th, .data-table td { padding: 7px 6px !important; font-size: var(--print-meta-font-size) !important; }
-      .svg-card { padding: 6px 10px !important; box-shadow: none !important; border-width: 1.5px !important; }
+      .data-table th, .data-table td { padding: 4px 6px !important; font-size: var(--print-meta-font-size) !important; }
+      .data-table, .data-table th, .data-table td,
+      .reading-box, .record-box, .deal-box, .dialog-box, .formula-box,
+      .speech-card, .speech-avatar, .speech-bubble, .q-badge,
+      .sub-card-emerald, .sub-card-rose, .sub-card-amber { border-width: 1px !important; }
+      .svg-card, .op-layout .svg-card, .fig-grid-3 .svg-card, .chart-scroll .svg-card { border: none !important; border-radius: 0 !important; padding: 0 !important; margin: 0 !important; background: transparent !important; box-shadow: none !important; }
+      .diagram-row, .fig-row { gap: 10px 18px !important; }
+      .ans-svg-wrap { margin: 4px 0 6px 0 !important; }
       .svg-card svg { max-width: 100% !important; height: auto !important; }
       /* 所有独立配图按统一倍率（--print-svg-scale，小/中/大字联动）等比缩放，嵌入式多栏配图不标记 data-print-scale 不受影响 */
       svg[data-print-scale="1"] { width: calc(var(--svg-w) * var(--print-svg-scale)) !important; max-width: 100% !important; min-width: 0 !important; height: auto !important; }
       .svg-label { font-size: var(--print-svg-label) !important; margin-top: 2px !important; }
-      .answer-box { font-size: var(--print-ans-font-size) !important; line-height: 1.5 !important; padding: 10px 14px !important; border-left-width: 5px !important; }
-      .fig-grid-3 .svg-card svg,
+      .answer-box { font-size: var(--print-ans-font-size) !important; line-height: 1.5 !important; padding: 6px 10px !important; border-left-width: 1px !important; }
       .svg-grid-4 .svg-card svg { max-width: 86% !important; margin: 0 auto !important; }
+      .fig-grid-3 .svg-card svg { width: 112px !important; max-width: 100% !important; margin: 0 auto !important; }
       html[data-font-scale="sm"] .op-layout { grid-template-columns: 1.26fr 0.74fr !important; }
       html[data-font-scale="lg"] .op-layout { grid-template-columns: 1.12fr 0.88fr !important; }
-      html[data-font-scale="sm"] .fig-grid-3 .svg-card svg,
       html[data-font-scale="sm"] .svg-grid-4 .svg-card svg { max-width: 80% !important; margin: 0 auto !important; }
-      html[data-font-scale="lg"] .fig-grid-3 .svg-card svg,
       html[data-font-scale="lg"] .svg-grid-4 .svg-card svg { max-width: 91% !important; margin: 0 auto !important; }
+      html[data-font-scale="sm"] .fig-grid-3 .svg-card svg { width: 100px !important; max-width: 100% !important; margin: 0 auto !important; }
+      html[data-font-scale="lg"] .fig-grid-3 .svg-card svg { width: 122px !important; max-width: 100% !important; margin: 0 auto !important; }
       html[data-font-scale="sm"] .ans-chart { max-width: 285px !important; max-height: 160px !important; }
       html[data-font-scale="lg"] .ans-chart { max-width: 330px !important; max-height: 185px !important; }
-      html[data-font-scale="sm"] .paper-banner { padding: 8px 12px !important; }
-      html[data-font-scale="sm"] .section-header { padding: 6px 12px !important; }
-      html[data-font-scale="sm"] .data-table th, html[data-font-scale="sm"] .data-table td { padding: 5px 5px !important; }
-      html[data-font-scale="sm"] .svg-card { padding: 4px 8px !important; }
-      html[data-font-scale="sm"] .answer-box { padding: 7px 11px !important; }
+      html[data-font-scale="sm"] .paper-banner { padding: 0 0 4px !important; }
+      html[data-font-scale="sm"] .section-header { padding: 1px 0 3px !important; }
+      html[data-font-scale="sm"] .data-table th, html[data-font-scale="sm"] .data-table td { padding: 3px 5px !important; }
+      html[data-font-scale="sm"] .answer-box { padding: 5px 9px !important; }
       .answer-box.hidden + .print-work-space { display: block !important; }
       .print-work-space.work-md { height: var(--print-work-md) !important; }
       .print-work-space.work-lg { height: var(--print-work-lg) !important; }
@@ -748,6 +765,23 @@ var e=`<!DOCTYPE html>
       .question-item.has-calc-grid .calc-problem { break-inside: avoid !important; page-break-inside: avoid !important; }
       .question-item.has-calc-grid:not(.ans-open) .calc-cell,
       .question-item.has-calc-grid:not(.ans-open) .calc-problem { padding-bottom: var(--print-calc-space) !important; }
+      .question-item.print-fig-right { display: grid !important; grid-template-columns: minmax(0, 1fr) auto !important; column-gap: 16px !important; align-items: start !important; break-inside: avoid !important; page-break-inside: avoid !important; }
+      .question-item.print-fig-right > .question-text { grid-column: 1 !important; grid-row: 1 !important; margin-top: 0 !important; }
+      .question-item.print-fig-right > .center-box { grid-column: 2 !important; grid-row: 1 / span 2 !important; justify-content: flex-end !important; margin-top: 0 !important; }
+      .question-item.print-fig-right > .answer-box,
+      .question-item.print-fig-right > .print-work-space { grid-column: 1 !important; grid-row: 2 !important; }
+      .question-item.print-fig-right > .print-work-space.work-md { height: 74px !important; }
+      .question-item.print-fig-right > .print-work-space.work-lg { height: 90px !important; }
+      .question-item.print-fig-right > .print-work-space.work-xl { height: 118px !important; }
+      html[data-font-scale="sm"] .question-item.print-fig-right > .print-work-space.work-md { height: 64px !important; }
+      html[data-font-scale="sm"] .question-item.print-fig-right > .print-work-space.work-lg { height: 78px !important; }
+      html[data-font-scale="sm"] .question-item.print-fig-right > .print-work-space.work-xl { height: 102px !important; }
+      html[data-font-scale="lg"] .question-item.print-fig-right > .print-work-space.work-md { height: 84px !important; }
+      html[data-font-scale="lg"] .question-item.print-fig-right > .print-work-space.work-lg { height: 102px !important; }
+      html[data-font-scale="lg"] .question-item.print-fig-right > .print-work-space.work-xl { height: 132px !important; }
+      .section-body.print-col-2 { column-count: 2 !important; column-gap: 18px !important; column-rule: 1px dashed #cbd5e1 !important; }
+      .section-body.print-col-2 > .question-block { break-inside: avoid !important; page-break-inside: avoid !important; margin-top: 0 !important; margin-bottom: var(--print-q-pad) !important; }
+      .section-body.print-col-2 .blank-line { min-width: 44px !important; }
     }
   </style>
 </head>
@@ -795,9 +829,13 @@ var e=`<!DOCTYPE html>
 
   <main class="main-container">
     <div class="paper-banner">
-      <h2>期末专题 · 圆的周长与面积</h2>
+      <div class="print-head-bar">
+        <span class="print-field print-field-left">姓名：<span class="print-field-line"></span></span>
+        <h2>期末专题 · 圆的周长与面积</h2>
+        <span class="print-field print-field-right">分数：<span class="print-field-line"></span></span>
+      </div>
       <div class="paper-meta">
-        <span>填一填 13 题</span><span>选一选 10 题</span><span>判一判 3 题</span><span>算一算 5 题</span><span>操作与探究 1 题</span><span>解决问题 9 题</span>
+        <span>填一填 13 题</span><span>选一选 10 题</span><span>算一算 5 题</span><span>解决问题 9 题</span>
       </div>
     </div>
 
@@ -807,7 +845,7 @@ var e=`<!DOCTYPE html>
         <h3>一、填一填</h3>
         <span class="section-tag">共 13 题</span>
       </div>
-      <div class="section-body">
+      <div class="section-body print-col-2">
         <!-- P10-S1-Q4 -->
         <div class="question-block">
           <div class="question-item">
@@ -1416,10 +1454,10 @@ var e=`<!DOCTYPE html>
                 <svg viewBox="0 0 160 170" width="160" role="img" aria-label="图案一：四角四分之一圆之间的星形涂色">
                   <rect x="25" y="26" width="110" height="110" fill="#ffffff" stroke="#1e293b" stroke-width="2.5" />
                   <path d="M80,26 A55,55 0 0 1 25,81 A55,55 0 0 1 80,136 A55,55 0 0 1 135,81 A55,55 0 0 1 80,26 Z" fill="#93c5fd" stroke="#1e293b" stroke-width="2.2" />
-                  <text x="80" y="19" text-anchor="middle" font-size="17" font-style="italic">A</text>
-                  <text x="15" y="87" text-anchor="middle" font-size="17" font-style="italic">B</text>
-                  <text x="80" y="157" text-anchor="middle" font-size="17" font-style="italic">C</text>
-                  <text x="145" y="87" text-anchor="middle" font-size="17" font-style="italic">D</text>
+                  <text x="80" y="21" text-anchor="middle" font-size="22" font-weight="700" font-style="italic" fill="#0f172a">A</text>
+                  <text x="12" y="89" text-anchor="middle" font-size="22" font-weight="700" font-style="italic" fill="#0f172a">B</text>
+                  <text x="80" y="160" text-anchor="middle" font-size="22" font-weight="700" font-style="italic" fill="#0f172a">C</text>
+                  <text x="148" y="89" text-anchor="middle" font-size="22" font-weight="700" font-style="italic" fill="#0f172a">D</text>
                 </svg>
               </div>
               <div class="svg-card">
@@ -1434,11 +1472,11 @@ var e=`<!DOCTYPE html>
                   <rect x="25" y="26" width="110" height="110" fill="#ffffff" stroke="#1e293b" stroke-width="2.5" />
                   <path d="M80,26 L135,26 A55,55 0 0 0 135,136 L80,136 A55,55 0 0 0 25,81 A55,55 0 0 0 80,26 Z" fill="#93c5fd" stroke="#1e293b" stroke-width="2.2" />
                   <rect x="25" y="26" width="110" height="110" fill="none" stroke="#1e293b" stroke-width="2.5" />
-                  <circle cx="135" cy="81" r="2.8" fill="#1e293b" />
-                  <text x="80" y="19" text-anchor="middle" font-size="17" font-style="italic">A</text>
-                  <text x="15" y="87" text-anchor="middle" font-size="17" font-style="italic">B</text>
-                  <text x="80" y="157" text-anchor="middle" font-size="17" font-style="italic">C</text>
-                  <text x="143" y="87" text-anchor="start" font-size="17" font-style="italic">O</text>
+                  <circle cx="135" cy="81" r="3.2" fill="#1e293b" />
+                  <text x="80" y="21" text-anchor="middle" font-size="22" font-weight="700" font-style="italic" fill="#0f172a">A</text>
+                  <text x="12" y="89" text-anchor="middle" font-size="22" font-weight="700" font-style="italic" fill="#0f172a">B</text>
+                  <text x="80" y="160" text-anchor="middle" font-size="22" font-weight="700" font-style="italic" fill="#0f172a">C</text>
+                  <text x="148" y="89" text-anchor="middle" font-size="22" font-weight="700" font-style="italic" fill="#0f172a">O</text>
                 </svg>
               </div>
             </div>
@@ -1658,58 +1696,17 @@ var e=`<!DOCTYPE html>
       </div>
     </section>
 
-    <!-- ==================== 三、判一判 ==================== -->
-    <section class="section-card sec-emerald">
-      <div class="section-header hdr-emerald">
-        <h3>三、判一判</h3>
-        <span class="section-tag">共 3 题</span>
-      </div>
-      <div class="section-body">
-        <!-- P12-S3-Q1 -->
-        <div class="question-block">
-          <div class="question-item">
-            <div class="question-text">1. 一个圆的直径缩小为原来的 <span class="frac"><span class="frac-num">1</span><span class="frac-den">2</span></span>，它的面积就缩小为原来的 <span class="frac"><span class="frac-num">1</span><span class="frac-den">4</span></span>。（<span class="blank-line" data-fill="√"></span>）</div>
-            <div class="btn-row">
-              <button type="button" onclick="toggleInlineAnswer(this)" class="btn-toggle answer-toggle-btn btn-emerald" data-open="false">查看答案</button>
-            </div>
-          </div>
-        </div>
-
-        <!-- P12-S3-Q3 -->
-        <div class="question-block">
-          <div class="question-item">
-            <div class="question-text">2. 相等的圆中，扇形的大小与圆心角的大小有关。（<span class="blank-line" data-fill="√"></span>）</div>
-            <div class="btn-row">
-              <button type="button" onclick="toggleInlineAnswer(this)" class="btn-toggle answer-toggle-btn btn-emerald" data-open="false">查看答案</button>
-            </div>
-          </div>
-        </div>
-
-        <!-- P13-S3-Q4 -->
-        <div class="question-block">
-          <div class="question-item">
-            <div class="question-text">
-              3. 半径决定圆的大小，直径决定圆的位置。（<span class="blank-line" data-fill="×"></span>）
-            </div>
-            <div class="btn-row">
-              <button type="button" onclick="toggleInlineAnswer(this)" class="btn-toggle answer-toggle-btn btn-emerald" data-open="false">查看答案</button>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ==================== 四、算一算 ==================== -->
+    <!-- ==================== 三、算一算 ==================== -->
     <section class="section-card sec-purple">
       <div class="section-header hdr-purple">
-        <h3>四、算一算</h3>
+        <h3>三、算一算</h3>
         <span class="section-tag">共 5 题</span>
       </div>
       <div class="section-body">
         <!-- P11-S3-Q4 -->
         <div class="question-block">
           <div class="question-item">
-            <div class="question-text">1. 求右下图中涂色部分的周长和面积。</div>
+            <div class="question-text">1. 求图中涂色部分的周长和面积。</div>
             <!-- 第4题配图核对：正方形边长6 cm；左右空白部分是以左右两边为直径的两个半圆（半径3 cm），合起来是一个直径6 cm的整圆；涂色为正方形去掉这两个半圆。周长=圆的周长+上下两条边=3.14×6+6×2=30.84 cm；面积=36−3.14×3²=7.74 cm²。 -->
             <div class="center-box">
               <div class="svg-card">
@@ -1842,9 +1839,10 @@ var e=`<!DOCTYPE html>
         <div class="question-block">
           <div class="question-item">
             <div class="question-text">4. 求下图中涂色部分的面积。（单位：厘米）</div>
-            <div class="diagram-row">
-              <div class="svg-card">
-                <svg viewBox="0 0 300 212" class="svg-fig1" style="width:290px;max-width:100%;" role="img" aria-label="长方形中挖去一个圆">
+            <div class="sub-grid-2">
+              <div class="center-box">
+                <div class="svg-card">
+                  <svg viewBox="-24 0 324 212" class="svg-fig1" style="width:312px;max-width:100%;" role="img" aria-label="图1：长方形中挖去一个圆">
   <rect x="58" y="26" width="220" height="132" fill="#5c8fc6" stroke="#1e293b" stroke-width="2.4" />
   <circle cx="168" cy="92" r="66" fill="#ffffff" stroke="#1e293b" stroke-width="2.4" />
   <!-- 长 10 -->
@@ -1866,10 +1864,13 @@ var e=`<!DOCTYPE html>
   </g>
   <text x="168" y="192" text-anchor="middle" font-size="23" font-weight="700" fill="#0f172a">10</text>
   <text x="28" y="100" text-anchor="end" font-size="23" font-weight="700" fill="#0f172a">6</text>
+  <text x="-18" y="28" font-size="22" font-weight="700" fill="#0f172a">（1）</text>
 </svg>
+                </div>
               </div>
-              <div class="svg-card">
-                <svg viewBox="0 0 240 214" class="svg-fig2" style="width:230px;max-width:100%;" role="img" aria-label="圆环">
+              <div class="center-box">
+                <div class="svg-card">
+                  <svg viewBox="-24 0 264 214" class="svg-fig2" style="width:254px;max-width:100%;" role="img" aria-label="图2：圆环">
   <circle cx="120" cy="106" r="86" fill="#5c8fc6" stroke="#1e293b" stroke-width="2.4" />
   <circle cx="120" cy="106" r="43" fill="#ffffff" stroke="#1e293b" stroke-width="2.4" />
   <line x1="120" y1="106" x2="195.9" y2="65.6" stroke="#1e293b" stroke-width="2.2" />
@@ -1877,7 +1878,9 @@ var e=`<!DOCTYPE html>
   <circle cx="120" cy="106" r="3.4" fill="#0f172a" />
   <text x="163" y="78" text-anchor="middle" font-size="25" font-weight="700" fill="#0f172a">4</text>
   <text x="144" y="134" font-size="25" font-weight="700" fill="#0f172a">2</text>
+  <text x="-18" y="28" font-size="22" font-weight="700" fill="#0f172a">（2）</text>
 </svg>
+                </div>
               </div>
             </div>
             <div class="btn-row">
@@ -1885,13 +1888,13 @@ var e=`<!DOCTYPE html>
             </div>
             <div id="p13_ans-c7" class="answer-box hidden box-purple">
               <div class="ans-group">
-                <div class="ans-line ans-sub-title">图 1：</div>
+                <div class="ans-line ans-sub-title">（1）</div>
                 <div class="ans-line">10 × 6 = 60（cm²）</div>
                 <div class="ans-line">3.14 × 3² = 28.26（cm²）</div>
                 <div class="ans-line">60 − 28.26 = 31.74（cm²）</div>
               </div>
               <div class="ans-group">
-                <div class="ans-line ans-sub-title">图 2：</div>
+                <div class="ans-line ans-sub-title">（2）</div>
                 <div class="ans-line">3.14 ×（4² − 2²）</div>
                 <div class="ans-line">= 3.14 × 12</div>
                 <div class="ans-line">= 37.68（cm²）</div>
@@ -1905,7 +1908,7 @@ var e=`<!DOCTYPE html>
         <div class="question-block">
           <div class="question-item">
             <div class="question-text">
-              5. 求右图中涂色部分的面积。（单位：cm）
+              5. 求图中涂色部分的面积。（单位：cm）
             </div>
             <div class="center-box">
               <div class="svg-card">
@@ -1950,66 +1953,17 @@ var e=`<!DOCTYPE html>
       </div>
     </section>
 
-    <!-- ==================== 五、操作与探究 ==================== -->
-    <section class="section-card sec-rose">
-      <div class="section-header hdr-rose">
-        <h3>五、操作与探究</h3>
-        <span class="section-tag">共 1 题</span>
-      </div>
-      <div class="section-body">
-        <!-- P14-S4-Q1 -->
-        <div class="question-block">
-          <div class="question-item">
-            <div class="question-text">
-              1. 如下图，正方形的边长均为 2 厘米。设计 2 个图形，使得其涂色部分的周长与下面左图中涂色部分的周长相等。
-            </div>
-            <div class="center-box">
-              <div class="svg-card">
-                <!-- 左图：边长 2cm 正方形，涂色部分由 1 个半径 1cm 的半圆弧和 2 个半径 1cm 的 1/4 圆弧围成，周长 2π≈6.28cm；后两格为待设计图形，答案直接用红色叠层标绘在题图后两格内（不再另画复刻图） -->
-                <svg viewBox="0 0 400 140" width="400" height="140" role="img" aria-label="设计涂色图形操作题图">
-                  <rect x="0" y="0" width="400" height="140" fill="#ffffff"/>
-                  <rect x="10" y="10" width="110" height="110" fill="#ffffff" stroke="#111111" stroke-width="2.6"/>
-                  <path d="M 10 65 A 55 55 0 0 1 120 65 A 55 55 0 0 0 65 120 A 55 55 0 0 0 10 65 Z" fill="#6fa8dc" stroke="#111111" stroke-width="2.4"/>
-                  <rect x="145" y="10" width="110" height="110" fill="#ffffff" stroke="#111111" stroke-width="2.6"/>
-                  <rect x="280" y="10" width="110" height="110" fill="#ffffff" stroke="#111111" stroke-width="2.6"/>
-                  <g class="svg-ans hidden">
-                    <circle cx="200" cy="65" r="55" fill="#fca5a5" fill-opacity="0.75" stroke="#dc2626" stroke-width="2.5"/>
-                    <path d="M 335 10 A 55 55 0 0 0 390 65 A 55 55 0 0 0 335 120 A 55 55 0 0 0 280 65 A 55 55 0 0 0 335 10 Z" fill="#fca5a5" fill-opacity="0.75" stroke="#dc2626" stroke-width="2.5"/>
-                  </g>
-                </svg>
-              </div>
-            </div>
-            <div class="btn-row">
-              <button type="button" onclick="toggleMixedAnswer('p14_ans-op1', this)" class="btn-toggle answer-toggle-btn btn-rose" data-open="false">查看答案</button>
-            </div>
-            <div id="p14_ans-op1" class="answer-box hidden box-rose">
-              <div class="ans-line">左图涂色部分的周长：</div>
-              <div class="ans-line calc-line">2 × 3.14 × 1 ÷ 2 = 3.14（cm）</div>
-              <div class="ans-line calc-line">2 × 3.14 × 1 ÷ 4 × 2 = 3.14（cm）</div>
-              <div class="ans-line calc-line">3.14 + 3.14 = 6.28（cm）</div>
-              <div class="ans-line">设计 1：涂色部分是半径 1 cm 的圆。</div>
-              <div class="ans-line calc-line">2 × 3.14 × 1 = 6.28（cm）</div>
-              <div class="ans-line">设计 2：涂色部分由 4 段半径 1 cm 的 <span class="frac"><span class="frac-num">1</span><span class="frac-den">4</span></span> 圆弧围成。</div>
-              <div class="ans-line calc-line">2 × 3.14 × 1 ÷ 4 × 4 = 6.28（cm）</div>
-              <div class="ans-line">两个设计不唯一，只要涂色部分的周长是 6.28 cm 即可。</div>
-              <div class="ans-line">两种设计已直接用红色画在上面的题图中：设计 1 是第 2 格内半径 1 cm 的圆；设计 2 是第 3 格内由 4 段半径 1 cm 的 <span class="frac"><span class="frac-num">1</span><span class="frac-den">4</span></span> 圆弧围成的图形。</div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ==================== 六、解决问题 ==================== -->
+    <!-- ==================== 四、解决问题 ==================== -->
     <section class="section-card sec-amber">
       <div class="section-header hdr-amber">
-        <h3>六、解决问题</h3>
+        <h3>四、解决问题</h3>
         <span class="section-tag">共 9 题</span>
       </div>
       <div class="section-body">
         <!-- P10-S5-Q3 -->
         <div class="question-block">
           <div class="question-item">
-            <div class="question-text">1. 如右下图，若每个扇形的半径都是 9 厘米，且梯形的面积是 300 平方厘米，则空白部分的面积是多少平方厘米？</div>
+            <div class="question-text">1. 如图，若每个扇形的半径都是 9 厘米，且梯形的面积是 300 平方厘米，则空白部分的面积是多少平方厘米？</div>
             <div class="center-box">
               <div class="svg-card">
                 <svg viewBox="0 0 420 300" width="390" role="img" aria-label="梯形四个角上的扇形">
@@ -2173,7 +2127,7 @@ var e=`<!DOCTYPE html>
         <!-- P12-S6-Q4 -->
         <div class="question-block">
           <div class="question-item">
-            <div class="question-text">4. 公园在墙角处修建了一个花坛，花坛由一个长方形和一个扇形组成，围绕花坛铺了 4 米宽的草坪（如右下图，涂色部分为花坛）。公园新增夜间游园活动。要沿着草坪的外边缘（不包括靠墙部分）安装灯带，灯带全长多少米？</div>
+            <div class="question-text">4. 公园在墙角处修建了一个花坛，花坛由一个长方形和一个扇形组成，围绕花坛铺了 4 米宽的草坪（如图，涂色部分为花坛）。公园新增夜间游园活动。要沿着草坪的外边缘（不包括靠墙部分）安装灯带，灯带全长多少米？</div>
             <div class="center-box">
               <div class="svg-card">
                 <svg viewBox="0 0 560 330" width="560" height="330" role="img" aria-label="花坛与草坪示意图：墙角在右下方，花坛由长15米宽10米的长方形和半径10米的四分之一圆组成，草坪宽4米">
@@ -2260,7 +2214,7 @@ var e=`<!DOCTYPE html>
         <!-- P12-S6-Q7 -->
         <div class="question-block">
           <div class="question-item">
-            <div class="question-text">5. 如右下图，<i>ABCD</i> 是一个长方形，若长为 12 厘米，则涂色部分的面积是多少平方厘米？</div>
+            <div class="question-text">5. 如图，<i>ABCD</i> 是一个长方形，若长为 12 厘米，则涂色部分的面积是多少平方厘米？</div>
             <div class="center-box">
               <div class="svg-card">
                 <svg viewBox="0 0 500 280" width="500" height="280" role="img" aria-label="长方形ABCD，长12厘米，内部有两个等圆，对角线BD把圆外空白分成两部分，涂色部分为对角线下方两个圆外的区域">
@@ -2675,8 +2629,68 @@ var e=`<!DOCTYPE html>
         spacer.className = 'print-work-space ' + cls;
         spacer.setAttribute('aria-hidden', 'true');
         if (box.parentNode) box.parentNode.insertBefore(spacer, box.nextSibling);
+        if (!item.querySelector('.sub-grid-2, .diagram-row, .op-layout, .chart-scroll, .chart-wrap, .fig-grid-3, .svg-grid-4, .data-table-wrap, .reading-box, .formula-box, .dialog-box')) {
+          var directTexts = 0, directCenter = null;
+          for (var c = 0; c < item.children.length; c++) {
+            var ch = item.children[c];
+            if (ch.classList && ch.classList.contains('question-text')) directTexts++;
+            else if (ch.classList && ch.classList.contains('center-box')) {
+              if (directCenter) { directCenter = null; break; }
+              directCenter = ch;
+            }
+          }
+          if (directTexts === 1 && directCenter) {
+            var figSvg = directCenter.querySelector('svg');
+            var svgW = figSvg ? parseFloat(figSvg.style.getPropertyValue('--svg-w') || '0') : 0;
+            if (figSvg && svgW > 0 && svgW <= 620) item.classList.add('print-fig-right');
+          }
+        }
       }
     }
+    function initNoWrapBlanks() {
+      var blanks = document.querySelectorAll('.blank-line');
+      for (var i = 0; i < blanks.length; i++) {
+        var b = blanks[i];
+        var p = b.parentNode;
+        if (!p || (p.classList && (p.classList.contains('nowrap') || p.classList.contains('nowrap-group') || p.classList.contains('nb') || p.classList.contains('frac-num') || p.classList.contains('frac-den')))) continue;
+        var prev = b.previousSibling;
+        var next = b.nextSibling;
+        if (!prev || prev.nodeType !== 3 || !next || next.nodeType !== 3) continue;
+        var pv = prev.nodeValue, nv = next.nodeValue;
+        var openMatch = pv.match(/([（(][ \\t]*)$/);
+        if (!openMatch) continue;
+        var closeMatch = nv.match(/^([ \\t]*[）)])/);
+        if (closeMatch) {
+          prev.nodeValue = pv.slice(0, pv.length - openMatch[1].length);
+          next.nodeValue = nv.slice(closeMatch[1].length);
+          var wrap = document.createElement('span');
+          wrap.className = 'nowrap';
+          p.insertBefore(wrap, b);
+          wrap.appendChild(document.createTextNode(openMatch[1]));
+          wrap.appendChild(b);
+          wrap.appendChild(document.createTextNode(closeMatch[1]));
+        } else if (/^[ \\t]*[,，][ \\t]*$/.test(nv) && next.nextSibling && next.nextSibling.classList && next.nextSibling.classList.contains('blank-line')) {
+          var b2 = next.nextSibling;
+          var after2 = b2.nextSibling;
+          if (after2 && after2.nodeType === 3) {
+            var close2 = after2.nodeValue.match(/^([ \\t]*[）)])/);
+            if (close2) {
+              prev.nodeValue = pv.slice(0, pv.length - openMatch[1].length);
+              after2.nodeValue = after2.nodeValue.slice(close2[1].length);
+              var wrap2 = document.createElement('span');
+              wrap2.className = 'nowrap';
+              p.insertBefore(wrap2, b);
+              wrap2.appendChild(document.createTextNode(openMatch[1]));
+              wrap2.appendChild(b);
+              wrap2.appendChild(next);
+              wrap2.appendChild(b2);
+              wrap2.appendChild(document.createTextNode(close2[1]));
+            }
+          }
+        }
+      }
+    }
+    initNoWrapBlanks();
     initPrintSvgScale();
     initPrintWorkSpace();
     window.addEventListener('scroll', syncCompactHeader, { passive: true });

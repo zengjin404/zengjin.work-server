@@ -551,7 +551,8 @@ var e=`<!DOCTYPE html>
     html[device="mob"] .line-blank { min-width: 170px; }
     html[device="mob"] .radar-svg { min-width: 0; width: 100%; height: auto; }
 
-    .print-work-space { display: none; }
+    .calc-sub-grid { align-items: start; }
+    .print-work-space, .print-field { display: none; }
 
     /* ==================== 打印导出 PDF 专属样式 ==================== */
     @media print {
@@ -591,10 +592,11 @@ var e=`<!DOCTYPE html>
         --print-tag-size: 13px;
         --print-svg-label: 13px;
         --print-svg-scale: 0.56;
-        --print-gap: 14px;
-        --print-q-pad: 12px;
-        --print-item-gap: 8px;
-        --print-sec-pad-y: 12px;
+        --print-gap: 12px;
+        --print-sec-gap: 20px;
+        --print-q-pad: 9px;
+        --print-item-gap: 7px;
+        --print-sec-pad-y: 8px;
         --print-sec-pad-x: 16px;
         --print-blank-w: 64px;
         --print-frac-blank-w: 24px;
@@ -602,7 +604,7 @@ var e=`<!DOCTYPE html>
         --print-numline-w: 165px;
         --print-avatar-size: 40px;
         --print-avatar-font: 22px;
-        --print-calc-space: 58px;
+        --print-calc-space: 96px;
         --print-work-md: 68px;
         --print-work-lg: 96px;
         --print-work-xl: 132px;
@@ -619,10 +621,11 @@ var e=`<!DOCTYPE html>
         --print-tag-size: 12.5px;
         --print-svg-label: 12.5px;
         --print-svg-scale: 0.52;
-        --print-gap: 12px;
-        --print-q-pad: 10px;
-        --print-item-gap: 6.5px;
-        --print-sec-pad-y: 10px;
+        --print-gap: 10px;
+        --print-sec-gap: 16px;
+        --print-q-pad: 7px;
+        --print-item-gap: 5.5px;
+        --print-sec-pad-y: 6px;
         --print-sec-pad-x: 14px;
         --print-blank-w: 58px;
         --print-frac-blank-w: 22px;
@@ -630,7 +633,7 @@ var e=`<!DOCTYPE html>
         --print-numline-w: 152px;
         --print-avatar-size: 37px;
         --print-avatar-font: 20px;
-        --print-calc-space: 52px;
+        --print-calc-space: 84px;
         --print-work-md: 60px;
         --print-work-lg: 86px;
         --print-work-xl: 120px;
@@ -647,10 +650,11 @@ var e=`<!DOCTYPE html>
         --print-tag-size: 13.5px;
         --print-svg-label: 13.5px;
         --print-svg-scale: 0.60;
-        --print-gap: 15px;
-        --print-q-pad: 13px;
-        --print-item-gap: 9px;
-        --print-sec-pad-y: 13px;
+        --print-gap: 14px;
+        --print-sec-gap: 24px;
+        --print-q-pad: 11px;
+        --print-item-gap: 8px;
+        --print-sec-pad-y: 10px;
         --print-sec-pad-x: 17px;
         --print-blank-w: 66px;
         --print-frac-blank-w: 25px;
@@ -658,7 +662,7 @@ var e=`<!DOCTYPE html>
         --print-numline-w: 178px;
         --print-avatar-size: 42px;
         --print-avatar-font: 23px;
-        --print-calc-space: 64px;
+        --print-calc-space: 108px;
         --print-work-md: 74px;
         --print-work-lg: 104px;
         --print-work-xl: 142px;
@@ -667,28 +671,36 @@ var e=`<!DOCTYPE html>
       .sticky-header, .answer-toggle-btn, .btn-toggle, .no-print, .btn-row { display: none !important; }
       .main-container { display: block !important; max-width: 100% !important; padding: 0 !important; }
       .main-container > * + * { margin-top: var(--print-gap) !important; }
-      .paper-banner { padding: 12px 16px !important; border-width: 2px !important; box-shadow: none !important; break-inside: avoid; page-break-inside: avoid; }
-      .paper-banner h2 { font-size: var(--print-h2-size) !important; }
-      .paper-meta { margin-top: 8px !important; padding: 6px 12px !important; font-size: var(--print-meta-font-size) !important; gap: 16px !important; }
-      .section-card { border-width: 2px !important; box-shadow: none !important; border-radius: 14px !important; overflow: visible !important; }
-      .section-header { padding: 8px 16px !important; border-radius: 11px 11px 0 0 !important; break-after: avoid; page-break-after: avoid; }
-      .section-header h3 { font-size: var(--print-h3-size) !important; }
-      .section-tag { font-size: var(--print-tag-size) !important; }
-      .section-body { padding: var(--print-sec-pad-y) var(--print-sec-pad-x) !important; }
+      .paper-banner { padding: 2px 0 6px !important; border: none !important; border-radius: 0 !important; background: transparent !important; box-shadow: none !important; break-inside: avoid; page-break-inside: avoid; }
+      .print-head-bar { display: grid !important; grid-template-columns: 1fr auto 1fr !important; align-items: baseline !important; gap: 12px !important; width: 100% !important; }
+      .print-field { display: inline-flex !important; align-items: baseline !important; font-size: var(--print-meta-font-size) !important; font-weight: 600 !important; color: #0f172a !important; white-space: nowrap !important; }
+      .print-field-left { justify-self: start !important; }
+      .print-field-right { justify-self: end !important; }
+      .print-field-line { display: inline-block !important; width: 72px !important; border-bottom: 1px solid #334155 !important; margin-left: 2px !important; }
+      .print-field-right .print-field-line { width: 54px !important; }
+      .paper-banner h2 { font-size: var(--print-h2-size) !important; color: #0f172a !important; }
+      .paper-meta { display: none !important; }
+      .section-card { border: none !important; border-radius: 0 !important; box-shadow: none !important; background: transparent !important; overflow: visible !important; }
+      .paper-banner + .section-card { margin-top: 8px !important; }
+      .section-card + .section-card { margin-top: var(--print-sec-gap) !important; }
+      .section-header, .section-header.hdr-orange, .section-header.hdr-emerald, .section-header.hdr-purple, .section-header.hdr-rose, .section-header.hdr-amber { background: none !important; background-color: transparent !important; color: #0f172a !important; padding: 2px 0 4px !important; border-radius: 0 !important; border-bottom: 1px dashed #64748b !important; break-after: avoid; page-break-after: avoid; }
+      .section-header h3 { font-size: var(--print-h3-size) !important; color: #0f172a !important; line-height: 1.3 !important; }
+      .section-tag { font-size: var(--print-tag-size) !important; font-weight: 600 !important; color: #475569 !important; background: none !important; padding: 0 !important; border-radius: 0 !important; }
+      .section-body { padding: var(--print-sec-pad-y) 2px !important; }
       /* 仅保护图片/图表/表格/多栏图组本身不被断裂，题干、小题、答案框允许自然分页，避免浪费半页纸 */
       .question-block, .question-item, .sub-card-emerald, .sub-card-rose, .sub-card-amber, .answer-box { break-inside: auto !important; page-break-inside: auto !important; }
       .svg-card, .center-box, .chart-scroll, .chart-wrap, .diagram-row, .fig-row, .op-layout, .op-flex-row, .svg-grid-4, .fig-grid-3, .sub-grid-2, .numline-grid, .speech-card, .data-table, .formula-box, .ans-group { break-inside: avoid !important; page-break-inside: avoid !important; }
-      .question-block { display: block !important; padding-top: var(--print-q-pad) !important; margin-top: var(--print-q-pad) !important; }
-      .question-block:first-child { padding-top: 0 !important; margin-top: 0 !important; }
+      .question-block { display: block !important; border-top: none !important; padding-top: 0 !important; margin-top: var(--print-q-pad) !important; }
+      .question-block:first-child { margin-top: 0 !important; }
       .question-block > * + *, .question-item > * + * { margin-top: var(--print-item-gap) !important; }
       .question-item { display: block !important; }
-      .sub-question-divider { padding-top: 10px !important; margin-top: 10px !important; }
+      .sub-question-divider { border-top: none !important; padding-top: 0 !important; margin-top: var(--print-item-gap) !important; }
       .question-text, .sub-q-text, .desc-line, .sub-line, .ans-line { orphans: 2; widows: 2; }
       .question-text, .sub-q-text, .desc-line, .sub-line, .frac-eq, .calc-expr, .compare-item, .calc-problem, .dialog-box { font-size: var(--print-font-size) !important; line-height: 1.55 !important; }
       .speech-avatar { width: var(--print-avatar-size) !important; height: var(--print-avatar-size) !important; font-size: var(--print-avatar-font) !important; }
       .blank-line { min-width: var(--print-blank-w) !important; border-bottom-width: 1px !important; }
       .line-blank, .stem-underline { border-bottom-width: 1px !important; }
-      .frac-num { border-bottom-width: 1.2px !important; }
+      .frac-num, .frac-eq .frac-num { border-bottom-width: 1px !important; }
       .frac-blank .blank-line { min-width: var(--print-frac-blank-w) !important; padding: 0 2px !important; border-bottom: none !important; }
       .calc-grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 10px 24px !important; padding-left: 1.5em !important; }
       .calc-grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; gap: 8px 16px !important; padding-left: 1em !important; }
@@ -706,7 +718,8 @@ var e=`<!DOCTYPE html>
       .op-flex-row { flex-direction: row !important; align-items: center !important; gap: 16px !important; }
       .frac-eq, .calc-expr { padding-left: 1.2em !important; }
       .frac, .frac-blank { break-inside: avoid !important; white-space: nowrap !important; }
-      .reading-box, .record-box, .deal-box { font-size: var(--print-meta-font-size) !important; padding: 8px 12px !important; }
+      .reading-box, .record-box, .deal-box { font-size: var(--print-meta-font-size) !important; padding: 5px 10px !important; }
+      .formula-box, .dialog-box, .speech-card { padding: 5px 10px !important; }
       .compare-row { padding-left: 1.5em !important; gap: 8px 24px !important; }
       .circle-svg { width: var(--print-circle-size) !important; height: var(--print-circle-size) !important; }
       .numline-opt svg { width: var(--print-numline-w) !important; }
@@ -716,13 +729,19 @@ var e=`<!DOCTYPE html>
       .chart-wrap svg { margin: 0 auto !important; }
       .ans-chart { max-width: 310px !important; max-height: 175px !important; }
       .data-table { min-width: 0 !important; }
-      .data-table th, .data-table td { padding: 7px 6px !important; font-size: var(--print-meta-font-size) !important; }
-      .svg-card { padding: 6px 10px !important; box-shadow: none !important; border-width: 1.5px !important; }
+      .data-table th, .data-table td { padding: 4px 6px !important; font-size: var(--print-meta-font-size) !important; }
+      .data-table, .data-table th, .data-table td,
+      .reading-box, .record-box, .deal-box, .dialog-box, .formula-box,
+      .speech-card, .speech-avatar, .speech-bubble, .q-badge,
+      .sub-card-emerald, .sub-card-rose, .sub-card-amber { border-width: 1px !important; }
+      .svg-card, .op-layout .svg-card, .fig-grid-3 .svg-card, .chart-scroll .svg-card { border: none !important; border-radius: 0 !important; padding: 0 !important; margin: 0 !important; background: transparent !important; box-shadow: none !important; }
+      .diagram-row, .fig-row { gap: 10px 18px !important; }
+      .ans-svg-wrap { margin: 4px 0 6px 0 !important; }
       .svg-card svg { max-width: 100% !important; height: auto !important; }
       /* 所有独立配图按统一倍率（--print-svg-scale，小/中/大字联动）等比缩放，嵌入式多栏配图不标记 data-print-scale 不受影响 */
       svg[data-print-scale="1"] { width: calc(var(--svg-w) * var(--print-svg-scale)) !important; max-width: 100% !important; min-width: 0 !important; height: auto !important; }
       .svg-label { font-size: var(--print-svg-label) !important; margin-top: 2px !important; }
-      .answer-box { font-size: var(--print-ans-font-size) !important; line-height: 1.5 !important; padding: 10px 14px !important; border-left-width: 5px !important; }
+      .answer-box { font-size: var(--print-ans-font-size) !important; line-height: 1.5 !important; padding: 6px 10px !important; border-left-width: 1px !important; }
       .fig-grid-3 .svg-card svg,
       .svg-grid-4 .svg-card svg { max-width: 86% !important; margin: 0 auto !important; }
       html[data-font-scale="sm"] .op-layout { grid-template-columns: 1.26fr 0.74fr !important; }
@@ -733,21 +752,39 @@ var e=`<!DOCTYPE html>
       html[data-font-scale="lg"] .svg-grid-4 .svg-card svg { max-width: 91% !important; margin: 0 auto !important; }
       html[data-font-scale="sm"] .ans-chart { max-width: 285px !important; max-height: 160px !important; }
       html[data-font-scale="lg"] .ans-chart { max-width: 330px !important; max-height: 185px !important; }
-      html[data-font-scale="sm"] .paper-banner { padding: 8px 12px !important; }
-      html[data-font-scale="sm"] .section-header { padding: 6px 12px !important; }
-      html[data-font-scale="sm"] .data-table th, html[data-font-scale="sm"] .data-table td { padding: 5px 5px !important; }
-      html[data-font-scale="sm"] .svg-card { padding: 4px 8px !important; }
-      html[data-font-scale="sm"] .answer-box { padding: 7px 11px !important; }
+      html[data-font-scale="sm"] .paper-banner { padding: 0 0 4px !important; }
+      html[data-font-scale="sm"] .section-header { padding: 1px 0 3px !important; }
+      html[data-font-scale="sm"] .data-table th, html[data-font-scale="sm"] .data-table td { padding: 3px 5px !important; }
+      html[data-font-scale="sm"] .answer-box { padding: 5px 9px !important; }
       .answer-box.hidden + .print-work-space { display: block !important; }
       .print-work-space.work-md { height: var(--print-work-md) !important; }
       .print-work-space.work-lg { height: var(--print-work-lg) !important; }
       .print-work-space.work-xl { height: var(--print-work-xl) !important; }
+      .calc-sub-grid { break-inside: auto !important; page-break-inside: auto !important; align-items: start !important; }
+      .calc-sub-grid > .question-item { break-inside: avoid !important; page-break-inside: avoid !important; margin-top: 0 !important; }
+      .calc-sub-grid .print-work-space { height: 112px !important; }
+      html[data-font-scale="sm"] .calc-sub-grid .print-work-space { height: 96px !important; }
+      html[data-font-scale="lg"] .calc-sub-grid .print-work-space { height: 124px !important; }
       .question-item.has-calc-grid .sub-grid-2,
       .question-item.has-calc-grid .calc-grid-2 { break-inside: auto !important; page-break-inside: auto !important; align-items: start !important; }
       .question-item.has-calc-grid .calc-cell,
       .question-item.has-calc-grid .calc-problem { break-inside: avoid !important; page-break-inside: avoid !important; }
       .question-item.has-calc-grid:not(.ans-open) .calc-cell,
       .question-item.has-calc-grid:not(.ans-open) .calc-problem { padding-bottom: var(--print-calc-space) !important; }
+      .question-item.print-fig-right { display: grid !important; grid-template-columns: minmax(0, 1fr) auto !important; column-gap: 16px !important; align-items: start !important; break-inside: avoid !important; page-break-inside: avoid !important; }
+      .question-item.print-fig-right > .question-text { grid-column: 1 !important; grid-row: 1 !important; margin-top: 0 !important; }
+      .question-item.print-fig-right > .center-box { grid-column: 2 !important; grid-row: 1 / span 2 !important; justify-content: flex-end !important; margin-top: 0 !important; }
+      .question-item.print-fig-right > .answer-box,
+      .question-item.print-fig-right > .print-work-space { grid-column: 1 !important; grid-row: 2 !important; }
+      .question-item.print-fig-right > .print-work-space.work-md { height: 52px !important; }
+      .question-item.print-fig-right > .print-work-space.work-lg { height: 64px !important; }
+      .question-item.print-fig-right > .print-work-space.work-xl { height: 92px !important; }
+      html[data-font-scale="sm"] .question-item.print-fig-right > .print-work-space.work-md { height: 44px !important; }
+      html[data-font-scale="sm"] .question-item.print-fig-right > .print-work-space.work-lg { height: 54px !important; }
+      html[data-font-scale="sm"] .question-item.print-fig-right > .print-work-space.work-xl { height: 78px !important; }
+      html[data-font-scale="lg"] .question-item.print-fig-right > .print-work-space.work-md { height: 60px !important; }
+      html[data-font-scale="lg"] .question-item.print-fig-right > .print-work-space.work-lg { height: 74px !important; }
+      html[data-font-scale="lg"] .question-item.print-fig-right > .print-work-space.work-xl { height: 104px !important; }
     }
   </style>
 </head>
@@ -795,9 +832,13 @@ var e=`<!DOCTYPE html>
 
   <main class="main-container">
     <div class="paper-banner">
-      <h2>期末专题 · 分数乘法</h2>
+      <div class="print-head-bar">
+        <span class="print-field print-field-left">姓名：<span class="print-field-line"></span></span>
+        <h2>期末专题 · 分数乘法</h2>
+        <span class="print-field print-field-right">分数：<span class="print-field-line"></span></span>
+      </div>
       <div class="paper-meta">
-        <span>填一填 7 题</span><span>选一选 5 题</span><span>判一判 1 题</span><span>算一算 8 题</span><span>操作与探究 2 题</span><span>解决问题 7 题</span>
+        <span>填一填 7 题</span><span>选一选 5 题</span><span>算一算 4 题</span><span>操作与探究 1 题</span><span>解决问题 7 题</span>
       </div>
     </div>
 
@@ -1009,7 +1050,7 @@ var e=`<!DOCTYPE html>
             <div class="question-text">
               5. “妈妈买来 600 克蓝莓，买来的杨梅比蓝莓多 <span class="frac"><span class="frac-num">1</span><span class="frac-den">3</span></span>，买来杨梅多少克？”关于下列等量关系正确的是（<span class="blank-line blank-sm" data-fill="B"></span>）。
             </div>
-            <div class="options-list-1">
+            <div class="options-grid-2">
               <div>A. 蓝莓的质量 × <span class="frac"><span class="frac-num">1</span><span class="frac-den">3</span></span> = 杨梅的质量</div>
               <div>B. 蓝莓的质量 × （1 + <span class="frac"><span class="frac-num">1</span><span class="frac-den">3</span></span>）= 杨梅的质量</div>
               <div>C. 蓝莓的质量 ÷ <span class="frac"><span class="frac-num">1</span><span class="frac-den">3</span></span> = 杨梅的质量</div>
@@ -1023,30 +1064,11 @@ var e=`<!DOCTYPE html>
       </div>
     </section>
 
-    <!-- ==================== 三、判一判 ==================== -->
-    <section class="section-card sec-emerald">
-      <div class="section-header hdr-emerald">
-        <h3>三、判一判</h3>
-        <span class="section-tag">共 1 题</span>
-      </div>
-      <div class="section-body">
-        <!-- P12-S3-Q2 -->
-        <div class="question-block">
-          <div class="question-item">
-            <div class="question-text">1. 4 米长的钢管，锯下它的 <span class="frac"><span class="frac-num">1</span><span class="frac-den">4</span></span> 后，还剩下 3 米。（<span class="blank-line" data-fill="√"></span>）</div>
-            <div class="btn-row">
-              <button type="button" onclick="toggleInlineAnswer(this)" class="btn-toggle answer-toggle-btn btn-emerald" data-open="false">查看答案</button>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ==================== 四、算一算 ==================== -->
+    <!-- ==================== 三、算一算 ==================== -->
     <section class="section-card sec-purple">
       <div class="section-header hdr-purple">
-        <h3>四、算一算</h3>
-        <span class="section-tag">共 8 题</span>
+        <h3>三、算一算</h3>
+        <span class="section-tag">共 4 题</span>
       </div>
       <div class="section-body">
         <!-- P10-S3-Q1#1 -->
@@ -1097,12 +1119,12 @@ var e=`<!DOCTYPE html>
           </div>
         </div>
 
-        <!-- P10-S3-Q2 -->
+        <!-- P10-S3-Q2 + P12-S4-Q2 + P14-S3-Q2 -->
         <div class="question-block">
           <div class="question-text">2. 计算下面各题，能简算的要简算。</div>
-
-          <div class="question-item">
-            <div class="calc-expr"><span class="frac"><span class="frac-num">3</span><span class="frac-den">5</span></span> × <span class="frac"><span class="frac-num">3</span><span class="frac-den">7</span></span> × <span class="frac"><span class="frac-num">5</span><span class="frac-den">18</span></span></div>
+          <div class="sub-grid-2 calc-sub-grid">
+            <div class="question-item">
+            <div class="question-text">（1）<span class="frac"><span class="frac-num">3</span><span class="frac-den">5</span></span> × <span class="frac"><span class="frac-num">3</span><span class="frac-den">7</span></span> × <span class="frac"><span class="frac-num">5</span><span class="frac-den">18</span></span></div>
             <div class="btn-row">
               <button type="button" onclick="toggleBoxAnswer('p10_ans-3-1', this)" class="btn-toggle answer-toggle-btn btn-purple" data-open="false">查看答案</button>
             </div>
@@ -1113,9 +1135,8 @@ var e=`<!DOCTYPE html>
               <div class="ans-line">= <span class="frac"><span class="frac-num">1</span><span class="frac-den">14</span></span></div>
             </div>
           </div>
-
-          <div class="question-item">
-            <div class="calc-expr"><span class="frac"><span class="frac-num">2</span><span class="frac-den">7</span></span> × <span class="frac"><span class="frac-num">5</span><span class="frac-den">11</span></span> + <span class="frac"><span class="frac-num">2</span><span class="frac-den">7</span></span> ÷ <span class="frac"><span class="frac-num">11</span><span class="frac-den">6</span></span></div>
+            <div class="question-item">
+            <div class="question-text">（2）<span class="frac"><span class="frac-num">2</span><span class="frac-den">7</span></span> × <span class="frac"><span class="frac-num">5</span><span class="frac-den">11</span></span> + <span class="frac"><span class="frac-num">2</span><span class="frac-den">7</span></span> ÷ <span class="frac"><span class="frac-num">11</span><span class="frac-den">6</span></span></div>
             <div class="btn-row">
               <button type="button" onclick="toggleBoxAnswer('p10_ans-3-2', this)" class="btn-toggle answer-toggle-btn btn-purple" data-open="false">查看答案</button>
             </div>
@@ -1127,9 +1148,8 @@ var e=`<!DOCTYPE html>
               <div class="ans-line">= <span class="frac"><span class="frac-num">2</span><span class="frac-den">7</span></span></div>
             </div>
           </div>
-
-          <div class="question-item">
-            <div class="calc-expr"><span class="frac"><span class="frac-num">3</span><span class="frac-den">4</span></span> × [28 ×（1 - <span class="frac"><span class="frac-num">3</span><span class="frac-den">4</span></span>）]</div>
+            <div class="question-item">
+            <div class="question-text">（3）<span class="frac"><span class="frac-num">3</span><span class="frac-den">4</span></span> × [28 ×（1 - <span class="frac"><span class="frac-num">3</span><span class="frac-den">4</span></span>）]</div>
             <div class="btn-row">
               <button type="button" onclick="toggleBoxAnswer('p10_ans-3-3', this)" class="btn-toggle answer-toggle-btn btn-purple" data-open="false">查看答案</button>
             </div>
@@ -1140,100 +1160,68 @@ var e=`<!DOCTYPE html>
               <div class="ans-line">= <span class="frac"><span class="frac-num">21</span><span class="frac-den">4</span></span></div>
             </div>
           </div>
-        </div>
-
-        <!-- P12-S4-Q2 -->
-        <div class="question-block">
-          <div class="question-item">
-            <div class="question-text">3. 计算下面各题，能简算的要简算。</div>
-            <div class="calc-grid-2">
-              <div class="calc-cell"><span class="frac"><span class="frac-num">3</span><span class="frac-den">5</span></span> + <span class="frac"><span class="frac-num">2</span><span class="frac-den">9</span></span> × <span class="frac"><span class="frac-num">3</span><span class="frac-den">10</span></span></div>
-              <div class="calc-cell">（<span class="frac"><span class="frac-num">3</span><span class="frac-den">4</span></span> − <span class="frac"><span class="frac-num">5</span><span class="frac-den">12</span></span>）× 24</div>
-              <div class="calc-cell"><span class="frac"><span class="frac-num">4</span><span class="frac-den">5</span></span> ÷ <span class="frac"><span class="frac-num">2</span><span class="frac-den">7</span></span> × <span class="frac"><span class="frac-num">3</span><span class="frac-den">14</span></span></div>
-              <div class="calc-cell"><span class="frac"><span class="frac-num">3</span><span class="frac-den">8</span></span> ÷ <span class="frac"><span class="frac-num">1</span><span class="frac-den">8</span></span> × <span class="frac"><span class="frac-num">4</span><span class="frac-den">5</span></span></div>
-              <div class="calc-cell">30 × <span class="frac"><span class="frac-num">3</span><span class="frac-den">5</span></span> + 5 × 60%</div>
-              <div class="calc-cell">36 ×（<span class="frac"><span class="frac-num">1</span><span class="frac-den">9</span></span> + <span class="frac"><span class="frac-num">5</span><span class="frac-den">6</span></span> − <span class="frac"><span class="frac-num">2</span><span class="frac-den">3</span></span>）</div>
-            </div>
-            <div class="btn-row">
-              <button type="button" onclick="toggleBoxAnswer('p12_ans-4-2', this)" class="btn-toggle answer-toggle-btn btn-purple" data-open="false">查看答案</button>
-            </div>
-            <div id="p12_ans-4-2" class="answer-box hidden box-purple">
-              <div class="ans-group">
-                <div class="ans-sub-title">（1）</div>
+            <div class="question-item">
+              <div class="question-text">（4）<span class="frac"><span class="frac-num">3</span><span class="frac-den">5</span></span> + <span class="frac"><span class="frac-num">2</span><span class="frac-den">9</span></span> × <span class="frac"><span class="frac-num">3</span><span class="frac-den">10</span></span></div>
+              <div class="btn-row">
+                <button type="button" onclick="toggleBoxAnswer('p12_ans-4-2-1', this)" class="btn-toggle answer-toggle-btn btn-purple" data-open="false">查看答案</button>
+              </div>
+              <div id="p12_ans-4-2-1" class="answer-box hidden box-purple">
                 <div class="ans-line"><span class="frac"><span class="frac-num">3</span><span class="frac-den">5</span></span> + <span class="frac"><span class="frac-num">2</span><span class="frac-den">9</span></span> × <span class="frac"><span class="frac-num">3</span><span class="frac-den">10</span></span></div>
                 <div class="ans-line">= <span class="frac"><span class="frac-num">3</span><span class="frac-den">5</span></span> + <span class="frac"><span class="frac-num">1</span><span class="frac-den">15</span></span></div>
                 <div class="ans-line">= <span class="frac"><span class="frac-num">9</span><span class="frac-den">15</span></span> + <span class="frac"><span class="frac-num">1</span><span class="frac-den">15</span></span></div>
                 <div class="ans-line">= <span class="frac"><span class="frac-num">10</span><span class="frac-den">15</span></span></div>
                 <div class="ans-line">= <span class="frac"><span class="frac-num">2</span><span class="frac-den">3</span></span></div>
               </div>
-              <div class="ans-group">
-                <div class="ans-sub-title">（2）</div>
+            </div>
+            <div class="question-item">
+              <div class="question-text">（5）（<span class="frac"><span class="frac-num">3</span><span class="frac-den">4</span></span> − <span class="frac"><span class="frac-num">5</span><span class="frac-den">12</span></span>）× 24</div>
+              <div class="btn-row">
+                <button type="button" onclick="toggleBoxAnswer('p12_ans-4-2-2', this)" class="btn-toggle answer-toggle-btn btn-purple" data-open="false">查看答案</button>
+              </div>
+              <div id="p12_ans-4-2-2" class="answer-box hidden box-purple">
                 <div class="ans-line">（<span class="frac"><span class="frac-num">3</span><span class="frac-den">4</span></span> − <span class="frac"><span class="frac-num">5</span><span class="frac-den">12</span></span>）× 24</div>
                 <div class="ans-line">= <span class="frac"><span class="frac-num">3</span><span class="frac-den">4</span></span> × 24 − <span class="frac"><span class="frac-num">5</span><span class="frac-den">12</span></span> × 24</div>
                 <div class="ans-line">= 18 − 10</div>
                 <div class="ans-line">= 8</div>
               </div>
-              <div class="ans-group">
-                <div class="ans-sub-title">（3）</div>
+            </div>
+            <div class="question-item">
+              <div class="question-text">（6）<span class="frac"><span class="frac-num">4</span><span class="frac-den">5</span></span> ÷ <span class="frac"><span class="frac-num">2</span><span class="frac-den">7</span></span> × <span class="frac"><span class="frac-num">3</span><span class="frac-den">14</span></span></div>
+              <div class="btn-row">
+                <button type="button" onclick="toggleBoxAnswer('p12_ans-4-2-3', this)" class="btn-toggle answer-toggle-btn btn-purple" data-open="false">查看答案</button>
+              </div>
+              <div id="p12_ans-4-2-3" class="answer-box hidden box-purple">
                 <div class="ans-line"><span class="frac"><span class="frac-num">4</span><span class="frac-den">5</span></span> ÷ <span class="frac"><span class="frac-num">2</span><span class="frac-den">7</span></span> × <span class="frac"><span class="frac-num">3</span><span class="frac-den">14</span></span></div>
                 <div class="ans-line">= <span class="frac"><span class="frac-num">4</span><span class="frac-den">5</span></span> × <span class="frac"><span class="frac-num">7</span><span class="frac-den">2</span></span> × <span class="frac"><span class="frac-num">3</span><span class="frac-den">14</span></span></div>
                 <div class="ans-line">= <span class="frac"><span class="frac-num">14</span><span class="frac-den">5</span></span> × <span class="frac"><span class="frac-num">3</span><span class="frac-den">14</span></span></div>
                 <div class="ans-line">= <span class="frac"><span class="frac-num">3</span><span class="frac-den">5</span></span></div>
               </div>
-              <div class="ans-group">
-                <div class="ans-sub-title">（4）</div>
-                <div class="ans-line"><span class="frac"><span class="frac-num">3</span><span class="frac-den">8</span></span> ÷ <span class="frac"><span class="frac-num">1</span><span class="frac-den">8</span></span> × <span class="frac"><span class="frac-num">4</span><span class="frac-den">5</span></span></div>
-                <div class="ans-line">= <span class="frac"><span class="frac-num">3</span><span class="frac-den">8</span></span> × 8 × <span class="frac"><span class="frac-num">4</span><span class="frac-den">5</span></span></div>
-                <div class="ans-line">= 3 × <span class="frac"><span class="frac-num">4</span><span class="frac-den">5</span></span></div>
-                <div class="ans-line">= <span class="frac"><span class="frac-num">12</span><span class="frac-den">5</span></span></div>
+            </div>
+            <div class="question-item">
+              <div class="question-text">（7）30 × <span class="frac"><span class="frac-num">3</span><span class="frac-den">5</span></span> + 5 × 60%</div>
+              <div class="btn-row">
+                <button type="button" onclick="toggleBoxAnswer('p12_ans-4-2-5', this)" class="btn-toggle answer-toggle-btn btn-purple" data-open="false">查看答案</button>
               </div>
-              <div class="ans-group">
-                <div class="ans-sub-title">（5）</div>
+              <div id="p12_ans-4-2-5" class="answer-box hidden box-purple">
                 <div class="ans-line">30 × <span class="frac"><span class="frac-num">3</span><span class="frac-den">5</span></span> + 5 × 60%</div>
                 <div class="ans-line">= 18 + 3</div>
                 <div class="ans-line">= 21</div>
               </div>
-              <div class="ans-group">
-                <div class="ans-sub-title">（6）</div>
+            </div>
+            <div class="question-item">
+              <div class="question-text">（8）36 ×（<span class="frac"><span class="frac-num">1</span><span class="frac-den">9</span></span> + <span class="frac"><span class="frac-num">5</span><span class="frac-den">6</span></span> − <span class="frac"><span class="frac-num">2</span><span class="frac-den">3</span></span>）</div>
+              <div class="btn-row">
+                <button type="button" onclick="toggleBoxAnswer('p12_ans-4-2-6', this)" class="btn-toggle answer-toggle-btn btn-purple" data-open="false">查看答案</button>
+              </div>
+              <div id="p12_ans-4-2-6" class="answer-box hidden box-purple">
                 <div class="ans-line">36 ×（<span class="frac"><span class="frac-num">1</span><span class="frac-den">9</span></span> + <span class="frac"><span class="frac-num">5</span><span class="frac-den">6</span></span> − <span class="frac"><span class="frac-num">2</span><span class="frac-den">3</span></span>）</div>
                 <div class="ans-line">= 36 × <span class="frac"><span class="frac-num">1</span><span class="frac-den">9</span></span> + 36 × <span class="frac"><span class="frac-num">5</span><span class="frac-den">6</span></span> − 36 × <span class="frac"><span class="frac-num">2</span><span class="frac-den">3</span></span></div>
                 <div class="ans-line">= 4 + 30 − 24</div>
                 <div class="ans-line">= 10</div>
               </div>
             </div>
-          </div>
-        </div>
-
-        <!-- P14-S3-Q1 -->
-        <div class="question-block">
-          <div class="question-item">
-            <div class="question-text">4. 直接写出得数。</div>
-            <div class="calc-grid-2">
-              <div class="calc-cell">3.6 × <span class="frac"><span class="frac-num">5</span><span class="frac-den">6</span></span> = <span class="blank-line blank-sm" data-fill="3"></span></div>
-              <div class="calc-cell">7.5 × <span class="frac"><span class="frac-num">2</span><span class="frac-den">3</span></span> = <span class="blank-line blank-sm" data-fill="5"></span></div>
-              <div class="calc-cell"><span class="frac"><span class="frac-num">1</span><span class="frac-den">8</span></span> ÷ <span class="frac"><span class="frac-num">3</span><span class="frac-den">4</span></span> = <span class="blank-line blank-sm" data-fill-html="<span class='frac'><span class='frac-num'>1</span><span class='frac-den'>6</span></span>"></span></div>
-              <div class="calc-cell">4.5 × <span class="frac"><span class="frac-num">5</span><span class="frac-den">9</span></span> = <span class="blank-line blank-sm" data-fill="2.5"></span></div>
-              <div class="calc-cell">1.8 × <span class="frac"><span class="frac-num">1</span><span class="frac-den">6</span></span> = <span class="blank-line blank-sm" data-fill="0.3"></span></div>
-              <div class="calc-cell">7.7 × <span class="frac"><span class="frac-num">1</span><span class="frac-den">11</span></span> = <span class="blank-line blank-sm" data-fill="0.7"></span></div>
-              <div class="calc-cell">6.4 × <span class="frac"><span class="frac-num">1</span><span class="frac-den">4</span></span> = <span class="blank-line blank-sm" data-fill="1.6"></span></div>
-              <div class="calc-cell">5.6 × <span class="frac"><span class="frac-num">6</span><span class="frac-den">7</span></span> = <span class="blank-line blank-sm" data-fill="4.8"></span></div>
-              <div class="calc-cell">3.5 × <span class="frac"><span class="frac-num">2</span><span class="frac-den">5</span></span> = <span class="blank-line blank-sm" data-fill="1.4"></span></div>
-              <div class="calc-cell"><span class="frac"><span class="frac-num">3</span><span class="frac-den">5</span></span> × 4.5 = <span class="blank-line blank-sm" data-fill="2.7"></span></div>
-              <div class="calc-cell">1 ÷ <span class="frac"><span class="frac-num">1</span><span class="frac-den">8</span></span> = <span class="blank-line blank-sm" data-fill="8"></span></div>
-              <div class="calc-cell">0.5 ÷ 20% = <span class="blank-line blank-sm" data-fill="2.5"></span></div>
-            </div>
-            <div class="btn-row">
-              <button type="button" onclick="toggleInlineAnswer(this)" class="btn-toggle answer-toggle-btn btn-purple" data-open="false">查看答案</button>
-            </div>
-          </div>
-        </div>
-
-        <!-- P14-S3-Q2 -->
-        <div class="question-block print-split">
-          <div class="question-text">5. 计算下面各题，能简算的要简算。</div>
-
-          <div class="question-item">
-            <div class="question-text">① <span class="frac"><span class="frac-num">5</span><span class="frac-den">6</span></span> × <span class="frac"><span class="frac-num">1</span><span class="frac-den">5</span></span> ÷ <span class="frac"><span class="frac-num">3</span><span class="frac-den">4</span></span></div>
+            <div class="question-item">
+            <div class="question-text">（9）<span class="frac"><span class="frac-num">5</span><span class="frac-den">6</span></span> × <span class="frac"><span class="frac-num">1</span><span class="frac-den">5</span></span> ÷ <span class="frac"><span class="frac-num">3</span><span class="frac-den">4</span></span></div>
             <div class="btn-row">
               <button type="button" onclick="toggleBoxAnswer('p14_ans-calc-1', this)" class="btn-toggle answer-toggle-btn btn-purple" data-open="false">查看答案</button>
             </div>
@@ -1244,9 +1232,8 @@ var e=`<!DOCTYPE html>
               <div class="ans-line calc-line step">= <span class="frac"><span class="frac-num">2</span><span class="frac-den">9</span></span></div>
             </div>
           </div>
-
-          <div class="question-item sub-question-divider">
-            <div class="question-text">② <span class="frac"><span class="frac-num">7</span><span class="frac-den">9</span></span> × <span class="frac"><span class="frac-num">1</span><span class="frac-den">5</span></span> + <span class="frac"><span class="frac-num">2</span><span class="frac-den">9</span></span> × <span class="frac"><span class="frac-num">1</span><span class="frac-den">5</span></span></div>
+            <div class="question-item">
+            <div class="question-text">（10）<span class="frac"><span class="frac-num">7</span><span class="frac-den">9</span></span> × <span class="frac"><span class="frac-num">1</span><span class="frac-den">5</span></span> + <span class="frac"><span class="frac-num">2</span><span class="frac-den">9</span></span> × <span class="frac"><span class="frac-num">1</span><span class="frac-den">5</span></span></div>
             <div class="btn-row">
               <button type="button" onclick="toggleBoxAnswer('p14_ans-calc-2', this)" class="btn-toggle answer-toggle-btn btn-purple" data-open="false">查看答案</button>
             </div>
@@ -1257,9 +1244,8 @@ var e=`<!DOCTYPE html>
               <div class="ans-line calc-line step">= <span class="frac"><span class="frac-num">1</span><span class="frac-den">5</span></span></div>
             </div>
           </div>
-
-          <div class="question-item sub-question-divider">
-            <div class="question-text">③ <span class="frac"><span class="frac-num">8</span><span class="frac-den">15</span></span> × 16 − <span class="frac"><span class="frac-num">8</span><span class="frac-den">15</span></span></div>
+            <div class="question-item">
+            <div class="question-text">（11）<span class="frac"><span class="frac-num">8</span><span class="frac-den">15</span></span> × 16 − <span class="frac"><span class="frac-num">8</span><span class="frac-den">15</span></span></div>
             <div class="btn-row">
               <button type="button" onclick="toggleBoxAnswer('p14_ans-calc-3', this)" class="btn-toggle answer-toggle-btn btn-purple" data-open="false">查看答案</button>
             </div>
@@ -1270,21 +1256,8 @@ var e=`<!DOCTYPE html>
               <div class="ans-line calc-line step">= 8</div>
             </div>
           </div>
-
-          <div class="question-item sub-question-divider">
-            <div class="question-text">④ <span class="frac"><span class="frac-num">1</span><span class="frac-den">8</span></span> × <span class="frac"><span class="frac-num">1</span><span class="frac-den">9</span></span> ÷ <span class="frac"><span class="frac-num">5</span><span class="frac-den">12</span></span></div>
-            <div class="btn-row">
-              <button type="button" onclick="toggleBoxAnswer('p14_ans-calc-4', this)" class="btn-toggle answer-toggle-btn btn-purple" data-open="false">查看答案</button>
-            </div>
-            <div id="p14_ans-calc-4" class="answer-box hidden box-purple">
-              <div class="ans-line calc-line"><span class="frac"><span class="frac-num">1</span><span class="frac-den">8</span></span> × <span class="frac"><span class="frac-num">1</span><span class="frac-den">9</span></span> ÷ <span class="frac"><span class="frac-num">5</span><span class="frac-den">12</span></span></div>
-              <div class="ans-line calc-line step">= <span class="frac"><span class="frac-num">1</span><span class="frac-den">72</span></span> × <span class="frac"><span class="frac-num">12</span><span class="frac-den">5</span></span></div>
-              <div class="ans-line calc-line step">= <span class="frac"><span class="frac-num">1</span><span class="frac-den">30</span></span></div>
-            </div>
-          </div>
-
-          <div class="question-item sub-question-divider">
-            <div class="question-text">⑤ 2 − <span class="frac"><span class="frac-num">1</span><span class="frac-den">3</span></span> × <span class="frac"><span class="frac-num">1</span><span class="frac-den">2</span></span></div>
+            <div class="question-item">
+            <div class="question-text">（12）2 − <span class="frac"><span class="frac-num">1</span><span class="frac-den">3</span></span> × <span class="frac"><span class="frac-num">1</span><span class="frac-den">2</span></span></div>
             <div class="btn-row">
               <button type="button" onclick="toggleBoxAnswer('p14_ans-calc-5', this)" class="btn-toggle answer-toggle-btn btn-purple" data-open="false">查看答案</button>
             </div>
@@ -1294,22 +1267,8 @@ var e=`<!DOCTYPE html>
               <div class="ans-line calc-line step">= <span class="frac"><span class="frac-num">11</span><span class="frac-den">6</span></span></div>
             </div>
           </div>
-
-          <div class="question-item sub-question-divider">
-            <div class="question-text">⑥ （<span class="frac"><span class="frac-num">2</span><span class="frac-den">3</span></span> + <span class="frac"><span class="frac-num">2</span><span class="frac-den">7</span></span>）× 21</div>
-            <div class="btn-row">
-              <button type="button" onclick="toggleBoxAnswer('p14_ans-calc-6', this)" class="btn-toggle answer-toggle-btn btn-purple" data-open="false">查看答案</button>
-            </div>
-            <div id="p14_ans-calc-6" class="answer-box hidden box-purple">
-              <div class="ans-line calc-line">（<span class="frac"><span class="frac-num">2</span><span class="frac-den">3</span></span> + <span class="frac"><span class="frac-num">2</span><span class="frac-den">7</span></span>）× 21</div>
-              <div class="ans-line calc-line step">= <span class="frac"><span class="frac-num">2</span><span class="frac-den">3</span></span> × 21 + <span class="frac"><span class="frac-num">2</span><span class="frac-den">7</span></span> × 21</div>
-              <div class="ans-line calc-line step">= 14 + 6</div>
-              <div class="ans-line calc-line step">= 20</div>
-            </div>
-          </div>
-
-          <div class="question-item sub-question-divider">
-            <div class="question-text">⑦ （15 − 14 × <span class="frac"><span class="frac-num">4</span><span class="frac-den">7</span></span>）÷ <span class="frac"><span class="frac-num">8</span><span class="frac-den">21</span></span></div>
+            <div class="question-item">
+            <div class="question-text">（13）（15 − 14 × <span class="frac"><span class="frac-num">4</span><span class="frac-den">7</span></span>）÷ <span class="frac"><span class="frac-num">8</span><span class="frac-den">21</span></span></div>
             <div class="btn-row">
               <button type="button" onclick="toggleBoxAnswer('p14_ans-calc-7', this)" class="btn-toggle answer-toggle-btn btn-purple" data-open="false">查看答案</button>
             </div>
@@ -1320,9 +1279,8 @@ var e=`<!DOCTYPE html>
               <div class="ans-line calc-line step">= <span class="frac"><span class="frac-num">147</span><span class="frac-den">8</span></span></div>
             </div>
           </div>
-
-          <div class="question-item sub-question-divider">
-            <div class="question-text">⑧ [<span class="frac"><span class="frac-num">1</span><span class="frac-den">3</span></span> + （<span class="frac"><span class="frac-num">4</span><span class="frac-den">5</span></span> − <span class="frac"><span class="frac-num">2</span><span class="frac-den">3</span></span>）× <span class="frac"><span class="frac-num">5</span><span class="frac-den">3</span></span>] ÷ <span class="frac"><span class="frac-num">8</span><span class="frac-den">9</span></span></div>
+            <div class="question-item">
+            <div class="question-text">（14）[<span class="frac"><span class="frac-num">1</span><span class="frac-den">3</span></span> + （<span class="frac"><span class="frac-num">4</span><span class="frac-den">5</span></span> − <span class="frac"><span class="frac-num">2</span><span class="frac-den">3</span></span>）× <span class="frac"><span class="frac-num">5</span><span class="frac-den">3</span></span>] ÷ <span class="frac"><span class="frac-num">8</span><span class="frac-den">9</span></span></div>
             <div class="btn-row">
               <button type="button" onclick="toggleBoxAnswer('p14_ans-calc-8', this)" class="btn-toggle answer-toggle-btn btn-purple" data-open="false">查看答案</button>
             </div>
@@ -1334,39 +1292,6 @@ var e=`<!DOCTYPE html>
               <div class="ans-line calc-line step">= <span class="frac"><span class="frac-num">5</span><span class="frac-den">8</span></span></div>
             </div>
           </div>
-        </div>
-
-        <!-- P15-S4-Q1 -->
-        <div class="question-block">
-          <div class="question-item">
-            <div class="question-text">
-              6. 直接写出得数。
-            </div>
-            <div class="calc-grid-4">
-              <div class="calc-cell">3 ÷ <span class="frac"><span class="frac-num">3</span><span class="frac-den">7</span></span> =</div>
-              <div class="calc-cell">1 + <span class="frac"><span class="frac-num">1</span><span class="frac-den">2</span></span> =</div>
-              <div class="calc-cell"><span class="frac"><span class="frac-num">3</span><span class="frac-den">4</span></span> × 12 =</div>
-              <div class="calc-cell"><span class="frac"><span class="frac-num">5</span><span class="frac-den">9</span></span> ÷ <span class="frac"><span class="frac-num">10</span><span class="frac-den">3</span></span> =</div>
-              <div class="calc-cell">2.3 + 7.7 =</div>
-              <div class="calc-cell">100 × 15% =</div>
-              <div class="calc-cell">2.5 × 4 =</div>
-              <div class="calc-cell"><span class="frac"><span class="frac-num">4</span><span class="frac-den">5</span></span> − <span class="frac"><span class="frac-num">1</span><span class="frac-den">2</span></span> =</div>
-            </div>
-            <div class="btn-row">
-              <button type="button" onclick="toggleBoxAnswer('p15_ans-4-1', this)" class="btn-toggle answer-toggle-btn btn-purple" data-open="false">查看答案</button>
-            </div>
-            <div id="p15_ans-4-1" class="answer-box hidden box-purple">
-              <div class="ans-calc-grid">
-                <div class="ans-line">3 ÷ <span class="frac"><span class="frac-num">3</span><span class="frac-den">7</span></span> = 7</div>
-                <div class="ans-line">1 + <span class="frac"><span class="frac-num">1</span><span class="frac-den">2</span></span> = <span class="frac"><span class="frac-num">3</span><span class="frac-den">2</span></span></div>
-                <div class="ans-line"><span class="frac"><span class="frac-num">3</span><span class="frac-den">4</span></span> × 12 = 9</div>
-                <div class="ans-line"><span class="frac"><span class="frac-num">5</span><span class="frac-den">9</span></span> ÷ <span class="frac"><span class="frac-num">10</span><span class="frac-den">3</span></span> = <span class="frac"><span class="frac-num">1</span><span class="frac-den">6</span></span></div>
-                <div class="ans-line">2.3 + 7.7 = 10</div>
-                <div class="ans-line">100 × 15% = 15</div>
-                <div class="ans-line">2.5 × 4 = 10</div>
-                <div class="ans-line"><span class="frac"><span class="frac-num">4</span><span class="frac-den">5</span></span> − <span class="frac"><span class="frac-num">1</span><span class="frac-den">2</span></span> = <span class="frac"><span class="frac-num">3</span><span class="frac-den">10</span></span></div>
-              </div>
-            </div>
           </div>
         </div>
 
@@ -1374,7 +1299,7 @@ var e=`<!DOCTYPE html>
         <div class="question-block">
           <div class="question-item">
             <div class="question-text">
-              7. 引导员还带领小明和小林两人参观了消防站的食堂，食堂阿姨正在盘点食材储备量，请你看图列式求出面粉的质量。
+              3. 引导员还带领小明和小林两人参观了消防站的食堂，食堂阿姨正在盘点食材储备量，请你看图列式求出面粉的质量。
             </div>
             <div class="center-box">
               <div class="svg-card">
@@ -1427,7 +1352,7 @@ var e=`<!DOCTYPE html>
         <!-- P15-S4-Q3 -->
         <div class="question-block allow-break">
           <div class="question-item allow-break">
-            <div class="question-text">8. 计算下面各题，能简算的要简算。</div>
+            <div class="question-text">4. 计算下面各题，能简算的要简算。</div>
             <div class="sub-grid-2">
               <div class="calc-problem">87 × <span class="frac"><span class="frac-num">83</span><span class="frac-den">86</span></span></div>
               <div class="calc-problem"><span class="frac"><span class="frac-num">7</span><span class="frac-den">8</span></span> × <span class="frac"><span class="frac-num">12</span><span class="frac-den">13</span></span> + <span class="frac"><span class="frac-num">7</span><span class="frac-den">8</span></span> ÷ 13</div>
@@ -1486,11 +1411,11 @@ var e=`<!DOCTYPE html>
       </div>
     </section>
 
-    <!-- ==================== 五、操作与探究 ==================== -->
+    <!-- ==================== 四、操作与探究 ==================== -->
     <section class="section-card sec-rose">
       <div class="section-header hdr-rose">
-        <h3>五、操作与探究</h3>
-        <span class="section-tag">共 2 题</span>
+        <h3>四、操作与探究</h3>
+        <span class="section-tag">共 1 题</span>
       </div>
       <div class="section-body">
         <!-- P10-S4-Q2#1 -->
@@ -1529,94 +1454,13 @@ var e=`<!DOCTYPE html>
             </div>
           </div>
         </div>
-
-        <!-- P11-S4-Q1 -->
-        <div class="question-block">
-          <div class="question-item">
-            <div class="question-text">2. 根据下表，将统计图补充完整。</div>
-            <div class="chart-title">班级图书统计表</div>
-            <div class="data-table-wrap" style="max-width:620px;margin:0 auto;">
-              <table class="data-table">
-                <thead>
-                  <tr><th>图书种类</th><th>数量/本</th></tr>
-                </thead>
-                <tbody>
-                  <tr><td>图画书</td><td>40</td></tr>
-                  <tr><td>文学书</td><td>50</td></tr>
-                  <tr><td>科普书</td><td>20</td></tr>
-                  <tr><td>故事书</td><td>60</td></tr>
-                </tbody>
-              </table>
-            </div>
-            <div class="chart-title" style="margin-top:8px;">班级图书统计图</div>
-            <div class="chart-wrap">
-<svg class="chart-svg" viewBox="0 0 590 338" width="590" role="img" aria-label="班级图书统计图：纵轴0到60本，图画书40本、文学书50本、科普书20本、故事书60本">
-  <line x1="80" y1="286" x2="548" y2="286" stroke="#64748b" stroke-width="1.4" />
-  <text x="70" y="292" text-anchor="end" font-size="18">0</text>
-  <line x1="80" y1="246" x2="548" y2="246" stroke="#64748b" stroke-width="1.4" />
-  <text x="70" y="252" text-anchor="end" font-size="18">10</text>
-  <line x1="80" y1="206" x2="548" y2="206" stroke="#64748b" stroke-width="1.4" />
-  <text x="70" y="212" text-anchor="end" font-size="18">20</text>
-  <line x1="80" y1="166" x2="548" y2="166" stroke="#64748b" stroke-width="1.4" />
-  <text x="70" y="172" text-anchor="end" font-size="18">30</text>
-  <line x1="80" y1="126" x2="548" y2="126" stroke="#64748b" stroke-width="1.4" />
-  <text x="70" y="132" text-anchor="end" font-size="18">40</text>
-  <line x1="80" y1="86" x2="548" y2="86" stroke="#64748b" stroke-width="1.4" />
-  <text x="70" y="92" text-anchor="end" font-size="18">50</text>
-  <line x1="80" y1="46" x2="548" y2="46" stroke="#64748b" stroke-width="1.4" />
-  <text x="70" y="52" text-anchor="end" font-size="18">60</text>
-  <line x1="80" y1="46" x2="80" y2="286" stroke="#64748b" stroke-width="1.4" />
-  <line x1="132" y1="46" x2="132" y2="286" stroke="#64748b" stroke-width="1.4" />
-  <line x1="184" y1="46" x2="184" y2="286" stroke="#64748b" stroke-width="1.4" />
-  <line x1="236" y1="46" x2="236" y2="286" stroke="#64748b" stroke-width="1.4" />
-  <line x1="288" y1="46" x2="288" y2="286" stroke="#64748b" stroke-width="1.4" />
-  <line x1="340" y1="46" x2="340" y2="286" stroke="#64748b" stroke-width="1.4" />
-  <line x1="392" y1="46" x2="392" y2="286" stroke="#64748b" stroke-width="1.4" />
-  <line x1="444" y1="46" x2="444" y2="286" stroke="#64748b" stroke-width="1.4" />
-  <line x1="496" y1="46" x2="496" y2="286" stroke="#64748b" stroke-width="1.4" />
-  <line x1="548" y1="46" x2="548" y2="286" stroke="#64748b" stroke-width="1.4" />
-  <line x1="80" y1="32" x2="80" y2="286" stroke="#1e293b" stroke-width="2.5" />
-  <line x1="80" y1="286" x2="566" y2="286" stroke="#1e293b" stroke-width="2.5" />
-  <text x="80" y="22" text-anchor="middle" font-size="18">数量/本</text>
-  <g class="svg-ans hidden">
-    <rect x="132" y="126" width="52" height="160" fill="#38bdf8" stroke="#0369a1" stroke-width="2" />
-    <text x="158.0" y="119" text-anchor="middle" font-size="18">40</text>
-  </g>
-  <g>
-    <rect x="236" y="86" width="52" height="200" fill="#38bdf8" stroke="#0369a1" stroke-width="2" />
-    <text x="262.0" y="79" text-anchor="middle" font-size="18">50</text>
-  </g>
-  <g class="svg-ans hidden">
-    <rect x="340" y="206" width="52" height="80" fill="#38bdf8" stroke="#0369a1" stroke-width="2" />
-    <text x="366.0" y="199" text-anchor="middle" font-size="18">20</text>
-  </g>
-  <g class="svg-ans hidden">
-    <rect x="444" y="46" width="52" height="240" fill="#38bdf8" stroke="#0369a1" stroke-width="2" />
-    <text x="470.0" y="39" text-anchor="middle" font-size="18">60</text>
-  </g>
-  <text x="158.0" y="316" text-anchor="middle" font-size="18">图画书</text>
-  <text x="262.0" y="316" text-anchor="middle" font-size="18">文学书</text>
-  <text x="366.0" y="316" text-anchor="middle" font-size="18">科普书</text>
-  <text x="470.0" y="316" text-anchor="middle" font-size="18">故事书</text>
-  <text x="530.0" y="316" text-anchor="middle" font-size="18">种类</text>
-</svg>
-            </div>
-            <div class="btn-row">
-              <button type="button" onclick="toggleBoxAnswer('p11_ans4-1', this)" class="btn-toggle answer-toggle-btn btn-rose" data-open="false">查看答案</button>
-            </div>
-            <div id="p11_ans4-1" class="answer-box hidden box-rose">
-              <div class="ans-final">直接在题图中补全：图画书画到 40 本，文学书 50 本（已给出），科普书画到 20 本，故事书画到 60 本。</div>
-
-            </div>
-          </div>
-        </div>
       </div>
     </section>
 
-    <!-- ==================== 六、解决问题 ==================== -->
+    <!-- ==================== 五、解决问题 ==================== -->
     <section class="section-card sec-amber">
       <div class="section-header hdr-amber">
-        <h3>六、解决问题</h3>
+        <h3>五、解决问题</h3>
         <span class="section-tag">共 7 题</span>
       </div>
       <div class="section-body">
@@ -2088,8 +1932,68 @@ var e=`<!DOCTYPE html>
         spacer.className = 'print-work-space ' + cls;
         spacer.setAttribute('aria-hidden', 'true');
         if (box.parentNode) box.parentNode.insertBefore(spacer, box.nextSibling);
+        if (!item.querySelector('.sub-grid-2, .diagram-row, .op-layout, .chart-scroll, .chart-wrap, .fig-grid-3, .svg-grid-4, .data-table-wrap, .reading-box, .formula-box, .dialog-box')) {
+          var directTexts = 0, directCenter = null;
+          for (var c = 0; c < item.children.length; c++) {
+            var ch = item.children[c];
+            if (ch.classList && ch.classList.contains('question-text')) directTexts++;
+            else if (ch.classList && ch.classList.contains('center-box')) {
+              if (directCenter) { directCenter = null; break; }
+              directCenter = ch;
+            }
+          }
+          if (directTexts === 1 && directCenter) {
+            var figSvg = directCenter.querySelector('svg');
+            var svgW = figSvg ? parseFloat(figSvg.style.getPropertyValue('--svg-w') || '0') : 0;
+            if (figSvg && svgW > 0 && svgW <= 620) item.classList.add('print-fig-right');
+          }
+        }
       }
     }
+    function initNoWrapBlanks() {
+      var blanks = document.querySelectorAll('.blank-line');
+      for (var i = 0; i < blanks.length; i++) {
+        var b = blanks[i];
+        var p = b.parentNode;
+        if (!p || (p.classList && (p.classList.contains('nowrap') || p.classList.contains('nowrap-group') || p.classList.contains('nb') || p.classList.contains('frac-num') || p.classList.contains('frac-den')))) continue;
+        var prev = b.previousSibling;
+        var next = b.nextSibling;
+        if (!prev || prev.nodeType !== 3 || !next || next.nodeType !== 3) continue;
+        var pv = prev.nodeValue, nv = next.nodeValue;
+        var openMatch = pv.match(/([（(][ \\t]*)$/);
+        if (!openMatch) continue;
+        var closeMatch = nv.match(/^([ \\t]*[）)])/);
+        if (closeMatch) {
+          prev.nodeValue = pv.slice(0, pv.length - openMatch[1].length);
+          next.nodeValue = nv.slice(closeMatch[1].length);
+          var wrap = document.createElement('span');
+          wrap.className = 'nowrap';
+          p.insertBefore(wrap, b);
+          wrap.appendChild(document.createTextNode(openMatch[1]));
+          wrap.appendChild(b);
+          wrap.appendChild(document.createTextNode(closeMatch[1]));
+        } else if (/^[ \\t]*[,，][ \\t]*$/.test(nv) && next.nextSibling && next.nextSibling.classList && next.nextSibling.classList.contains('blank-line')) {
+          var b2 = next.nextSibling;
+          var after2 = b2.nextSibling;
+          if (after2 && after2.nodeType === 3) {
+            var close2 = after2.nodeValue.match(/^([ \\t]*[）)])/);
+            if (close2) {
+              prev.nodeValue = pv.slice(0, pv.length - openMatch[1].length);
+              after2.nodeValue = after2.nodeValue.slice(close2[1].length);
+              var wrap2 = document.createElement('span');
+              wrap2.className = 'nowrap';
+              p.insertBefore(wrap2, b);
+              wrap2.appendChild(document.createTextNode(openMatch[1]));
+              wrap2.appendChild(b);
+              wrap2.appendChild(next);
+              wrap2.appendChild(b2);
+              wrap2.appendChild(document.createTextNode(close2[1]));
+            }
+          }
+        }
+      }
+    }
+    initNoWrapBlanks();
     initPrintSvgScale();
     initPrintWorkSpace();
     window.addEventListener('scroll', syncCompactHeader, { passive: true });
