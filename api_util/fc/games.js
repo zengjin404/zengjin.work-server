@@ -272,7 +272,7 @@ export async function get_public_game_detail_async(query = {}) {
 // ============================== 管理端 ==============================
 
 export async function admin_overview_async() {
-	const [gameRes, catRes, tagRes, assetRes] = await Promise.all([
+	const [gameRes, catRes, tagRes, assetRes, v2Res] = await Promise.all([
 		db.query(`
 			SELECT
 				COUNT(*) FILTER (WHERE delete_time IS NULL)::int AS total,
@@ -286,13 +286,33 @@ export async function admin_overview_async() {
 		db.query('SELECT COUNT(*)::int AS cnt FROM fc_category'),
 		db.query('SELECT COUNT(*)::int AS cnt FROM fc_tag'),
 		db.query("SELECT COUNT(*)::int AS cnt FROM fc_asset WHERE status <> 'deleted'"),
+		db
+			.query(
+				`SELECT
+					(SELECT COUNT(*)::int FROM fc_play_session WHERE started_at >= (NOW() AT TIME ZONE 'Asia/Shanghai') - INTERVAL '7 days') AS sessions_7d,
+					(SELECT COUNT(DISTINCT user_id)::int FROM fc_play_session WHERE user_id IS NOT NULL AND started_at >= (NOW() AT TIME ZONE 'Asia/Shanghai') - INTERVAL '7 days') AS active_users_7d,
+					(SELECT COUNT(*)::int FROM fc_user_save) AS cloud_saves,
+					(SELECT COALESCE(SUM(file_size + thumb_size), 0)::bigint FROM fc_user_save) AS cloud_save_bytes,
+					(SELECT COUNT(*)::int FROM fc_user_favorite) AS cloud_favorites`,
+			)
+			.catch(() => null),
 	])
 
+	const v2 = v2Res?.rows?.[0] || null
 	return {
 		games: gameRes.rows[0],
 		categories: catRes.rows[0]?.cnt || 0,
 		tags: tagRes.rows[0]?.cnt || 0,
 		assets: assetRes.rows[0]?.cnt || 0,
+		analytics: v2
+			? {
+					sessions_7d: Number(v2.sessions_7d) || 0,
+					active_users_7d: Number(v2.active_users_7d) || 0,
+					cloud_saves: Number(v2.cloud_saves) || 0,
+					cloud_save_bytes: Number(v2.cloud_save_bytes) || 0,
+					cloud_favorites: Number(v2.cloud_favorites) || 0,
+				}
+			: null,
 	}
 }
 

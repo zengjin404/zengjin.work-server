@@ -1,15 +1,10 @@
 import db from '#api_util/db.js'
 
+import { bump_fc_daily_stat_async, get_client_ip } from './analytics.js'
 import { FcError, sanitize_id } from './common.js'
 
 const PLAY_RATE_WINDOW_MS = 60 * 1000
 const playRateMap = new Map()
-
-function get_client_ip(req) {
-	const forwarded = req?.headers?.['x-forwarded-for'] || req?.headers?.['x-real-ip'] || ''
-	const first = String(forwarded).split(',')[0].trim()
-	return first || req?.socket?.remoteAddress || 'unknown'
-}
 
 /**
  * 记录一次有效启动（仅当游戏已发布且未软删时计数；同 IP 同游戏 60s 内防刷）
@@ -40,5 +35,7 @@ export async function record_valid_play_async({ body = {}, req = null } = {}) {
 
 	playRateMap.set(rateKey, now)
 	await db.query('UPDATE fc_game SET play_count = play_count + 1 WHERE id = $1', [gameId])
+	// 同步写入按日聚合（best-effort，不影响既有启动计数链路）
+	await bump_fc_daily_stat_async('game_play', gameId).catch(() => {})
 	return { counted: true }
 }

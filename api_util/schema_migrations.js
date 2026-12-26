@@ -169,6 +169,14 @@ export const MIGRATIONS = [
 			await ensure_fc_v1_db_async()
 		},
 	},
+	{
+		version: '2026-12-26-01-fc-v2-user-sync-analytics',
+		description: '怀旧游戏厅（FC）V2 用户云同步（收藏/历史/设置/云存档）与数据分析表及 RLS',
+		async run() {
+			const { ensure_fc_v2_db_async } = await import('./fc/schema_v2.js')
+			await ensure_fc_v2_db_async()
+		},
+	},
 ]
 
 /** 创建版本表（仅 --apply 路径调用；--check 必须保持只读） */
