@@ -12,6 +12,7 @@ import {
 	delete_fc_object_async,
 	extract_ext,
 	issue_fc_upload_token,
+	list_all_fc_objects_async,
 	list_fc_objects_async,
 	stat_fc_object_async,
 } from './storage.js'
@@ -187,16 +188,22 @@ export async function admin_asset_inspect_async(query = {}) {
 	}
 
 	if (String(query.checkStorage) === '1') {
-		const listed = await list_fc_objects_async(FC_ROOT_PREFIX, 500)
+		const listed = await list_all_fc_objects_async(FC_ROOT_PREFIX, { pageSize: 500, maxItems: 5000 })
 		const items = (listed?.items || []).filter(item => !item.key.startsWith('apps/fc/cores/') && !item.key.startsWith('apps/fc/shaders/'))
 		const remoteKeys = new Set(items.map(i => i.key))
 
-		const dbActiveRes = await db.query("SELECT id, storage_key, asset_type FROM fc_asset WHERE status <> 'deleted'")
+		const dbActiveRes = await db.query(
+			"SELECT id, storage_key, asset_type, original_name, file_size FROM fc_asset WHERE status <> 'deleted'",
+		)
 		const dbKeys = new Set(dbActiveRes.rows.map(r => r.storage_key))
 
 		result.storageCheck = {
+			totalRemote: items.length,
+			truncated: Boolean(listed?.truncated),
 			missingObjects: dbActiveRes.rows.filter(r => !remoteKeys.has(r.storage_key)),
-			untrackedObjects: items.filter(i => !dbKeys.has(i.key)).map(i => ({ key: i.key, fsize: i.fsize })),
+			untrackedObjects: items
+				.filter(i => !dbKeys.has(i.key))
+				.map(i => ({ key: i.key, fsize: Number(i.fsize) || 0, putTime: i.putTime || 0 })),
 		}
 	}
 
@@ -267,4 +274,41 @@ export async function admin_asset_cleanup_async(body = {}) {
 
 	await db.query(`UPDATE fc_asset SET status = 'deleted', delete_time = ${NOW_SQL} WHERE id = $1`, [assetId])
 	return { id: assetId, storage_key: asset.storage_key }
+}
+
+/**
+ * 清理七牛中未在 fc_asset 登记的孤立对象（强校验：apps/fc/ 非受保护目录 + DB 无活跃记录）
+ */
+export async function admin_asset_cleanup_untracked_async(body = {}) {
+	const rawKeys = Array.isArray(body.keys) ? body.keys : body.storageKey || body.key ? [body.storageKey || body.key] : []
+	const uniqueKeys = [...new Set(rawKeys.map(k => String(k || '').trim()).filter(Boolean))].slice(0, 50)
+	if (!uniqueKeys.length) throw new FcError('请提供至少一个待清理对象 Key')
+
+	const safeKeys = uniqueKeys.map(k => assert_fc_managed_key(k, { allowProtected: false }))
+	const { rows: trackedRows } = await db.query(
+		"SELECT storage_key FROM fc_asset WHERE storage_key = ANY($1) AND status <> 'deleted'",
+		[safeKeys],
+	)
+	const trackedSet = new Set((trackedRows || []).map(r => r.storage_key))
+
+	const deleted = []
+	const skipped = []
+	for (const key of safeKeys) {
+		if (trackedSet.has(key)) {
+			skipped.push({ key, reason: '数据库中仍存在活跃登记记录' })
+			continue
+		}
+		try {
+			await delete_fc_object_async(key)
+			deleted.push(key)
+		} catch (err) {
+			if (String(err?.message || '').includes('612')) {
+				deleted.push(key)
+			} else {
+				skipped.push({ key, reason: err?.message || '删除失败' })
+			}
+		}
+	}
+
+	return { deleted, skipped }
 }

@@ -1,0 +1,1 @@
+import{E as e,Ni as t,pi as n,ui as r}from"./index-CvGWaiQJ.js";var i={};function a(e,i){return t(),n(`section`,null,[...i[0]||=[r(`h1`,null,`demo_4-2-2`,-1),r(`input`,null,null,-1)]])}var o=e(i,[[`render`,a]]);export{o as default};

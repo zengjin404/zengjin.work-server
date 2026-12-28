@@ -1,7 +1,7 @@
 import db from '#api_util/db.js'
 import { upsert_notification_async } from '#api_util/notification_store.js'
 
-import { DEFAULT_MAX_UNCLAIMED_SITES, MAIN_SITE_KEY, SITE_STATUSES, T_SETTING, T_SITE, T_VISIT } from './constants.js'
+import { DEFAULT_MAX_UNCLAIMED_SITES, MAIN_SITE_ALIAS_DOMAINS, MAIN_SITE_KEY, SITE_STATUSES, T_SETTING, T_SITE, T_VISIT } from './constants.js'
 import { PulsePayloadError, format_shanghai_time, new_pulse_id, normalize_domain, sanitize_text } from './validation.js'
 
 function parse_origin_host(rawOrigin = '') {
@@ -59,8 +59,17 @@ export async function resolve_or_discover_site_async({ siteKey, domain, origin, 
 		return null
 	}
 
-	const { rows: byDomain } = await db.query(`SELECT * FROM ${T_SITE} WHERE domain = $1 LIMIT 1`, [cleanDomain])
+	const { rows: byDomain } = await db.query(
+		`SELECT * FROM ${T_SITE} WHERE domain = $1 OR COALESCE(collect_config->'alias_domains', '[]'::jsonb) ? $1 LIMIT 1`,
+		[cleanDomain],
+	)
 	let site = byDomain?.[0] || null
+
+	// 自有副域名（www.zengjin.work / 567080.xyz 等）默认归属主站，避免触发疑似镜像误报
+	if (!site && MAIN_SITE_ALIAS_DOMAINS.includes(cleanDomain)) {
+		const { rows: mainRows } = await db.query(`SELECT * FROM ${T_SITE} WHERE id = 'pulse_site_main' LIMIT 1`)
+		site = mainRows?.[0] || null
+	}
 
 	if (!site) {
 		const { rows: settingRows } = await db.query(`SELECT value FROM ${T_SETTING} WHERE key = 'max_unclaimed_sites' LIMIT 1`)
@@ -195,6 +204,10 @@ export async function save_site_admin_async(body = {}, isUpdate = false) {
 	const allowedOrigins = Array.isArray(body.allowed_origins ?? body.allowedOrigins)
 		? (body.allowed_origins ?? body.allowedOrigins).map(normalize_domain).filter(Boolean).slice(0, 50)
 		: []
+	const hasAliasInput = body.alias_domains !== undefined || body.aliasDomains !== undefined
+	const aliasDomains = Array.isArray(body.alias_domains ?? body.aliasDomains)
+		? [...new Set((body.alias_domains ?? body.aliasDomains).map(normalize_domain).filter(Boolean))].slice(0, 30)
+		: []
 
 	if (isUpdate) {
 		if (!id) throw new PulsePayloadError('缺少站点 id')
@@ -210,10 +223,14 @@ export async function save_site_admin_async(body = {}, isUpdate = false) {
 			     allowed_origins = $4::jsonb,
 			     default_sub_app = $5,
 			     site_key = COALESCE(NULLIF($6, ''), site_key),
+			     collect_config = CASE
+			     	WHEN $7::boolean THEN COALESCE(collect_config, '{}'::jsonb) || jsonb_build_object('alias_domains', $8::jsonb)
+			     	ELSE collect_config
+			     END,
 			     updated_at = NOW()
 			 WHERE id = $1
 			 RETURNING *`,
-			[id, aliasName, status, JSON.stringify(allowedOrigins), defaultSubApp, nextKey],
+			[id, aliasName, status, JSON.stringify(allowedOrigins), defaultSubApp, nextKey, hasAliasInput, JSON.stringify(aliasDomains)],
 		)
 		if (!rows?.length) throw new PulsePayloadError('站点不存在', 404)
 		return rows[0]
@@ -221,11 +238,12 @@ export async function save_site_admin_async(body = {}, isUpdate = false) {
 
 	if (!domain) throw new PulsePayloadError('域名格式无效')
 	const siteKey = sanitize_text(body.site_key || body.siteKey || `site_${new_pulse_id().slice(0, 12)}`, 64)
+	const collectConfig = aliasDomains.length ? { alias_domains: aliasDomains } : {}
 	const { rows } = await db.query(
-		`INSERT INTO ${T_SITE} (id, domain, alias_name, site_key, status, allowed_origins, default_sub_app)
-		 VALUES ($1, $2, $3, $4, $5, $6::jsonb, $7)
+		`INSERT INTO ${T_SITE} (id, domain, alias_name, site_key, status, allowed_origins, default_sub_app, collect_config)
+		 VALUES ($1, $2, $3, $4, $5, $6::jsonb, $7, $8::jsonb)
 		 RETURNING *`,
-		[new_pulse_id(), domain, aliasName || domain, siteKey, status, JSON.stringify(allowedOrigins), defaultSubApp],
+		[new_pulse_id(), domain, aliasName || domain, siteKey, status, JSON.stringify(allowedOrigins), defaultSubApp, JSON.stringify(collectConfig)],
 	)
 	return rows[0]
 }

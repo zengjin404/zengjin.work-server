@@ -4,6 +4,7 @@ import { admin_analytics_async, record_play_session_async, record_stats_events_a
 import {
 	admin_asset_check_async,
 	admin_asset_cleanup_async,
+	admin_asset_cleanup_untracked_async,
 	admin_asset_inspect_async,
 	admin_asset_mark_pending_async,
 	admin_asset_register_async,
@@ -16,6 +17,7 @@ import { FcError } from '#api_util/fc/common.js'
 import {
 	admin_delete_game_async,
 	admin_get_game_detail_async,
+	admin_hard_delete_game_async,
 	admin_insert_game_async,
 	admin_list_games_async,
 	admin_offline_game_async,
@@ -109,6 +111,7 @@ actions.post.adminGamePublish = requireAdmin(async ({ body }) => base.respSucces
 actions.post.adminGameOffline = requireAdmin(async ({ body }) => base.respSuccess({ msg: '下架成功', data: await admin_offline_game_async(body) }))
 actions.post.adminGameDelete = requireAdmin(async ({ body }) => base.respSuccess({ msg: '已移入回收站', data: await admin_delete_game_async(body) }))
 actions.post.adminGameRestore = requireAdmin(async ({ body }) => base.respSuccess({ msg: '恢复成功', data: await admin_restore_game_async(body) }))
+actions.post.adminGameHardDelete = requireAdmin(async ({ body }) => base.respSuccess({ msg: '已彻底删除', data: await admin_hard_delete_game_async(body) }))
 
 actions.post.adminCategoryInsert = requireAdmin(async ({ body }) => base.respSuccess({ msg: '新增成功', data: await admin_insert_category_async(body) }))
 actions.post.adminCategoryUpdate = requireAdmin(async ({ body }) => base.respSuccess({ msg: '更新成功', data: await admin_update_category_async(body) }))
@@ -128,6 +131,7 @@ actions.post.adminAssetUnlink = requireAdmin(async ({ body }) => base.respSucces
 actions.post.adminAssetMarkPending = requireAdmin(async ({ body }) => base.respSuccess({ msg: '已标记为待清理', data: await admin_asset_mark_pending_async(body) }))
 actions.post.adminAssetUnmarkPending = requireAdmin(async ({ body }) => base.respSuccess({ msg: '已取消待清理', data: await admin_asset_unmark_pending_async(body) }))
 actions.post.adminAssetCleanup = requireAdmin(async ({ body }) => base.respSuccess({ msg: '清理成功', data: await admin_asset_cleanup_async(body) }))
+actions.post.adminAssetCleanupUntracked = requireAdmin(async ({ body }) => base.respSuccess({ msg: '清理完成', data: await admin_asset_cleanup_untracked_async(body) }))
 
 // ============================== 路由分发 ==============================
 

@@ -1,0 +1,1 @@
+import{E as e,Ni as t,pi as n,ui as r}from"./index-CvGWaiQJ.js";var i=e(Object.assign({name:Math.random().toString(36).slice(2)},{__name:`index`,setup(e){return(e,i)=>(t(),n(`section`,null,[...i[0]||=[r(`h1`,null,`系统状态`,-1)]]))}}),[[`__scopeId`,`data-v-55abc49b`]]);export{i as default};

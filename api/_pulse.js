@@ -3,19 +3,21 @@ import base from '#api_util/base.js'
 import { is_cron_authorized } from '#api_util/cron_auth.js'
 import db from '#api_util/db.js'
 import { collect_events_async } from '#api_util/pulse/collector.js'
-import { T_NOTE, T_SETTING, T_TAG } from '#api_util/pulse/constants.js'
+import { TARGET_TYPES, T_NOTE, T_SETTING, T_TAG } from '#api_util/pulse/constants.js'
 import { delete_identity_admin_async, identify_visitor_async, list_identities_admin_async, save_identity_admin_async } from '#api_util/pulse/identity.js'
 import { delete_site_admin_async, get_public_site_config_async, list_sites_admin_async, save_site_admin_async } from '#api_util/pulse/site.js'
 import {
 	analyze_visits_async,
 	delete_visits_admin_async,
+	export_visits_csv_async,
 	get_entity_profile_async,
+	get_facets_async,
 	get_overview_async,
 	query_visits_async,
 	run_daily_rollup_async,
 	search_entities_async,
 } from '#api_util/pulse/stats.js'
-import { PulsePayloadError, format_shanghai_time, new_pulse_id, sanitize_text } from '#api_util/pulse/validation.js'
+import { PulsePayloadError, clamp_int, format_shanghai_time, new_pulse_id, sanitize_text, validate_webhook_url } from '#api_util/pulse/validation.js'
 
 /** 安全读取请求体（兼容 EdgeOne Express 预解析与 Vercel 裸流 text/plain） */
 async function read_body_safe_async(req, maxBytes = 64 * 1024) {
@@ -167,9 +169,17 @@ export default async function (req, resp) {
 			const data = await get_overview_async(query)
 			return base.respSuccess({ msg: '查询成功', data })
 		}),
+		'get:admin/facets': requireAdmin(async () => {
+			const data = await get_facets_async(query)
+			return base.respSuccess({ msg: '查询成功', data })
+		}),
 		'get:admin/visits': requireAdmin(async () => {
 			const data = await query_visits_async(query)
 			return base.respSuccess({ msg: '查询成功', data: data.items, total: data.total, page: data.page, size: data.size })
+		}),
+		'get:admin/visits/export': requireAdmin(async () => {
+			const data = await export_visits_csv_async(query)
+			return base.respSuccess({ msg: '导出成功', data })
 		}),
 		'post:admin/visits/analyze': requireAdmin(async () => {
 			const data = await analyze_visits_async(parse_json_body_object(body))
@@ -230,6 +240,8 @@ export default async function (req, resp) {
 			const targetValue = sanitize_text(b.target_value, 255)
 			const tagName = sanitize_text(b.tag_name, 64)
 			if (!targetType || !targetValue || !tagName) throw new PulsePayloadError('缺少必要字段')
+			if (!TARGET_TYPES.includes(targetType)) throw new PulsePayloadError(`不支持的对象类型: ${targetType}`)
+			const webhookUrl = validate_webhook_url(b.webhook_url || '')
 			const { rows } = await db.query(
 				`INSERT INTO ${T_TAG}
 					(id, target_type, target_value, tag_name, tag_color, is_exclude, is_watch, webhook_url, cooldown_sec, source, remark)
@@ -252,8 +264,8 @@ export default async function (req, resp) {
 					sanitize_text(b.tag_color || '#2563eb', 32),
 					Boolean(b.is_exclude),
 					Boolean(b.is_watch),
-					sanitize_text(b.webhook_url || '', 512),
-					Number(b.cooldown_sec) || 300,
+					webhookUrl,
+					clamp_int(b.cooldown_sec ?? 300, 0, 86400, 300),
 					sanitize_text(b.remark || '', 500),
 				],
 			)
@@ -262,6 +274,7 @@ export default async function (req, resp) {
 		'put:admin/tags': requireAdmin(async () => {
 			const b = parse_json_body_object(body)
 			if (!b.id) throw new PulsePayloadError('缺少标签 id')
+			const webhookUrl = validate_webhook_url(b.webhook_url || '')
 			const { rows } = await db.query(
 				`UPDATE ${T_TAG}
 				 SET tag_name = COALESCE(NULLIF($2, ''), tag_name),
@@ -281,8 +294,8 @@ export default async function (req, resp) {
 					sanitize_text(b.tag_color || '', 32),
 					Boolean(b.is_exclude),
 					Boolean(b.is_watch),
-					sanitize_text(b.webhook_url || '', 512),
-					Number(b.cooldown_sec) || 300,
+					webhookUrl,
+					clamp_int(b.cooldown_sec ?? 300, 0, 86400, 300),
 					sanitize_text(b.remark || '', 500),
 				],
 			)
@@ -364,18 +377,25 @@ export default async function (req, resp) {
 		}),
 		'post:admin/settings': requireAdmin(async () => {
 			const b = parse_json_body_object(body)
-			const allowedKeys = ['visit_retention_days', 'max_unclaimed_sites', 'default_webhook_url']
-			for (const k of allowedKeys) {
-				if (b[k] !== undefined) {
-					await db.query(
-						`INSERT INTO ${T_SETTING} (key, value, updated_at)
-						 VALUES ($1, $2::jsonb, NOW())
-						 ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value, updated_at = NOW()`,
-						[k, JSON.stringify(b[k])],
-					)
-				}
+			const updates = {}
+			if (b.visit_retention_days !== undefined) {
+				updates.visit_retention_days = clamp_int(b.visit_retention_days, 7, 3650, 180)
 			}
-			return base.respSuccess({ msg: '设置已保存' })
+			if (b.max_unclaimed_sites !== undefined) {
+				updates.max_unclaimed_sites = clamp_int(b.max_unclaimed_sites, 1, 500, 50)
+			}
+			if (b.default_webhook_url !== undefined) {
+				updates.default_webhook_url = validate_webhook_url(b.default_webhook_url || '')
+			}
+			for (const [k, val] of Object.entries(updates)) {
+				await db.query(
+					`INSERT INTO ${T_SETTING} (key, value, updated_at)
+					 VALUES ($1, $2::jsonb, NOW())
+					 ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value, updated_at = NOW()`,
+					[k, JSON.stringify(val)],
+				)
+			}
+			return base.respSuccess({ msg: '设置已保存', data: updates })
 		}),
 	}
 

@@ -1,0 +1,1 @@
+import{Ni as e,pi as t,si as n,ui as r}from"./index-CvGWaiQJ.js";var i=Object.assign({name:Math.random().toString(36).slice(2)},{__name:`level2page2`,setup(i){return(i,a)=>(e(),t(n,null,[a[0]||=r(`h1`,null,`level2page2.vue`,-1),a[1]||=r(`input`,null,null,-1)],64))}});export{i as default};

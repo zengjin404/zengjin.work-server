@@ -1,12 +1,22 @@
 import db from '#api_util/db.js'
 import { hit_rate_limit_async, upsert_notification_async } from '#api_util/notification_store.js'
 
-import { T_DEVICE, T_SESSION, T_SITE, T_TAG, T_VISIT, T_VISITOR } from './constants.js'
+import {
+	MAIN_SITE_ALIAS_DOMAINS,
+	MAX_EVENTS_PER_VISIT,
+	T_DEVICE,
+	T_SESSION,
+	T_SETTING,
+	T_SITE,
+	T_TAG,
+	T_VISIT,
+	T_VISITOR,
+} from './constants.js'
 import { upsert_authenticated_identities_async, verify_auth_user_async } from './identity.js'
 import { extract_client_ip, parse_user_agent, resolve_ip_region_async } from './parser.js'
 import { compute_risk_score } from './risk.js'
 import { resolve_or_discover_site_async } from './site.js'
-import { PulsePayloadError, new_pulse_id, parse_and_validate_collect_payload } from './validation.js'
+import { PulsePayloadError, new_pulse_id, parse_and_validate_collect_payload, validate_webhook_url } from './validation.js'
 
 /**
  * 批量采集核心逻辑（Serverless 安全：全部关键持久化均 await 完成后再返回）
@@ -40,9 +50,15 @@ export async function collect_events_async(req, rawBody) {
 		}
 	}
 
-	// 严格校验同批所有事件域名均与已校验站点一致，防止第一条掩盖后续非法事件
+	// 严格校验同批所有事件域名均与已校验站点（含别名域名）一致，防止第一条掩盖后续非法事件
+	const validDomains = new Set([site.domain])
+	const configuredAliases = Array.isArray(site.collect_config?.alias_domains) ? site.collect_config.alias_domains : []
+	for (const d of configuredAliases) validDomains.add(String(d || '').toLowerCase())
+	if (site.id === 'pulse_site_main') {
+		for (const d of MAIN_SITE_ALIAS_DOMAINS) validDomains.add(d)
+	}
 	for (const ev of events) {
-		if (ev.domain !== site.domain) {
+		if (!validDomains.has(ev.domain)) {
 			throw new PulsePayloadError('同批事件域名与站点归属不一致', 403)
 		}
 	}
@@ -53,17 +69,40 @@ export async function collect_events_async(req, rawBody) {
 	const riskScore = compute_risk_score({ ...uaInfo, ua, headers: req?.headers || {} })
 	let authUser = await verify_auth_user_async(req, '', { allowRefreshFallback: false })
 
-	// 1. 同批事件按 visit_id 合并，明确区分是否包含 enter
+	// 1. 同批事件按 visit_id 合并，明确区分是否包含 enter，并保留完整 _events 序列与页面标题 _title
+	const defaultSubApp = String(site.default_sub_app || '').trim() || '__root__'
 	const visitMap = new Map()
 	for (const ev of events) {
 		const prev = visitMap.get(ev.id)
 		const mergedExtra = prev ? { ...prev.extraJson, ...ev.extraJson } : { ...ev.extraJson }
+		const prevEvents = Array.isArray(prev?.trackEvents) ? prev.trackEvents : []
+		const nextEvents = [...prevEvents]
 		if (ev.type === 'track' && ev.eventName) {
 			mergedExtra._lastEvent = ev.eventName
+			const props = { ...ev.extraJson }
+			delete props._lastEvent
+			delete props._events
+			delete props._title
+			nextEvents.push({
+				name: ev.eventName,
+				ts: ev.createdAt.toISOString(),
+				...(Object.keys(props).length ? { props } : {}),
+			})
 		}
+		if (nextEvents.length > 0) {
+			mergedExtra._events = nextEvents.slice(-MAX_EVENTS_PER_VISIT)
+		}
+		const resolvedTitle = ev.title || prev?.title || ''
+		if (resolvedTitle) {
+			mergedExtra._title = resolvedTitle
+		}
+		const resolvedSubApp = ev.subApp === '__root__' && defaultSubApp !== '__root__' ? defaultSubApp : ev.subApp
 		visitMap.set(ev.id, {
 			...ev,
+			subApp: resolvedSubApp,
+			title: resolvedTitle,
 			hasEnter: Boolean(prev?.hasEnter || ev.type === 'enter'),
+			trackEvents: nextEvents,
 			extraJson: mergedExtra,
 			visibleMs: Math.max(prev?.visibleMs || 0, ev.visibleMs),
 			activeMs: Math.max(prev?.activeMs || 0, ev.activeMs),
@@ -76,6 +115,7 @@ export async function collect_events_async(req, rawBody) {
 	const enterVisits = visits.filter(v => v.hasEnter)
 
 	let newPvCount = 0
+	const insertedIds = new Set()
 	const client = await db.connect()
 	try {
 		await client.query('BEGIN')
@@ -170,10 +210,14 @@ export async function collect_events_async(req, rawBody) {
 				],
 			)
 			newPvCount = insertRes.rows?.length || 0
+			for (const r of insertRes.rows || []) {
+				if (r?.id) insertedIds.add(r.id)
+			}
 		}
 
-		// 3. 批量更新已存在 visit 的离页时长、滚动、点击与自定义事件（绝不新增 PV 计数）
-		if (visits.length > 0) {
+		// 3. 批量更新已存在 visit 的离页时长、滚动、点击与自定义事件序列（绝不新增 PV 计数，且避免重复追加刚插入的新记录）
+		const updateVisits = visits.filter(v => !insertedIds.has(v.id))
+		if (updateVisits.length > 0) {
 			await client.query(
 				`UPDATE ${T_VISIT} AS v
 				 SET visible_ms = GREATEST(v.visible_ms, u.visible_ms),
@@ -184,7 +228,25 @@ export async function collect_events_async(req, rawBody) {
 				     page_status = u.page_status,
 				     uid = COALESCE(v.uid, u.uid),
 				     username_snapshot = CASE WHEN v.uid IS NULL AND u.uid IS NOT NULL THEN u.username_snapshot ELSE v.username_snapshot END,
-				     extra_json = v.extra_json || u.extra_json,
+				     extra_json = CASE
+				     	WHEN jsonb_typeof(u.extra_json->'_events') = 'array' THEN
+				     		(v.extra_json || u.extra_json) || jsonb_build_object(
+				     			'_events',
+				     			(
+				     				SELECT COALESCE(jsonb_agg(elem ORDER BY ord), '[]'::jsonb)
+				     				FROM (
+				     					SELECT elem, ord
+				     					FROM jsonb_array_elements(
+				     						(CASE WHEN jsonb_typeof(v.extra_json->'_events') = 'array' THEN v.extra_json->'_events' ELSE '[]'::jsonb END)
+				     						|| (u.extra_json->'_events')
+				     					) WITH ORDINALITY AS t(elem, ord)
+				     					ORDER BY ord DESC
+				     					LIMIT ${MAX_EVENTS_PER_VISIT}
+				     				) sub
+				     			)
+				     		)
+				     	ELSE v.extra_json || u.extra_json
+				     END,
 				     updated_at = NOW()
 				 FROM UNNEST(
 					$1::varchar[], $2::integer[], $3::integer[], $4::integer[], $5::smallint[], $6::integer[],
@@ -192,16 +254,16 @@ export async function collect_events_async(req, rawBody) {
 				 ) AS u(id, visible_ms, active_ms, duration_ms, scroll_pct, clicks, page_status, uid, username_snapshot, extra_json)
 				 WHERE v.id = u.id`,
 				[
-					visits.map(v => v.id),
-					visits.map(v => v.visibleMs),
-					visits.map(v => v.activeMs),
-					visits.map(v => v.durationMs),
-					visits.map(v => v.scrollPct),
-					visits.map(v => v.clicks),
-					visits.map(v => v.pageStatus),
-					visits.map(() => authUser?.uid || null),
-					visits.map(() => authUser?.username || ''),
-					visits.map(v => JSON.stringify(v.extraJson)),
+					updateVisits.map(v => v.id),
+					updateVisits.map(v => v.visibleMs),
+					updateVisits.map(v => v.activeMs),
+					updateVisits.map(v => v.durationMs),
+					updateVisits.map(v => v.scrollPct),
+					updateVisits.map(v => v.clicks),
+					updateVisits.map(v => v.pageStatus),
+					updateVisits.map(() => authUser?.uid || null),
+					updateVisits.map(() => authUser?.username || ''),
+					updateVisits.map(v => JSON.stringify(v.extraJson)),
 				],
 			)
 		}
@@ -279,7 +341,7 @@ export async function collect_events_async(req, rawBody) {
 			)
 		}
 
-		// 6. 更新 Session 档案（按实际新增 PV 累加 visit_count）
+		// 6. 更新 Session 档案（按实际新增 PV 累加 visit_count，按同 sid 流水汇总精确累加 active_ms）
 		if (primaryEvent.sid) {
 			const maxActive = Math.max(...visits.map(v => v.activeMs || v.visibleMs || 0), 0)
 			const lastPath = visits[visits.length - 1]?.path || '/'
@@ -293,7 +355,11 @@ export async function collect_events_async(req, rawBody) {
 					site_id = EXCLUDED.site_id,
 					uid = COALESCE(${T_SESSION}.uid, EXCLUDED.uid),
 					visit_count = ${T_SESSION}.visit_count + $7,
-					active_ms = GREATEST(${T_SESSION}.active_ms, $8),
+					active_ms = GREATEST(
+						COALESCE((SELECT SUM(active_ms)::int FROM ${T_VISIT} WHERE sid = EXCLUDED.sid), 0),
+						${T_SESSION}.active_ms,
+						$8
+					),
 					entry_path = CASE WHEN ${T_SESSION}.visit_count = 0 THEN EXCLUDED.entry_path ELSE ${T_SESSION}.entry_path END,
 					exit_path = EXCLUDED.exit_path,
 					updated_at = NOW()`,
@@ -346,17 +412,20 @@ export async function collect_events_async(req, rawBody) {
 		client.release()
 	}
 
-	await check_watch_tags_async({
-		domain: primaryEvent.domain,
-		subApp: primaryEvent.subApp,
-		path: primaryEvent.path,
-		ip,
-		ipPrefix,
-		vid: primaryEvent.vid,
-		did: primaryEvent.did,
-		fp: primaryEvent.fp,
-		uid: authUser?.uid || '',
-	}).catch(() => {})
+	// 仅在新增真实 PV 时累加标签命中并触发观察名单告警，防止切后台/离页 leave 虚增命中次数
+	if (newPvCount > 0) {
+		await check_watch_tags_async({
+			domain: primaryEvent.domain,
+			subApp: visits[0]?.subApp || primaryEvent.subApp,
+			path: primaryEvent.path,
+			ip,
+			ipPrefix,
+			vid: primaryEvent.vid,
+			did: primaryEvent.did,
+			fp: primaryEvent.fp,
+			uid: authUser?.uid || '',
+		}).catch(() => {})
+	}
 
 	return {
 		accepted: visits.length,
@@ -388,8 +457,18 @@ async function check_watch_tags_async(ctx) {
 		pairs.flat(),
 	)
 
-	for (const tag of matched || []) {
-		if (!tag.is_watch) continue
+	const watchTags = (matched || []).filter(t => t.is_watch)
+	if (!watchTags.length) return
+
+	let defaultWebhook = ''
+	if (watchTags.some(t => !t.webhook_url)) {
+		const { rows: setRows } = await db
+			.query(`SELECT value FROM ${T_SETTING} WHERE key = 'default_webhook_url' LIMIT 1`)
+			.catch(() => ({ rows: [] }))
+		defaultWebhook = typeof setRows?.[0]?.value === 'string' ? setRows[0].value.trim() : ''
+	}
+
+	for (const tag of watchTags) {
 		const cooldownMs = (Number(tag.cooldown_sec) || 300) * 1000
 		if (tag.last_notified_at && Date.now() - new Date(tag.last_notified_at).getTime() < cooldownMs) {
 			continue
@@ -408,9 +487,11 @@ async function check_watch_tags_async(ctx) {
 
 		let notifyStatus = 'skipped'
 		let notifyError = ''
-		if (tag.webhook_url) {
+		const rawWebhook = String(tag.webhook_url || defaultWebhook || '').trim()
+		if (rawWebhook) {
 			try {
-				const resp = await fetch(tag.webhook_url, {
+				const safeWebhook = validate_webhook_url(rawWebhook)
+				const resp = await fetch(safeWebhook, {
 					method: 'POST',
 					headers: { 'Content-Type': 'application/json' },
 					body: JSON.stringify({

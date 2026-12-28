@@ -93,9 +93,22 @@ describe('FC V2: 云同步参数白名单与幂等合并', () => {
 			muted: true,
 			keysP1: { up: 'KeyW', a: 'KeyK' },
 			hotkeys: { pause: 'Space' },
+			display: { aspect: '4:3', shader: 'xbrz', palette: 'sony-cxa2025as-us', pixelated: true, crt: false },
 		})
 		expect(clean.turboDelay).toBe(5)
 		expect(clean.muted).toBe(true)
+		expect(clean.display).toEqual({
+			aspect: '4:3',
+			shader: 'xbrz',
+			palette: 'sony-cxa2025as-us',
+			pixelated: true,
+			crt: false,
+		})
+
+		expect(() => sanitize_player_settings({ display: { aspect: '21:9' } })).toThrow()
+		expect(() => sanitize_player_settings({ display: { shader: 'evil_shader' } })).toThrow()
+		expect(() => sanitize_player_settings({ display: { palette: 'evil_palette' } })).toThrow()
+		expect(() => sanitize_player_settings({ display: { bad: 1 } })).toThrow()
 	})
 
 	it('POST userSync 过滤不存在游戏 ID 并以会话 userId 合并返回全集', async () => {
@@ -210,15 +223,20 @@ describe('FC V2: 数据采集与后台分析', () => {
 		})
 		expect(ok.json.code).toBe(0)
 		expect(ok.json.data.saved).toBe(true)
+		const histSql = mockQuery.mock.calls.find(c => String(c[0]).includes('INSERT INTO fc_user_history'))?.[0] || ''
+		expect(histSql).not.toContain('play_count = fc_user_history.play_count +')
 	})
 
-	it('GET adminAnalytics 对管理员返回完整 KPI、趋势与云同步统计', async () => {
+	it('GET adminAnalytics 对管理员返回完整 KPI、趋势、云同步统计与存储占用排行', async () => {
 		mockQuery.mockImplementation(async sql => {
 			if (sql.includes('AS session_count')) {
 				return { rows: [{ session_count: 10, active_users: 2, active_guests: 5, user_sessions: 4, guest_sessions: 6, total_duration_sec: 1200, avg_duration_sec: 120, session_saves: 3 }] }
 			}
-			if (sql.includes('AS save_count')) {
+			if (sql.includes('AS save_count') && sql.includes('AS favorite_total')) {
 				return { rows: [{ save_count: 8, save_users: 2, save_bytes: 65536, favorite_total: 12, favorite_users: 3, history_total: 15, setting_users: 2 }] }
+			}
+			if (sql.includes('LEFT JOIN base_user')) {
+				return { rows: [{ user_id: 'u01', display_name: '玩家A', username: 'p1', save_count: 5, used_bytes: 40960 }] }
 			}
 			return { rows: [] }
 		})
@@ -230,5 +248,41 @@ describe('FC V2: 数据采集与后台分析', () => {
 		expect(res.json.data.kpi.sessions).toBe(10)
 		expect(res.json.data.trend).toHaveLength(7)
 		expect(res.json.data.cloudSummary.save_count).toBe(8)
+		expect(res.json.data.topStorageUsers).toHaveLength(1)
+		expect(res.json.data.topStorageUsers[0].used_bytes).toBe(40960)
+	})
+
+	it('adminGameHardDelete 仅允许回收站游戏彻底删除，adminAssetCleanupUntracked 拒绝受保护与已登记 Key', async () => {
+		const fakeClient = {
+			query: vi.fn(async sql => {
+				if (sql.includes('SELECT id, delete_time FROM fc_game')) {
+					return { rows: [{ id: 'g1', delete_time: null }] }
+				}
+				return { rows: [] }
+			}),
+			release: vi.fn(),
+		}
+		mockConnect.mockResolvedValueOnce(fakeClient)
+		const denied = await call_fc('POST', 'adminGameHardDelete', {
+			headers: admin_headers(),
+			body: { id: 'g1' },
+		})
+		expect(denied.json.code).toBe(-1)
+		expect(denied.json.msg).toContain('回收站')
+
+		const badCore = await call_fc('POST', 'adminAssetCleanupUntracked', {
+			headers: admin_headers(),
+			body: { keys: ['apps/fc/cores/nes/fceumm_libretro.wasm'] },
+		})
+		expect(badCore.json.code).toBe(-1)
+
+		mockQuery.mockResolvedValueOnce({ rows: [{ storage_key: 'apps/fc/cover/tracked.png' }] })
+		const ok = await call_fc('POST', 'adminAssetCleanupUntracked', {
+			headers: admin_headers(),
+			body: { keys: ['apps/fc/cover/tracked.png', 'apps/fc/cover/orphan.png'] },
+		})
+		expect(ok.json.code).toBe(0)
+		expect(ok.json.data.deleted).toEqual(['apps/fc/cover/orphan.png'])
+		expect(ok.json.data.skipped).toHaveLength(1)
 	})
 })

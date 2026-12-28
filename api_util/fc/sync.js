@@ -16,6 +16,18 @@ const KEY_CODE_RE = /^[a-zA-Z0-9_]{1,24}$/
 const USER_ID_RE = /^[a-zA-Z0-9_-]{1,40}$/
 const ALLOWED_GAMEPAD_KEYS = ['up', 'down', 'left', 'right', 'select', 'start', 'b', 'a', 'y', 'x']
 const ALLOWED_HOTKEYS = ['pause', 'quickSave', 'quickLoad', 'fullscreen']
+const ALLOWED_ASPECTS = new Set(['6:5', '4:3', 'fill'])
+const ALLOWED_SHADERS = new Set(['none', 'sharp-bilinear', 'bilinear', 'xbrz', 'zfast-crt', 'crt-easymode'])
+const ALLOWED_PALETTES = new Set([
+	'default',
+	'sony-cxa2025as-us',
+	'smooth-fbx',
+	'composite-direct-fbx',
+	'pvm-style-d93-fbx',
+	'nintendo-vc',
+	'rgb',
+	'yuv-v3',
+])
 
 const SYNC_RATE_WINDOW_MS = 60 * 1000
 const SYNC_MAX_PER_MINUTE = 60
@@ -93,7 +105,7 @@ export function sanitize_player_settings(raw) {
 	if (!raw || typeof raw !== 'object' || Array.isArray(raw)) {
 		throw new FcError('设置数据必须为对象')
 	}
-	const allowedTop = new Set(['turboDelay', 'muted', 'keysP1', 'keysP2', 'hotkeys'])
+	const allowedTop = new Set(['turboDelay', 'muted', 'keysP1', 'keysP2', 'hotkeys', 'display'])
 	for (const k of Object.keys(raw)) {
 		if (!allowedTop.has(k)) {
 			throw new FcError(`设置包含不支持的字段: ${k}`)
@@ -133,6 +145,29 @@ export function sanitize_player_settings(raw) {
 			cleanHotkeys[key] = code
 		}
 		out.hotkeys = cleanHotkeys
+	}
+
+	if (raw.display !== undefined) {
+		if (!raw.display || typeof raw.display !== 'object' || Array.isArray(raw.display)) {
+			throw new FcError('display 必须为对象')
+		}
+		const allowedDisplay = new Set(['aspect', 'shader', 'palette', 'pixelated', 'crt'])
+		for (const k of Object.keys(raw.display)) {
+			if (!allowedDisplay.has(k)) throw new FcError(`不支持的显示设置项: display.${k}`)
+		}
+		const aspect = raw.display.aspect !== undefined ? String(raw.display.aspect).trim() : '6:5'
+		if (!ALLOWED_ASPECTS.has(aspect)) throw new FcError(`不支持的画幅比例: ${aspect}`)
+		const shader = raw.display.shader !== undefined ? String(raw.display.shader).trim() : 'none'
+		if (!ALLOWED_SHADERS.has(shader)) throw new FcError(`不支持的渲染滤镜: ${shader}`)
+		const palette = raw.display.palette !== undefined ? String(raw.display.palette).trim() : 'default'
+		if (!ALLOWED_PALETTES.has(palette)) throw new FcError(`不支持的调色板: ${palette}`)
+		out.display = {
+			aspect,
+			shader,
+			palette,
+			pixelated: raw.display.pixelated !== false,
+			crt: Boolean(raw.display.crt),
+		}
 	}
 
 	return out

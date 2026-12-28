@@ -3,7 +3,16 @@ import db from '#api_util/db.js'
 import { verifyAccessToken } from '#api_util/jwt.js'
 import { hit_rate_limit_async } from '#api_util/notification_store.js'
 
-import { IDENTITY_STATUSES, MAIN_SITE_DOMAIN, T_DEVICE, T_IDENTITY, T_SESSION, T_VISIT, T_VISITOR } from './constants.js'
+import {
+	IDENTITY_STATUSES,
+	MAIN_SITE_ALIAS_DOMAINS,
+	MAIN_SITE_DOMAIN,
+	T_DEVICE,
+	T_IDENTITY,
+	T_SESSION,
+	T_VISIT,
+	T_VISITOR,
+} from './constants.js'
 import { extract_client_ip } from './parser.js'
 import { PulsePayloadError, format_shanghai_time, new_pulse_id, normalize_domain, sanitize_text } from './validation.js'
 
@@ -16,7 +25,7 @@ export function is_trusted_main_origin(req) {
 	try {
 		const host = normalize_domain(new URL(sourceUrl).hostname)
 		if (!host) return false
-		const trusted = new Set([MAIN_SITE_DOMAIN, `www.${MAIN_SITE_DOMAIN}`])
+		const trusted = new Set([MAIN_SITE_DOMAIN, ...MAIN_SITE_ALIAS_DOMAINS])
 		for (const item of String(process.env.PULSE_TRUSTED_ORIGINS || '').split(',')) {
 			const clean = normalize_domain(item)
 			if (clean) trusted.add(clean)
