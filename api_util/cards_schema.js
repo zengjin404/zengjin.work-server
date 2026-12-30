@@ -379,6 +379,71 @@ export function sanitize_play_payload(body = {}) {
 export const COGNITION_GLOBAL_MODES = ['fixed_image', 'random_image', 'image_text']
 export const COGNITION_OVERRIDE_MODES = ['inherit', 'fixed_image', 'random_image', 'image_text']
 
+const GAME_PAIR_COUNTS = [3, 4, 6, 8, 10]
+const GAME_IMAGE_MODES = ['fixed_image', 'random_image']
+const GAME_SORT_ORDERS = ['ordered', 'random']
+const GAME_LINE_STYLES = ['curve', 'straight']
+
+function sanitize_enum_fallback(val, allowed, fallback) {
+	return allowed.includes(val) ? val : fallback
+}
+
+function sanitize_int_fallback(val, min, max, fallback) {
+	const num = Number(val)
+	if (!Number.isInteger(num) || num < min || num > max) return fallback
+	return num
+}
+
+function sanitize_games_map(rawGames = {}, fallbackMode = 'fixed_image') {
+	const src = rawGames && typeof rawGames === 'object' && !Array.isArray(rawGames) ? rawGames : {}
+	const rec = src.recognize && typeof src.recognize === 'object' ? src.recognize : {}
+	const conn = src.connect && typeof src.connect === 'object' ? src.connect : {}
+	const mem = src.memory && typeof src.memory === 'object' ? src.memory : {}
+	const lis = src.listen && typeof src.listen === 'object' ? src.listen : {}
+	const odd = src.odd_one_out && typeof src.odd_one_out === 'object' ? src.odd_one_out : {}
+	const mis = src.missing && typeof src.missing === 'object' ? src.missing : {}
+
+	return {
+		recognize: {
+			imageMode: sanitize_enum_fallback(rec.imageMode, GAME_IMAGE_MODES, 'fixed_image'),
+			sortOrder: sanitize_enum_fallback(rec.sortOrder, GAME_SORT_ORDERS, 'ordered'),
+			hideName: typeof rec.hideName === 'boolean' ? rec.hideName : false,
+			skipReady: Boolean(rec.skipReady),
+		},
+		connect: {
+			cognitionMode: sanitize_enum_fallback(conn.cognitionMode, COGNITION_GLOBAL_MODES, fallbackMode),
+			pairCount: sanitize_enum_fallback(Number(conn.pairCount), GAME_PAIR_COUNTS, 4),
+			lineStyle: sanitize_enum_fallback(conn.lineStyle, GAME_LINE_STYLES, 'curve'),
+			skipReady: Boolean(conn.skipReady),
+		},
+		memory: {
+			cognitionMode: sanitize_enum_fallback(mem.cognitionMode, COGNITION_GLOBAL_MODES, fallbackMode),
+			pairCount: sanitize_enum_fallback(Number(mem.pairCount), GAME_PAIR_COUNTS, 6),
+			previewDuration: sanitize_int_fallback(mem.previewDuration, 0, 5, 2),
+			skipReady: Boolean(mem.skipReady),
+		},
+		listen: {
+			cognitionMode: sanitize_enum_fallback(lis.cognitionMode, COGNITION_GLOBAL_MODES, fallbackMode),
+			difficulty: sanitize_enum_fallback(lis.difficulty, NEW_GAME_DIFFICULTIES, 'normal'),
+			questionCount: sanitize_enum_fallback(Number(lis.questionCount), NEW_GAME_QUESTION_COUNTS, 6),
+			skipReady: Boolean(lis.skipReady),
+		},
+		odd_one_out: {
+			cognitionMode: sanitize_enum_fallback(odd.cognitionMode, COGNITION_GLOBAL_MODES, fallbackMode),
+			difficulty: sanitize_enum_fallback(odd.difficulty, NEW_GAME_DIFFICULTIES, 'easy'),
+			questionCount: sanitize_enum_fallback(Number(odd.questionCount), NEW_GAME_QUESTION_COUNTS, 6),
+			skipReady: Boolean(odd.skipReady),
+		},
+		missing: {
+			cognitionMode: sanitize_enum_fallback(mis.cognitionMode, COGNITION_GLOBAL_MODES, fallbackMode),
+			difficulty: sanitize_enum_fallback(mis.difficulty, NEW_GAME_DIFFICULTIES, 'normal'),
+			questionCount: sanitize_enum_fallback(Number(mis.questionCount), NEW_GAME_QUESTION_COUNTS, 6),
+			observeDuration: sanitize_int_fallback(mis.observeDuration, 1, 8, 3),
+			skipReady: Boolean(mis.skipReady),
+		},
+	}
+}
+
 function map_legacy_mode(val) {
 	if (val === 'visual' || val === 'same') return 'fixed_image'
 	if (val === 'literacy' || val === 'image_text') return 'image_text'
@@ -446,6 +511,26 @@ export function sanitize_cognition_settings(value) {
 	// 旧版只有 visual / literacy / inherit 三态：random_image 无法表达时按 fixed_image 近似，
 	// 避免回退成 inherit 后被旧版全局的 literacy 误当作纯文字模式。与客户端 to_legacy_override 保持一致。
 	const toLegacy = m => (m === 'image_text' ? 'literacy' : m === 'inherit' ? 'inherit' : 'visual')
+
+	// v3 统一游戏设置中心载荷：六种玩法独立持久化（含五款互动游戏各自独立的 cognitionMode）
+	if (raw.version === 3 || (raw.games && typeof raw.games === 'object' && !Array.isArray(raw.games))) {
+		const games = sanitize_games_map(raw.games, globalMode)
+		const mirrorMode = games.connect.cognitionMode
+		return {
+			version: 3,
+			globalMode: mirrorMode,
+			cognitionPreset: mirrorMode === 'image_text' ? 'literacy' : 'visual',
+			games,
+			gameOptions: {
+				connect: { pairCount: games.connect.pairCount },
+				matching: { pairCount: games.connect.pairCount },
+				memory: { pairCount: games.memory.pairCount, previewEnabled: games.memory.previewDuration > 0 },
+				listen: { difficulty: games.listen.difficulty, questionCount: games.listen.questionCount },
+				odd_one_out: { difficulty: games.odd_one_out.difficulty, questionCount: games.odd_one_out.questionCount },
+				missing: { difficulty: games.missing.difficulty, questionCount: games.missing.questionCount },
+			},
+		}
+	}
 
 	return {
 		version: 2,

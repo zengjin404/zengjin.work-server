@@ -1100,6 +1100,22 @@ routes['post:cards_admin_item:insert'] = requireAdmin(async ({ body }) => {
 	return base.respSuccess({ msg: '新增成功', data: id })
 })
 
+/** 在单连接数据库事务中执行写操作；失败自动回滚，避免半写或素材丢失 */
+async function run_in_transaction_async(fn) {
+	const client = await db.connect()
+	try {
+		await client.query('BEGIN')
+		const result = await fn(client)
+		await client.query('COMMIT')
+		return result
+	} catch (error) {
+		await client.query('ROLLBACK').catch(() => {})
+		throw error
+	} finally {
+		client.release()
+	}
+}
+
 // POST /api/cards/admin/item/update
 routes['post:cards_admin_item:update'] = requireAdmin(async ({ body }) => {
 	const id = sanitize_text(body.id, 20, '卡片 id')
@@ -1108,11 +1124,13 @@ routes['post:cards_admin_item:update'] = requireAdmin(async ({ body }) => {
 	const assets = sanitize_assets(body.assets)
 	if (payload.category_id) await assert_category_exists(payload.category_id)
 
+	const fields = Object.keys(payload)
+	if (!fields.length && !assets) return base.respFailure({ msg: '没有可更新的字段' })
+
 	// 记录修改前的分类：卡片在分类之间移动时，原分类与新分类都要重新检查缺口
 	const beforeRes = await db.query(`SELECT category_id FROM ${T_ITEM} WHERE id = $1`, [id])
 	const beforeCategoryId = beforeRes.rows?.[0]?.category_id || ''
 
-	const fields = Object.keys(payload)
 	const updates = []
 	const binds = []
 	for (const field of fields) {
@@ -1123,20 +1141,23 @@ routes['post:cards_admin_item:update'] = requireAdmin(async ({ body }) => {
 		binds.push(base.getTime())
 		updates.push(`updatetime = $${binds.length}`)
 		binds.push(id)
-		try {
-			await db.query(`UPDATE ${T_ITEM} SET ${updates.join(', ')} WHERE id = $${binds.length}`, binds)
-		} catch (error) {
-			if (String(error.message).includes('duplicate key')) return base.respFailure({ msg: '卡片创建失败，请重试' })
-			throw error
-		}
 	}
 
-	if (assets) {
-		await db.query(`DELETE FROM ${T_ASSET} WHERE card_id = $1`, [id])
-		if (assets.length) await insert_assets_async(id, assets)
+	try {
+		await run_in_transaction_async(async client => {
+			if (updates.length) {
+				await client.query(`UPDATE ${T_ITEM} SET ${updates.join(', ')} WHERE id = $${binds.length}`, binds)
+			}
+			if (assets) {
+				await client.query(`DELETE FROM ${T_ASSET} WHERE card_id = $1`, [id])
+				if (assets.length) await insert_assets_async(id, assets, client)
+			}
+		})
+	} catch (error) {
+		if (String(error.message).includes('duplicate key')) return base.respFailure({ msg: '卡片创建失败，请重试' })
+		throw error
 	}
 
-	if (!updates.length && !assets) return base.respFailure({ msg: '没有可更新的字段' })
 	await bump_version_async(assets ? ['item', 'asset'] : 'item')
 	await resolve_content_gaps_after_change_async([beforeCategoryId, payload.category_id], 'item_updated')
 	return base.respSuccess({ msg: '编辑成功', data: id })
@@ -1149,8 +1170,10 @@ routes['post:cards_admin_item:delete'] = requireAdmin(async ({ body }) => {
 	// 用户进度按 card_id 保存，卡片删除不会连带删除历史进度
 	const beforeRes = await db.query(`SELECT category_id FROM ${T_ITEM} WHERE id = $1`, [id])
 	const beforeCategoryId = beforeRes.rows?.[0]?.category_id || ''
-	await db.query(`DELETE FROM ${T_ASSET} WHERE card_id = $1`, [id])
-	await db.query(`DELETE FROM ${T_ITEM} WHERE id = $1`, [id])
+	await run_in_transaction_async(async client => {
+		await client.query(`DELETE FROM ${T_ASSET} WHERE card_id = $1`, [id])
+		await client.query(`DELETE FROM ${T_ITEM} WHERE id = $1`, [id])
+	})
 	await bump_version_async('item')
 	await resolve_content_gaps_after_change_async([beforeCategoryId], 'item_deleted')
 	return base.respSuccess({ msg: '删除成功', data: id })
@@ -1481,9 +1504,9 @@ routes['post:cards_admin_narration:batch_generate'] = requireAdmin(async ({ body
 			})
 
 		const targets = []
-		if (String(item.label || '').trim() && (overwrite || !hasSlot('zh', 'name'))) targets.push('zh_name')
-		if (String(item.en_label || '').trim() && (overwrite || !hasSlot('en', 'name'))) targets.push('en_name')
-		if (String(item.description || '').trim() && (overwrite || !hasSlot('zh', 'detail'))) targets.push('zh_detail')
+		if (String(item.label || '').trim() && (overwrite || !hasSlot('zh', 'name'))) targets.push('zh/name')
+		if (String(item.en_label || '').trim() && (overwrite || !hasSlot('en', 'name'))) targets.push('en/name')
+		if (String(item.description || '').trim() && (overwrite || !hasSlot('zh', 'detail'))) targets.push('zh/detail')
 		if (!targets.length) continue
 
 		try {
@@ -1540,10 +1563,10 @@ async function assert_category_exists(categoryId) {
 	return category
 }
 
-async function insert_assets_async(cardId, assets) {
+async function insert_assets_async(cardId, assets, executor = db) {
 	for (const asset of assets) {
 		const assetId = asset.id || base.getId()
-		await db.query(
+		await executor.query(
 			`INSERT INTO ${T_ASSET} (id, card_id, asset_type, asset_url, mime_type, sort_order, is_primary, is_enabled, is_random, metadata, createtime)
 			 VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10::jsonb, ${NOW_SQL})`,
 			[

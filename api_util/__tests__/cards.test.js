@@ -32,6 +32,10 @@ beforeEach(() => {
 	rules = []
 	mockQuery.mockReset()
 	db.query = (...args) => mockQuery(...args)
+	db.connect = async () => ({
+		query: (...args) => mockQuery(...args),
+		release: () => {},
+	})
 
 	mockQuery.mockImplementation(async (sql, binds = []) => {
 		const text = String(sql).trim()
@@ -372,6 +376,40 @@ describe('cards 管理端', () => {
 		const insertCall = mockQuery.mock.calls.find(call => sqlOf(call).includes('INSERT INTO cards_asset'))
 		expect(insertCall[1][1]).toBe('ci0001')
 		expect(insertCall[1][3]).toContain('cat.webp')
+
+		const sqlList = mockQuery.mock.calls.map(sqlOf)
+		const beginIdx = sqlList.indexOf('BEGIN')
+		const deleteIdx = sqlList.findIndex(sql => sql.startsWith('DELETE FROM cards_asset'))
+		const insertIdx = sqlList.findIndex(sql => sql.includes('INSERT INTO cards_asset'))
+		const commitIdx = sqlList.indexOf('COMMIT')
+		expect(beginIdx).toBeGreaterThanOrEqual(0)
+		expect(beginIdx).toBeLessThan(deleteIdx)
+		expect(deleteIdx).toBeLessThan(insertIdx)
+		expect(insertIdx).toBeLessThan(commitIdx)
+	})
+
+	it('编辑卡片素材写入失败时事务自动 ROLLBACK，避免删空原有素材', async () => {
+		const handler = await load_cards()
+		rules.push(text => {
+			if (text.startsWith('UPDATE cards_item')) return { rows: [], rowCount: 1 }
+			if (text.startsWith('DELETE FROM cards_asset')) return { rows: [], rowCount: 1 }
+			if (text.includes('INSERT INTO cards_asset')) throw new Error('simulated insert failure')
+			return undefined
+		})
+
+		const res = await call_api(handler, '/api/cards/admin/item/update', 'POST', {
+			headers: { Authorization: admin_token() },
+			body: {
+				id: 'ci0001',
+				assets: [{ asset_type: 'image', asset_url: 'https://cdn.zengjin.work/apps/cards/image/cat.webp' }],
+			},
+		})
+
+		expect(res.json.code).toBe(-1)
+		const sqlList = mockQuery.mock.calls.map(sqlOf)
+		expect(sqlList).toContain('BEGIN')
+		expect(sqlList).toContain('ROLLBACK')
+		expect(sqlList).not.toContain('COMMIT')
 	})
 })
 

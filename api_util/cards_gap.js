@@ -43,7 +43,7 @@ const PLAY_LABELS = {
 	odd_one_out: '挑一挑',
 	missing: '少哪个',
 }
-const MODE_LABELS = { fixed_image: '固定图片', random_image: '随机图片', image_text: '文字感知' }
+const MODE_LABELS = { fixed_image: '固定图片', random_image: '随机图片', image_text: '图文进阶' }
 // 玩法最低档位仅用于后台展示「推荐数量」，是否可开局以游戏引擎真实行为为准
 const PREFERRED_COUNTS = { recognize: 1, connect: 3, memory: 4, listen: 3, odd_one_out: 3, missing: 3 }
 const REQUIRED_COUNTS = { recognize: 1, connect: 1, memory: 1, listen: 3, odd_one_out: 1, missing: 3 }

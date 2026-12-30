@@ -5,35 +5,55 @@
 -- 标识体系定案：采用方案二彻底 ID 化，实体唯一身份统一使用主键 id，外键直接引用 id，不再冗余业务编码。
 
 CREATE TABLE IF NOT EXISTS cards_category (
-    id             VARCHAR(20) PRIMARY KEY,
-    name           VARCHAR(50) NOT NULL,
-    parent_id      VARCHAR(20) DEFAULT '',
-    description    VARCHAR(255) DEFAULT '',
-    icon           VARCHAR(100) DEFAULT '',
-    theme_color    VARCHAR(20) DEFAULT '',
-    sort_order     INT DEFAULT 0,
-    is_enabled     BOOLEAN NOT NULL DEFAULT true,
-    publish_status SMALLINT NOT NULL DEFAULT 0,
-    createtime     TIMESTAMP NOT NULL DEFAULT (now() AT TIME ZONE 'Asia/Shanghai'),
-    updatetime     TIMESTAMP
+    id                   VARCHAR(20) PRIMARY KEY,
+    name                 VARCHAR(50) NOT NULL,
+    parent_id            VARCHAR(20) DEFAULT '',
+    description          VARCHAR(255) DEFAULT '',
+    icon                 VARCHAR(100) DEFAULT '',
+    theme_color          VARCHAR(20) DEFAULT '',
+    sort_order           INT DEFAULT 0,
+    is_enabled           BOOLEAN NOT NULL DEFAULT true,
+    publish_status       SMALLINT NOT NULL DEFAULT 0,
+    odd_participating    BOOLEAN NOT NULL DEFAULT false,
+    odd_allow_ungrouped  BOOLEAN NOT NULL DEFAULT true,
+    odd_default_question VARCHAR(100) DEFAULT '',
+    prompt_audio_url     VARCHAR(500) DEFAULT '',
+    createtime           TIMESTAMP NOT NULL DEFAULT (now() AT TIME ZONE 'Asia/Shanghai'),
+    updatetime           TIMESTAMP
 );
 CREATE INDEX IF NOT EXISTS idx_cards_category_sort ON cards_category (publish_status, is_enabled, sort_order);
+
+CREATE TABLE IF NOT EXISTS cards_subgroup (
+    id               VARCHAR(30) PRIMARY KEY,
+    category_id      VARCHAR(20) NOT NULL,
+    name             VARCHAR(40) NOT NULL,
+    question         VARCHAR(100) NOT NULL DEFAULT '',
+    prompt_audio_url VARCHAR(500) DEFAULT '',
+    sort_order       INT DEFAULT 0,
+    is_enabled       BOOLEAN NOT NULL DEFAULT true,
+    createtime       TIMESTAMP NOT NULL DEFAULT (now() AT TIME ZONE 'Asia/Shanghai'),
+    updatetime       TIMESTAMP
+);
+CREATE INDEX IF NOT EXISTS idx_cards_subgroup_cat ON cards_subgroup (category_id, sort_order);
 
 CREATE TABLE IF NOT EXISTS cards_item (
     id             VARCHAR(20) PRIMARY KEY,
     category_id    VARCHAR(20) NOT NULL,
+    subgroup_id    VARCHAR(30) DEFAULT '',
     label          VARCHAR(50) NOT NULL,
     pinyin         VARCHAR(100) DEFAULT '',
     en_label       VARCHAR(100) DEFAULT '',
     description    VARCHAR(255) DEFAULT '',
     knowledge      VARCHAR(500) DEFAULT '',
-    play_modes     VARCHAR(50) NOT NULL DEFAULT 'recognize,connect,memory',
+    play_modes     VARCHAR(120) NOT NULL DEFAULT 'recognize,connect,memory',
+    excluded_games VARCHAR(120) DEFAULT '',
     sort_order     INT DEFAULT 0,
     is_enabled     BOOLEAN NOT NULL DEFAULT true,
     publish_status SMALLINT NOT NULL DEFAULT 0,
     createtime     TIMESTAMP NOT NULL DEFAULT (now() AT TIME ZONE 'Asia/Shanghai'),
     updatetime     TIMESTAMP
 );
+CREATE INDEX IF NOT EXISTS idx_cards_item_subgroup ON cards_item (category_id, subgroup_id);
 CREATE INDEX IF NOT EXISTS idx_cards_item_category ON cards_item (category_id, sort_order);
 CREATE INDEX IF NOT EXISTS idx_cards_item_publish ON cards_item (publish_status, is_enabled);
 
@@ -101,11 +121,11 @@ CREATE TABLE IF NOT EXISTS cards_user_setting (
 );
 
 CREATE TABLE IF NOT EXISTS cards_content_version (
-    id               VARCHAR(10) PRIMARY KEY,
-    version          INT NOT NULL DEFAULT 1,
-    category_version INT NOT NULL DEFAULT 1,
-    item_version     INT NOT NULL DEFAULT 1,
-    asset_version    INT NOT NULL DEFAULT 1,
+    id               VARCHAR(20) PRIMARY KEY,
+    version          BIGINT NOT NULL DEFAULT 1,
+    category_version BIGINT NOT NULL DEFAULT 1,
+    item_version     BIGINT NOT NULL DEFAULT 1,
+    asset_version    BIGINT NOT NULL DEFAULT 1,
     seed_version     INT NOT NULL DEFAULT 0,
-    updatetime       TIMESTAMP NOT NULL DEFAULT (now() AT TIME ZONE 'Asia/Shanghai')
+    updatetime       TIMESTAMP
 );

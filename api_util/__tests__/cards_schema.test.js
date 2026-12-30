@@ -172,6 +172,38 @@ describe('cards_schema — 认知设置', () => {
 		expect(settings.gameOptions.memory).toEqual({ pairCount: 6, previewEnabled: true })
 	})
 
+	it('v3 统一游戏设置按六种玩法独立收敛并保留合法边界', () => {
+		const settings = sanitize_cognition_settings({
+			version: 3,
+			games: {
+				recognize: { imageMode: 'random_image', sortOrder: 'random', hideName: true, skipReady: true },
+				connect: { cognitionMode: 'image_text', pairCount: 8, lineStyle: 'straight', skipReady: true },
+				memory: { cognitionMode: 'random_image', pairCount: 3, previewDuration: 0 },
+				listen: { cognitionMode: 'fixed_image', difficulty: 'hard', questionCount: 10 },
+				odd_one_out: { cognitionMode: 'image_text', difficulty: 'normal', questionCount: 4 },
+				missing: { cognitionMode: 'random_image', difficulty: 'easy', questionCount: 8, observeDuration: 6 },
+			},
+		})
+		expect(settings.version).toBe(3)
+		expect(settings.games.recognize).toEqual({ imageMode: 'random_image', sortOrder: 'random', hideName: true, skipReady: true })
+		expect(settings.games.connect).toEqual({ cognitionMode: 'image_text', pairCount: 8, lineStyle: 'straight', skipReady: true })
+		expect(settings.games.memory).toEqual({ cognitionMode: 'random_image', pairCount: 3, previewDuration: 0, skipReady: false })
+		expect(settings.games.listen).toEqual({ cognitionMode: 'fixed_image', difficulty: 'hard', questionCount: 10, skipReady: false })
+		expect(settings.games.odd_one_out).toEqual({ cognitionMode: 'image_text', difficulty: 'normal', questionCount: 4, skipReady: false })
+		expect(settings.games.missing).toEqual({ cognitionMode: 'random_image', difficulty: 'easy', questionCount: 8, observeDuration: 6, skipReady: false })
+
+		// 越界与非法枚举回退默认值
+		const sanitized = sanitize_cognition_settings({
+			version: 3,
+			games: {
+				memory: { cognitionMode: 'bad', pairCount: 99, previewDuration: 9 },
+				missing: { observeDuration: 0 },
+			},
+		})
+		expect(sanitized.games.memory).toEqual({ cognitionMode: 'fixed_image', pairCount: 6, previewDuration: 2, skipReady: false })
+		expect(sanitized.games.missing).toEqual({ cognitionMode: 'fixed_image', difficulty: 'normal', questionCount: 6, observeDuration: 3, skipReady: false })
+	})
+
 	it('拒绝非对象与超大载荷', () => {
 		expect(() => sanitize_cognition_settings([])).toThrow('必须是对象')
 		expect(() => sanitize_cognition_settings({ padding: 'x'.repeat(9000) })).toThrow('不能超过 8KB')
