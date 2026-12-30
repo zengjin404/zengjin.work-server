@@ -185,11 +185,37 @@ export function resolve_ip_region(ip = '', headers = {}, trustedProxyOverride = 
 	return offline || '未知'
 }
 
-/** 异步 IP 归属地解析：优先平台地理头与离线库，仅在均为未知时走内存缓存的在线中文兜底 */
+/** 归一化地域展示名（用于排行聚合，剥离运营商并统一 CN 前缀，保留明细原值） */
+export function normalize_region_bucket(rawRegion = '') {
+	const raw = String(rawRegion || '').trim()
+	if (!raw || raw === '未知') return '未知'
+	if (raw === '本地回环' || raw === '局域网' || raw === '内网IP') return raw
+	let normalized = raw.replace(/^CN\b/i, '中国').replace(/\s+/g, ' ').trim()
+	const parts = normalized.split(' ').filter(Boolean)
+	const ispRe = /^(电信|联通|移动|铁通|广电|网通|鹏博士|教育网|科技网|长城宽带|方正宽带|中移铁通|广电网|移动通信|电信通|阿里云|腾讯云|华为云|百度云|内网IP)$/
+	while (parts.length > 1 && ispRe.test(parts[parts.length - 1])) {
+		parts.pop()
+	}
+	// 合并直辖市重复如 "中国 北京 北京" -> "中国 北京"
+	const deduped = []
+	for (const p of parts) {
+		if (deduped[deduped.length - 1] !== p) deduped.push(p)
+	}
+	return deduped.join(' ') || '未知'
+}
+
+/** 异步 IP 归属地解析：优先中文离线库统一中国地域口径，缺失再使用平台地理头或在线兜底 */
 export async function resolve_ip_region_async(ip = '', headers = {}, trustedProxyOverride = '', eoGeo = null) {
 	const syncRegion = resolve_ip_region(ip, headers, trustedProxyOverride, eoGeo)
-	if (syncRegion && syncRegion !== '未知') return syncRegion
 	const normalized = normalize_ip(ip)
+	if (syncRegion && syncRegion !== '未知') {
+		// 若平台地理头返回的是纯英文代码（如 CN Guangdong Shenzhen），优先尝试离线中文库以保持地域口径统一
+		if (normalized && /^[A-Za-z0-9\s%_-]+$/.test(syncRegion)) {
+			const offline = lookup_ip_region_offline(normalized)
+			if (offline && offline !== '内网IP') return offline
+		}
+		return syncRegion
+	}
 	if (!normalized) return '未知'
 	const online = await lookup_ip_region_online_async(normalized)
 	return online || '未知'
@@ -206,14 +232,18 @@ export function parse_user_agent(ua = '') {
 	let botType = 'none'
 	let isBot = false
 
-	if (/Baiduspider|Googlebot|Bingbot|YandexBot|Sogou|360Spider|Bytespider|DuckDuckBot|Slurp/i.test(raw)) {
+	if (
+		/Baiduspider|Googlebot|Bingbot|YandexBot|Sogou|360Spider|Bytespider|DuckDuckBot|Slurp|Applebot|PetalBot|GPTBot|ClaudeBot|AhrefsBot|SemrushBot|facebookexternalhit|Twitterbot|TelegramBot/i.test(
+			raw,
+		)
+	) {
 		isBot = true
 		botType = 'search_engine'
 		deviceType = 'bot'
-	} else if (/HeadlessChrome|PhantomJS|Puppeteer|Playwright/i.test(raw)) {
+	} else if (/HeadlessChrome|PhantomJS|Puppeteer|Playwright|Lighthouse/i.test(raw)) {
 		isBot = true
 		botType = 'headless'
-	} else if (/curl|wget|python-requests|axios|node-fetch|go-http-client|postman/i.test(raw)) {
+	} else if (/curl|wget|python-requests|axios|node-fetch|go-http-client|postman|scrapy|okhttp/i.test(raw)) {
 		isBot = true
 		botType = 'automation'
 		deviceType = 'bot'
@@ -222,7 +252,13 @@ export function parse_user_agent(ua = '') {
 	const browserRules = [
 		['Edge', /Edg(?:A|iOS)?\/([\d.]+)/i],
 		['WeChat', /MicroMessenger\/([\d.]+)/i],
-		['QQBrowser', /QQBrowser\/([\d.]+)/i],
+		['DingTalk', /DingTalk\/([\d.]+)/i],
+		['Alipay', /AlipayClient\/([\d.]+)/i],
+		['Quark', /Quark\/([\d.]+)/i],
+		['UCBrowser', /UCBrowser\/([\d.]+)/i],
+		['QQBrowser', /(?:M?QQBrowser)\/([\d.]+)/i],
+		['HuaweiBrowser', /HuaweiBrowser\/([\d.]+)/i],
+		['SamsungBrowser', /SamsungBrowser\/([\d.]+)/i],
 		['Opera', /(?:OPR|Opera)\/([\d.]+)/i],
 		['Firefox', /Firefox\/([\d.]+)/i],
 		['Chrome', /Chrome\/([\d.]+)/i],

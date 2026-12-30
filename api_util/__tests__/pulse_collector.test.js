@@ -587,4 +587,125 @@ describe('pulse/collector、identity、stats 与备份/鉴权契约', () => {
 		expect(delRes.deleted).toBe(1)
 		expect(delQueries.some(q => q.sql.includes('UPDATE pulse_site SET total_visits'))).toBe(true)
 	})
+
+	it('V1.1 强化：多业务事件序列保留、副域名归并主站、时钟漂移钳位、离页不虚增标签命中、CSV 防公式注入', async () => {
+		// 1. 客户端时钟漂移钳位
+		const parsed = parse_and_validate_collect_payload({
+			site_key: 'zengjin',
+			events: [
+				{
+					type: 'enter',
+					id: 'pv_clock123',
+					vid: 'v_12345678',
+					domain: 'zengjin.work',
+					title: '怀旧游戏厅',
+					created_at: Date.now() + 3600 * 1000 * 24,
+				},
+			],
+		})
+		expect(Math.abs(parsed.events[0].createdAt.getTime() - Date.now())).toBeLessThan(10000)
+		expect(parsed.events[0].title).toBe('怀旧游戏厅')
+
+		// 2. 同页多条 track 事件完整保留在 extra_json._events，且自有副域 567080.xyz 归并主站不触发疑似镜像
+		const insertCalls = []
+		const fakeClient = {
+			async query(sql, params) {
+				const text = String(sql)
+				if (text.includes('INSERT INTO pulse_visit')) {
+					insertCalls.push(params)
+					return { rows: [{ id: params[0][0] }] }
+				}
+				return { rows: [] }
+			},
+			release() {},
+		}
+		vi.spyOn(db, 'connect').mockResolvedValue(fakeClient)
+		const dbCalls = []
+		vi.spyOn(db, 'query').mockImplementation(async (sql, params) => {
+			const text = String(sql)
+			dbCalls.push({ sql: text, params })
+			if (text.includes('FROM pulse_site WHERE domain')) return { rows: [] }
+			if (text.includes("WHERE id = 'pulse_site_main'")) {
+				return { rows: [{ id: 'pulse_site_main', domain: 'zengjin.work', site_key: 'zengjin', status: 'claimed', default_sub_app: 'index', allowed_origins: [] }] }
+			}
+			return { rows: [] }
+		})
+
+		const resMulti = await collect_events_async(
+			{ headers: { 'user-agent': 'Mozilla/5.0 Chrome/130' } },
+			{
+				site_key: 'zengjin',
+				events: [
+					{ type: 'enter', id: 'pv_evseq123', vid: 'v_12345678', domain: '567080.xyz', path: '/', title: '增进工坊' },
+					{ type: 'track', id: 'pv_evseq123', vid: 'v_12345678', domain: '567080.xyz', event_name: 'fc_play_start', extra: { gameId: 'g1' } },
+					{ type: 'track', id: 'pv_evseq123', vid: 'v_12345678', domain: '567080.xyz', event_name: 'fc_save_cloud', extra: { action: 'upload' } },
+				],
+			},
+		)
+		expect(resMulti.inserted).toBe(1)
+		expect(resMulti.site_id).toBe('pulse_site_main')
+		expect(dbCalls.some(c => c.sql.includes('INSERT INTO pulse_site'))).toBe(false)
+		// default_sub_app='index' 生效
+		expect(insertCalls[0][4][0]).toBe('index')
+		const extraSaved = JSON.parse(insertCalls[0][49][0])
+		expect(extraSaved._title).toBe('增进工坊')
+		expect(extraSaved._lastEvent).toBe('fc_save_cloud')
+		expect(extraSaved._events.map(e => e.name)).toEqual(['fc_play_start', 'fc_save_cloud'])
+
+		// 3. 仅 leave 请求（newPvCount=0）不累加 pulse_tag hit_count
+		dbCalls.length = 0
+		vi.spyOn(db, 'connect').mockResolvedValueOnce({
+			async query() {
+				return { rows: [] }
+			},
+			release() {},
+		})
+		const resLeaveOnly = await collect_events_async(
+			{ headers: {} },
+			{
+				site_key: 'zengjin',
+				events: [{ type: 'leave', id: 'pv_evseq123', vid: 'v_12345678', domain: '567080.xyz', visible_ms: 8000 }],
+			},
+		)
+		expect(resLeaveOnly.inserted).toBe(0)
+		expect(dbCalls.some(c => c.sql.includes('UPDATE pulse_tag'))).toBe(false)
+
+		// 4. CSV 导出防公式注入
+		const { export_visits_csv_async } = await import('../pulse/stats.js')
+		vi.spyOn(db, 'query').mockResolvedValueOnce({
+			rows: [
+				{
+					created_at: '2026-12-28T02:00:00.000Z',
+					domain: 'zengjin.work',
+					sub_app: 'fc',
+					path: '/fc',
+					query: '=CMD()',
+					title: '+危险标题',
+					uid: null,
+					username_snapshot: '',
+					vid: 'v_1',
+					did: 'd_1',
+					sid: 's_1',
+					ip: '1.2.3.4',
+					ip_region: '中国 北京',
+					device_type: 'desktop',
+					browser: 'Chrome',
+					os: 'Windows',
+					ref_domain: '',
+					visible_ms: 5000,
+					active_ms: 4000,
+					scroll_pct: 80,
+					clicks: 3,
+					is_bot: false,
+					risk_score: 0,
+					last_event: 'fc_play_start',
+				},
+			],
+		})
+		const exported = await export_visits_csv_async({})
+		expect(exported.count).toBe(1)
+		expect(exported.csv.startsWith('\uFEFF')).toBe(true)
+		expect(exported.csv).toContain("'=CMD()")
+		expect(exported.csv).toContain("'+危险标题")
+	})
 })

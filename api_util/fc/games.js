@@ -350,12 +350,34 @@ export async function admin_list_games_async(query = {}) {
 		binds.push(sanitize_id(query.tagId, 'tagId'))
 		idx++
 	}
+	if (String(query.featuredOnly || '') === '1') {
+		wheres.push('g.featured_weight > 0')
+	}
+	if (String(query.missingCover || '') === '1') {
+		wheres.push(
+			"NOT EXISTS (SELECT 1 FROM fc_game_asset ga JOIN fc_asset a ON ga.asset_id = a.id WHERE ga.game_id = g.id AND ga.usage = 'cover' AND a.status <> 'deleted')",
+		)
+	}
+	if (String(query.missingRom || '') === '1') {
+		wheres.push(
+			"NOT EXISTS (SELECT 1 FROM fc_game_asset ga JOIN fc_asset a ON ga.asset_id = a.id WHERE ga.game_id = g.id AND ga.usage = 'rom' AND a.status = 'active')",
+		)
+	}
 	if (query.keyword) {
 		const kw = `%${String(query.keyword).trim()}%`
 		wheres.push(`(g.name ILIKE $${idx} OR g.maker ILIKE $${idx + 1} OR EXISTS (SELECT 1 FROM unnest(g.aliases) a WHERE a ILIKE $${idx + 2}))`)
 		binds.push(kw, kw, kw)
 		idx += 3
 	}
+
+	const adminSortMap = {
+		default: 'g.sort DESC, g.insert_time DESC',
+		new: 'g.insert_time DESC, g.id DESC',
+		updated: 'COALESCE(g.update_time, g.insert_time) DESC, g.id DESC',
+		hot: 'g.play_count DESC, g.insert_time DESC',
+		featured: 'g.featured_weight DESC, g.sort DESC, g.insert_time DESC',
+	}
+	const adminOrderBy = adminSortMap[String(query.sort || 'default').trim()] || adminSortMap.default
 
 	const whereStr = wheres.length ? `WHERE ${wheres.join(' AND ')}` : ''
 	const [countRes, listRes] = await Promise.all([
@@ -365,7 +387,7 @@ export async function admin_list_games_async(query = {}) {
 			 FROM fc_game g
 			 JOIN fc_platform p ON g.platform_id = p.id
 			 ${whereStr}
-			 ORDER BY g.sort DESC, g.insert_time DESC
+			 ORDER BY ${adminOrderBy}
 			 LIMIT $${idx} OFFSET $${idx + 1}`,
 			[...binds, pageSize, offset],
 		),
@@ -596,5 +618,23 @@ export async function admin_delete_game_async(body = {}) {
 export async function admin_restore_game_async(body = {}) {
 	const id = sanitize_id(body.id, 'gameId')
 	await db.query(`UPDATE fc_game SET delete_time = NULL, update_time = ${NOW_SQL} WHERE id = $1`, [id])
+	return id
+}
+
+/**
+ * 彻底删除回收站中的游戏（仅允许 delete_time IS NOT NULL 的游戏；释放资产关联但不删 fc_asset 与七牛文件，交由资源巡检安全清理）
+ */
+export async function admin_hard_delete_game_async(body = {}) {
+	const id = sanitize_id(body.id, 'gameId')
+	await with_tx_async(async client => {
+		const { rows } = await client.query('SELECT id, delete_time FROM fc_game WHERE id = $1', [id])
+		if (!rows.length) throw new FcError('游戏不存在')
+		if (!rows[0].delete_time) throw new FcError('仅回收站中的游戏允许彻底删除，请先移入回收站')
+
+		await client.query('DELETE FROM fc_game_asset WHERE game_id = $1', [id])
+		await client.query('DELETE FROM fc_game_category WHERE game_id = $1', [id])
+		await client.query('DELETE FROM fc_game_tag WHERE game_id = $1', [id])
+		await client.query('DELETE FROM fc_game WHERE id = $1', [id])
+	})
 	return id
 }

@@ -155,12 +155,33 @@ export async function delete_fc_object_async(key) {
 }
 
 /**
- * 列举 FC 托管目录下的对象
+ * 列举 FC 托管目录下的对象（单页）
  */
-export async function list_fc_objects_async(prefix = FC_ROOT_PREFIX, limit = 200) {
+export async function list_fc_objects_async(prefix = FC_ROOT_PREFIX, limit = 200, marker = '') {
 	const safePrefix = String(prefix || FC_ROOT_PREFIX).trim()
 	if (!safePrefix.startsWith(FC_ROOT_PREFIX) || safePrefix.includes('..') || safePrefix.includes('\\')) {
 		throw new Error(`列举前缀必须位于 ${FC_ROOT_PREFIX} 下`)
 	}
-	return await provider.listFiles(FC_BUCKET, { prefix: safePrefix, delimiter: '', limit })
+	return await provider.listFiles(FC_BUCKET, { prefix: safePrefix, delimiter: '', limit, marker })
+}
+
+/**
+ * 分页循环列举 FC 托管目录下的全部对象（避免单页 500 条截断导致巡检误判）
+ */
+export async function list_all_fc_objects_async(prefix = FC_ROOT_PREFIX, { pageSize = 500, maxItems = 5000 } = {}) {
+	const items = []
+	let marker = ''
+	let truncated = false
+	for (let round = 0; round < 30; round++) {
+		const res = await list_fc_objects_async(prefix, pageSize, marker)
+		const batch = Array.isArray(res?.items) ? res.items : []
+		items.push(...batch)
+		marker = res?.marker || ''
+		if (!marker || !batch.length) break
+		if (items.length >= maxItems) {
+			truncated = true
+			break
+		}
+	}
+	return { items: items.slice(0, maxItems), truncated }
 }

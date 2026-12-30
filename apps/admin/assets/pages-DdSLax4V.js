@@ -1,0 +1,1 @@
+import{E as e,Ni as t,Qi as n,g as r,h as i,na as a,pi as o,ui as s}from"./index-CvGWaiQJ.js";var c={class:`_panel`},l=e({__name:`index`,setup(e){let l=$config.title;return r(),i(),(e,r)=>(t(),o(`section`,c,[s(`h1`,null,a(n(l)),1)]))}},[[`__scopeId`,`data-v-b9e8eadc`]]);export{l as default};

@@ -29,6 +29,8 @@ const EVENT_RATE_WINDOW_MS = 60 * 1000
 const EVENT_MAX_IP_PER_MINUTE = 60
 const SESSION_MAX_IP_PER_MINUTE = 60
 const eventRateMap = new Map()
+const ANALYTICS_CACHE_TTL_MS = 30 * 1000
+const analyticsCache = new Map()
 
 export function get_client_ip(req) {
 	const forwarded = req?.headers?.['x-forwarded-for'] || req?.headers?.['x-real-ip'] || ''
@@ -215,17 +217,16 @@ export async function record_play_session_async({ req = null, body = {}, user = 
 
 	const durationDelta = Math.max(0, durationSec - prevDuration)
 	if (userId && (isNew || durationDelta > 0)) {
-		// 同步累加到用户云端历史记录
+		// 同步累加游玩时长到用户云端历史记录；play_count 由前端历史记录 + userSync 单一计次，避免新会话重复 +1
 		await db
 			.query(
 				`INSERT INTO fc_user_history (id, user_id, game_id, rom_id, rom_label, play_count, total_duration_sec, last_played_at, insert_time, update_time)
 				 VALUES ($1, $2, $3, $4, '', 1, $5, ${NOW_SQL}, ${NOW_SQL}, ${NOW_SQL})
 				 ON CONFLICT (user_id, game_id) DO UPDATE SET
-				   play_count = fc_user_history.play_count + $6,
 				   total_duration_sec = fc_user_history.total_duration_sec + $5,
 				   last_played_at = ${NOW_SQL},
 				   update_time = ${NOW_SQL}`,
-				[base.getId(), userId, gameId, romId, durationDelta, isNew ? 1 : 0],
+				[base.getId(), userId, gameId, romId, durationDelta],
 			)
 			.catch(() => {})
 	}
@@ -253,6 +254,15 @@ export async function admin_analytics_async({ query = {} } = {}) {
 		throw new FcError('单次查询时间跨度不能超过 90 天')
 	}
 
+	const cacheKey = `${startDate}:${endDate}`
+	const forceRefresh = String(query.refresh || '') === '1'
+	if (!forceRefresh && !process.env.VITEST) {
+		const hit = analyticsCache.get(cacheKey)
+		if (hit && Date.now() - hit.at < ANALYTICS_CACHE_TTL_MS) {
+			return hit.data
+		}
+	}
+
 	const startTs = `${startDate} 00:00:00`
 	const endTs = `${endDate} 23:59:59`
 
@@ -269,6 +279,7 @@ export async function admin_analytics_async({ query = {} } = {}) {
 		searchRes,
 		emptySearchRes,
 		cloudSummaryRes,
+		topStorageUsersRes,
 	] = await Promise.all([
 		db.query(
 			`SELECT
@@ -393,6 +404,20 @@ export async function admin_analytics_async({ query = {} } = {}) {
 				(SELECT COUNT(*)::int FROM fc_user_history) AS history_total,
 				(SELECT COUNT(*)::int FROM fc_user_setting) AS setting_users`,
 		),
+		db
+			.query(
+				`SELECT s.user_id,
+				        COALESCE(u.nickname, u.username, s.user_id) AS display_name,
+				        COALESCE(u.username, '') AS username,
+				        COUNT(*)::int AS save_count,
+				        COALESCE(SUM(s.file_size + s.thumb_size), 0)::bigint AS used_bytes
+				 FROM fc_user_save s
+				 LEFT JOIN base_user u ON u.id = s.user_id
+				 GROUP BY s.user_id, u.nickname, u.username
+				 ORDER BY used_bytes DESC, save_count DESC
+				 LIMIT 10`,
+			)
+			.catch(() => ({ rows: [] })),
 	])
 
 	const eventTotals = {}
@@ -464,7 +489,7 @@ export async function admin_analytics_async({ query = {} } = {}) {
 		.sort((a, b) => b.sessions - a.sessions || b.views - a.views || b.duration_sec - a.duration_sec)
 		.slice(0, 20)
 
-	return {
+	const result = {
 		range: { startDate, endDate },
 		kpi: {
 			portal_views: eventTotals.portal_view || 0,
@@ -499,5 +524,18 @@ export async function admin_analytics_async({ query = {} } = {}) {
 			history_total: Number(cs.history_total) || 0,
 			setting_users: Number(cs.setting_users) || 0,
 		},
+		topStorageUsers: (topStorageUsersRes?.rows || []).map(r => ({
+			user_id: r.user_id,
+			display_name: r.display_name || r.user_id,
+			username: r.username || '',
+			save_count: Number(r.save_count) || 0,
+			used_bytes: Number(r.used_bytes) || 0,
+		})),
 	}
+
+	if (!process.env.VITEST) {
+		if (analyticsCache.size > 30) analyticsCache.clear()
+		analyticsCache.set(cacheKey, { at: Date.now(), data: result })
+	}
+	return result
 }

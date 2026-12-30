@@ -1,0 +1,1 @@
+import{Ni as e,di as t}from"./index-CvGWaiQJ.js";import n from"./demo_2-BTepbbYP.js";var r={__name:`demo_2_import`,setup(r){return(r,i)=>(e(),t(n,{h1:`demo_2_import`}))}};export{r as default};

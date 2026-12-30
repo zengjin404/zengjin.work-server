@@ -2,8 +2,16 @@ import jwt from 'jsonwebtoken'
 import { describe, expect, it } from 'vitest'
 
 import { verifyAccessToken } from '../jwt.js'
-import { compute_ip_prefix, expand_ipv6, extract_client_ip, normalize_ip, parse_user_agent, resolve_ip_region } from '../pulse/parser.js'
-import { sanitize_path_and_query, sanitize_referrer } from '../pulse/validation.js'
+import {
+	compute_ip_prefix,
+	expand_ipv6,
+	extract_client_ip,
+	normalize_ip,
+	normalize_region_bucket,
+	parse_user_agent,
+	resolve_ip_region,
+} from '../pulse/parser.js'
+import { sanitize_path_and_query, sanitize_referrer, validate_webhook_url } from '../pulse/validation.js'
 
 describe('pulse/parser — 真实 IP、IPv6 网段、代理可信与 UA 解析', () => {
 	it('edgeone 可信代理模式下仅信任 eo-connecting-ip，忽略伪造 x-vercel-forwarded-for / x-forwarded-for', () => {
@@ -141,5 +149,20 @@ describe('pulse/parser — 真实 IP、IPv6 网段、代理可信与 UA 解析',
 	it('JWT 验证显式锁定 HS256 算法', () => {
 		const hs512Token = jwt.sign({ userId: 'u1', username: 'test' }, process.env.JWT_SECRET, { algorithm: 'HS512', expiresIn: '15m' })
 		expect(() => verifyAccessToken(hs512Token)).toThrow(/Token无效|invalid algorithm/i)
+	})
+
+	it('地域归一剥离运营商并统一 CN 前缀，Webhook URL 严格拦截内网 SSRF 地址', () => {
+		expect(normalize_region_bucket('中国 广东 深圳 电信')).toBe('中国 广东 深圳')
+		expect(normalize_region_bucket('CN 广东 深圳 联通')).toBe('中国 广东 深圳')
+		expect(normalize_region_bucket('中国 北京 北京 移动')).toBe('中国 北京')
+		expect(normalize_region_bucket('局域网')).toBe('局域网')
+		expect(normalize_region_bucket('')).toBe('未知')
+
+		expect(validate_webhook_url('')).toBe('')
+		expect(validate_webhook_url('https://hooks.example.com/pulse')).toBe('https://hooks.example.com/pulse')
+		expect(() => validate_webhook_url('http://127.0.0.1:8080/hook')).toThrow(/内网或本地/)
+		expect(() => validate_webhook_url('http://192.168.1.1/hook')).toThrow(/内网或本地/)
+		expect(() => validate_webhook_url('http://169.254.169.254/latest/meta-data')).toThrow(/内网或本地/)
+		expect(() => validate_webhook_url('file:///etc/passwd')).toThrow(/http\/https/)
 	})
 })

@@ -1,0 +1,1 @@
+import{Ai as e,Ii as t,Ji as n,Ni as r,Qi as i,k as a,pi as o,ta as s}from"./index-CvGWaiQJ.js";var c=[`theme`],l={__name:`Stamp`,props:{theme:{type:String,default:`default`}},setup(l){let u=a(),d=l;return n(),e(()=>{}),(e,n)=>(r(),o(`div`,{class:`Stamp`,theme:i(u).theme,style:s(`color: var(--${d.theme})`)},[t(e.$slots,`default`)],12,c))}};export{l as t};

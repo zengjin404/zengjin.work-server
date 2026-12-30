@@ -55,3 +55,8 @@ export const CLEANUP_MAX_BATCHES = 10
 export const MAIN_SITE_KEY = 'zengjin'
 export const MAIN_SITE_DOMAIN = 'zengjin.work'
 export const MAIN_SITE_ALIAS = '增进工坊'
+export const MAIN_SITE_ALIAS_DOMAINS = ['www.zengjin.work', '567080.xyz', 'www.567080.xyz']
+
+export const VISIT_SORT_FIELDS = new Set(['created_at', 'visible_ms', 'active_ms', 'scroll_pct', 'clicks', 'risk_score'])
+export const MAX_EVENTS_PER_VISIT = 30
+export const MAX_EXPORT_ROWS = 2000

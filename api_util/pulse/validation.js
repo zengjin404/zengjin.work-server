@@ -224,7 +224,10 @@ export function parse_and_validate_collect_payload(rawBody) {
 		const { referrer, refDomain } = sanitize_referrer(ev.referrer || '')
 
 		const createdAt = ev.created_at ? new Date(Number(ev.created_at) || ev.created_at) : new Date()
-		const safeCreatedAt = Number.isNaN(createdAt.getTime()) ? new Date() : createdAt
+		const nowMs = Date.now()
+		const rawMs = createdAt.getTime()
+		// 防止异常客户端时钟污染时间线：超前 5 分钟或滞后超过 24 小时均回落服务器当前时间
+		const safeCreatedAt = Number.isNaN(rawMs) || rawMs > nowMs + 5 * 60 * 1000 || rawMs < nowMs - 24 * 60 * 60 * 1000 ? new Date(nowMs) : createdAt
 
 		const pageStatus = PAGE_STATUSES.includes(ev.page_status) ? ev.page_status : 'active'
 
@@ -239,6 +242,7 @@ export function parse_and_validate_collect_payload(rawBody) {
 			subApp,
 			path,
 			query,
+			title: sanitize_text(ev.title || '', 120),
 			referrer,
 			refDomain,
 			fp: sanitize_text(ev.fp || '', 64),
@@ -317,4 +321,37 @@ export function sanitize_admin_range(query = {}) {
 		startAt: start.toDate(),
 		endAt: end.toDate(),
 	}
+}
+
+/** 校验 Webhook URL，拦截非法协议与内网/元数据 SSRF 地址 */
+export function validate_webhook_url(rawUrl = '') {
+	const text = sanitize_text(rawUrl, 512)
+	if (!text) return ''
+	let parsed = null
+	try {
+		parsed = new URL(text)
+	} catch {
+		throw new PulsePayloadError('Webhook 地址格式无效', 400)
+	}
+	if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') {
+		throw new PulsePayloadError('Webhook 仅支持 http/https 协议', 400)
+	}
+	const host = normalize_domain(parsed.hostname)
+	if (
+		!host ||
+		host === 'localhost' ||
+		host === '0.0.0.0' ||
+		host === '::1' ||
+		host.endsWith('.local') ||
+		host.endsWith('.internal') ||
+		/^127\./.test(host) ||
+		/^10\./.test(host) ||
+		/^192\.168\./.test(host) ||
+		/^169\.254\./.test(host) ||
+		/^172\.(1[6-9]|2\d|3[01])\./.test(host) ||
+		/^(fc|fd|fe80)/i.test(host)
+	) {
+		throw new PulsePayloadError('Webhook 地址不允许指向内网或本地地址', 400)
+	}
+	return text
 }

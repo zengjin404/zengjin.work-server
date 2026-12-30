@@ -1,0 +1,1 @@
+import{Ai as e,Ji as t,Ni as n,fi as r,pi as i}from"./index-CvGWaiQJ.js";var a={class:`Monitor`},o=[`src`],s={__name:`Monitor`,props:{url:{type:String,default:``}},setup(s){let c=s;return t(``),e(()=>{}),(e,t)=>(n(),i(`div`,a,[c.url?(n(),i(`iframe`,{key:0,src:`plugin/JnWebPlayer/play_url.html?url=${c.url}`},null,8,o)):r(`v-if`,!0)]))}};export{s as default};
