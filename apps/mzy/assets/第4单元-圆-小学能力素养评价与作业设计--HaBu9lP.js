@@ -583,7 +583,7 @@ var e=`<!DOCTYPE html>
       <div class="brand-group">
         <span class="brand-badge">🎯</span>
         <div>
-          <h1 class="header-title">素养评价与作业设计</h1>
+          <h1 class="header-title">小学能力素养评价与作业设计</h1>
           <p class="header-sub">六年级数学上册 · 第四单元 圆</p>
         </div>
       </div>
